@@ -1,0 +1,4 @@
+{"id":"m603","kind":"movie","title":"The Matrix","subtitle":"1999","year":1999,"overview":"Set in the 22nd century...","rating":8.2,
+ "images":{"poster":"https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/fNG7i7RqMErkcqhohV2a6cV1Ehy.jpg","logo":null,"still":null},
+ "progress":{"positionMs":1234000,"durationMs":8160000,"watched":false,"percent":15.1,"updatedAt":"2026-12-27T10:00:00Z"},
+ "inLibrary":true,"onWatchlist":false,"someFutureField":{"x":1}}

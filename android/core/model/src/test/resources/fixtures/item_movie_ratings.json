@@ -1,0 +1,14 @@
+{
+  "id": "m603", "kind": "movie", "title": "The Matrix", "year": 1999, "rating": 8.2,
+  "images": {"poster": null, "backdrop": null, "logo": null, "still": null},
+  "inLibrary": true, "onWatchlist": false, "genres": ["Action"], "cast": [], "similar": [],
+  "ratings": {
+    "tomatometer": 83, "tomatometerState": "fresh", "audienceScore": 85, "audienceState": "upright",
+    "imdb": 8.7, "metacritic": 73, "tmdb": 8.2, "letterboxd": 4.2
+  },
+  "reviews": [
+    {"author": "Brent Marchant", "avatar": "https://image.tmdb.org/t/p/w185/abc.jpg", "rating": 9.0,
+     "content": "A landmark.", "url": "https://www.themoviedb.org/review/1", "createdAt": "2024-03-01T12:00:00Z", "source": "tmdb"},
+    {"author": "anon", "avatar": null, "rating": null, "content": "Plain text.", "url": null, "createdAt": "2021-01-05T08:00:00Z", "source": "tmdb"}
+  ]
+}

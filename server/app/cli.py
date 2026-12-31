@@ -1,0 +1,180 @@
+"""Admin commands: `docker compose exec api ftbtv …` on a server, `uv run python -m app.cli …` in development.
+
+ftbtv create-admin <username> [--password-stdin]
+ftbtv invite [--days 7]
+ftbtv reset-password <username> [--password-stdin]
+ftbtv import-taste <history.jsonl> --user <username> [--source plex]
+ftbtv import-plex <watch-state.jsonl> --user <username>
+"""
+
+import argparse
+import asyncio
+import getpass
+import sys
+
+from app.auth import service
+from app.config import get_settings
+from app.db import init_db, reset_engine, sessionmaker
+from app.deps import ProblemError
+
+
+def _read_password(from_stdin: bool) -> str:
+    if from_stdin:
+        return sys.stdin.readline().rstrip("\r\n")
+    pw = getpass.getpass("Password: ")
+    if getpass.getpass("Repeat password: ") != pw:
+        raise SystemExit("Passwords don't match.")
+    return pw
+
+
+async def _create_admin(username: str, password: str) -> None:
+    async with sessionmaker()() as db:
+        user = await service.create_user(db, username, password, is_admin=True)
+        await db.commit()
+        print(f"Created admin {user.username!r} (id {user.id}).")
+
+
+async def _invite(days: int) -> None:
+    async with sessionmaker()() as db:
+        inv = await service.create_invite(db, None, days)
+        print(f"{get_settings().public_base_url.rstrip('/')}/join?code={inv.code}")
+        print(f"For one person, until {service.iso(inv.expires_at)}.", file=sys.stderr)
+
+
+async def _reset_password(username: str, password: str) -> None:
+    async with sessionmaker()() as db:
+        user = await service.find_user(db, username)
+        if user is None:
+            raise SystemExit(f"No such user: {username}")
+        await service.set_password(db, user, password)
+        await db.commit()
+        n = await service.revoke_all_sessions(db, user.id)
+        print(f"Password reset for {user.username!r}; {n} session(s) signed out.")
+
+
+async def _import_taste(path: str, username: str, source: str) -> None:
+    """JSON lines {kind: movie|show, tmdbId, plays, lastViewedAt (unix s), title} → taste_seeds (replaces this
+    user's rows from `source`), then fetches TMDB details for each so their recommendations are stored."""
+    import json
+    from datetime import UTC, datetime
+
+    from sqlalchemy import delete
+
+    from app.catalog import recs
+    from app.catalog import service as catalog
+    from app.ids import parse_item_id
+    from app.models import TasteSeed
+
+    rows = []
+    from pathlib import Path
+
+    text = await asyncio.to_thread(Path(path).read_text, encoding="utf-8")
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        d = json.loads(line)
+        kind = {"movie": "m", "show": "s"}.get(d.get("kind"))
+        if not kind or not int(d.get("tmdbId") or 0):
+            continue
+        at = datetime.fromtimestamp(int(d.get("lastViewedAt") or 0), UTC).replace(tzinfo=None)
+        rows.append(
+            TasteSeed(item_id=f"{kind}{int(d['tmdbId'])}", source=source, plays=int(d.get("plays") or 1), last_at=at)
+        )
+    async with sessionmaker()() as db:
+        user = await service.find_user(db, username)
+        if user is None:
+            raise SystemExit(f"No such user: {username}")
+        await db.execute(delete(TasteSeed).where(TasteSeed.user_id == user.id, TasteSeed.source == source))
+        seen: set[str] = set()
+        for r in rows:
+            if r.item_id not in seen:
+                seen.add(r.item_id)
+                r.user_id = user.id
+                db.add(r)
+        await db.commit()
+        print(f"Imported {len(seen)} titles for {user.username!r} from {source}.")
+    ok = 0
+    for item_id in sorted(seen):
+        try:
+            async with sessionmaker()() as db:
+                i = parse_item_id(item_id)
+                kind = "movie" if i.kind == "movie" else "show"
+                body = await catalog.fetch_title_body(kind, i.tmdb_id)  # always fresh: recommendations change
+                await catalog._upsert_title(db, kind, i.tmdb_id, body, await catalog.get_title(db, kind, i.tmdb_id))
+                await db.commit()
+                ok += 1
+        except Exception as e:  # noqa: BLE001
+            print(f"  {item_id}: {type(e).__name__}", file=sys.stderr)
+    recs.invalidate()
+    print(f"TMDB details ready for {ok}/{len(seen)}.")
+
+
+async def _import_plex(path: str, username: str) -> None:
+    """Episode/movie watch state exported from Plex (extras/plex-sync) → progress. Safe to repeat."""
+    from pathlib import Path
+
+    from app.catalog import recs
+    from app.playback import external
+
+    records = external.parse_lines(await asyncio.to_thread(Path(path).read_text, encoding="utf-8"))
+    async with sessionmaker()() as db:
+        user = await service.find_user(db, username)
+        if user is None:
+            raise SystemExit(f"No such user: {username}")
+        credits = await external.import_credits(db, records)
+        r = await external.import_watch_state(db, user.id, records)
+        finished = await external.sweep_finished(db)
+        await db.commit()
+    recs.invalidate()
+    print(
+        f"Plex → {user.username!r}: {r.read} read, {r.added} added, {r.updated} updated, {r.unchanged} unchanged, "
+        f"{r.skipped} skipped; {credits} credits markers updated; {finished} now count as watched."
+    )
+
+
+async def _run(args: argparse.Namespace) -> None:
+    await init_db()
+    try:
+        if args.cmd == "create-admin":
+            await _create_admin(args.username, _read_password(args.password_stdin))
+        elif args.cmd == "invite":
+            await _invite(args.days)
+        elif args.cmd == "reset-password":
+            await _reset_password(args.username, _read_password(args.password_stdin))
+        elif args.cmd == "import-taste":
+            await _import_taste(args.path, args.user, args.source)
+        elif args.cmd == "import-plex":
+            await _import_plex(args.path, args.user)
+    except ProblemError as e:
+        raise SystemExit(f"{e.title}: {e.detail}" if e.detail else e.title) from None
+    finally:
+        await reset_engine()
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="ftbtv", description="ftbtv admin")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("create-admin", help="create an admin user")
+    c.add_argument("username")
+    c.add_argument("--password-stdin", action="store_true", help="read the password from the first stdin line")
+    i = sub.add_parser("invite", help="print an invite link for one person")
+    i.add_argument("--days", type=int, default=7)
+    r = sub.add_parser("reset-password", help="set a new password and sign out all sessions")
+    r.add_argument("username")
+    r.add_argument("--password-stdin", action="store_true")
+    t = sub.add_parser("import-taste", help="import outside watch history (e.g. Plex) to seed recommendations")
+    t.add_argument("path")
+    t.add_argument("--user", required=True)
+    t.add_argument("--source", default="plex")
+    x = sub.add_parser("import-plex", help="merge watch state exported from Plex into progress (repeatable)")
+    x.add_argument("path")
+    x.add_argument("--user", required=True)
+    return p
+
+
+def main(argv: list[str] | None = None) -> None:
+    asyncio.run(_run(build_parser().parse_args(argv)))
+
+
+if __name__ == "__main__":
+    main()

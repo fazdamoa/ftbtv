@@ -1,0 +1,50 @@
+name: Something doesn't work
+description: Setting up, playing, or one of the apps
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste API keys, your `.env`, or video links here.** A TorBox link contains your key. If you posted one by
+        accident, replace the key at TorBox right away; editing the issue isn't enough.
+
+        Please look at docs/troubleshooting.md first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: And how to make it happen again. For playing problems, the title and the version you chose help.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - Server or setup
+        - Android TV, Google TV or Fire TV
+        - Android phone or tablet
+        - Windows
+        - Web app (iPad, iPhone, browser)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: App version (Settings), device model, and how the server is reached (home network, Cloudflare, reverse proxy, other)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines from that moment
+      description: From `docker compose logs api`. Remove keys, links and names first.
+      render: text
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Before you send it
+      options:
+        - label: There are no API keys, passwords, video links or personal details in this issue.
+          required: true

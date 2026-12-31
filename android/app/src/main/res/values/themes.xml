@@ -1,0 +1,11 @@
+<resources>
+    <!-- Compose draws everything; this only sets a dark window so there's no white flash on start. -->
+    <style name="Theme.Ftbtv" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ft_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/ft_background</item>
+        <item name="android:colorAccent">@color/ft_accent</item>
+    </style>
+    <color name="ft_background">#FF0A0A0F</color>
+    <color name="ft_accent">#FFFF4D7E</color>
+</resources>

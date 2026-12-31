@@ -1,0 +1,2 @@
+{"sources":[{"sourceId":"v_1","label":"1080p · x264 · AAC","releaseName":"Movie.1080p.WEB-DL","sizeBytes":null,"resolution":"1080p","videoCodec":"h264","hdr":[],"audio":["aac"],"container":"mp4","cached":true,"inLibrary":false,"playable":true,"reason":null,"rank":100},
+ {"sourceId":"t_abc:3","label":"2160p · DV","releaseName":"Movie.2160p.DV","resolution":"4320p","hdr":["dv"],"audio":["truehd"],"container":"mkv","cached":false,"inLibrary":false,"playable":false,"reason":"Dolby Vision profile 7 not supported","rank":50}]}

@@ -1,0 +1,6 @@
+{"results": [
+  {"subtitleId": "os_9001", "language": "en", "label": "English · hash match", "release": "The.Matrix.1999.1080p.BluRay.x264",
+   "hashMatch": true, "hearingImpaired": false, "forced": false, "downloads": 48211, "uploadedAt": "2019-05-02T00:00:00Z"},
+  {"subtitleId": "os_9002", "language": "en", "label": "English · SDH", "release": null,
+   "hashMatch": false, "hearingImpaired": true, "forced": false, "downloads": 1200, "uploadedAt": null, "aiTranslated": false}
+]}

@@ -1,0 +1,2 @@
+{"model":"SHIELD Android TV","formFactor":"tv","maxWidth":3840,"maxHeight":2160,"videoCodecs":["h264","hevc","vp9"],"hdr":["hdr10","dv"],"dolbyVisionProfiles":[5,8],
+ "audioDecode":["aac","ac3","eac3","dts","truehd","flac","opus","mp3"],"audioPassthrough":["ac3","eac3","dts","truehd"],"containers":["mkv","mp4","webm","ts"],"quality":"best"}

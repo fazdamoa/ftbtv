@@ -1,0 +1,75 @@
+# ftbtv: put your keys and address in .env (see .env.example), then run: docker compose up -d
+name: ftbtv
+
+x-common: &common
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  # The server: accounts, search, links, web app, admin portal
+  api:
+    <<: *common
+    image: ghcr.io/fazdamoa/ftbtv:latest
+    # build: ./server        # to run your own changes instead (needs the whole repository)
+    ports:
+      - "${FTBTV_PORT:-8000}:8000"
+    env_file: .env           # every setting: docs/configuration.md
+    environment:
+      TORBOX_API_KEY: ${TORBOX_API_KEY:?is missing in .env}
+      TMDB_API_KEY: ${TMDB_API_KEY:?is missing in .env}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?is missing in .env}
+      COMET_URL: http://comet:8000
+    volumes:
+      - data:/data           # accounts, watch history, app files
+    tmpfs: /tmp
+    mem_limit: 1g
+    depends_on: [comet]
+
+  # Searches the public torrent sites. Its settings: https://github.com/g0ldyy/comet/blob/v2.59.0/.env-sample
+  comet:
+    <<: *common
+    image: g0ldyy/comet:latest@sha256:3dcb2b1802bcc45ea9c1f1206088985baa88a8321ab3cb3408976356bfa8bbb3  # v2.59.0
+    environment:
+      DATABASE_TYPE: postgresql
+      DATABASE_URL: comet:comet@comet-postgres:5432/comet
+      SCRAPE_TORRENTIO: live
+      SCRAPE_COMET: live
+      SCRAPE_ZILEAN: live
+      LIVE_SCRAPE_TIMEOUT: 12
+      REMOVE_ADULT_CONTENT: "True"
+    tmpfs: [/tmp, /app/data]
+    mem_limit: 1g
+    healthcheck:
+      start_period: 3m       # its first start downloads some lists
+    networks: [default, comet-db]
+    depends_on:
+      comet-postgres: { condition: service_healthy }
+
+  comet-postgres:
+    <<: *common
+    image: postgres:18-alpine
+    user: postgres
+    environment:             # only comet can reach this database, so the password isn't a secret
+      POSTGRES_USER: comet
+      POSTGRES_PASSWORD: comet
+      POSTGRES_DB: comet
+    volumes:
+      - comet-db:/var/lib/postgresql
+    tmpfs: [/tmp, /var/run/postgresql]
+    mem_limit: 768m
+    networks: [comet-db]
+    healthcheck:
+      test: pg_isready -U comet
+      interval: 5s
+      retries: 20
+
+networks:
+  comet-db: { internal: true }
+
+volumes:
+  data:
+  comet-db:

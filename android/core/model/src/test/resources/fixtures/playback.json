@@ -1,0 +1,5 @@
+{"status":"ready","playSessionId":"ps_1","streamUrl":"https://media.example.com/s/abc.def","expiresAt":"2026-12-28T07:00:00Z","mimeType":"video/x-matroska",
+ "source":{"sourceId":"v_1","label":"1080p","releaseName":"x","resolution":"1080p","hdr":[],"audio":[],"cached":true,"inLibrary":true,"playable":true,"rank":1},
+ "resumePositionMs":600000,"durationMs":3600000,
+ "item":{"id":"s1399:1:3","kind":"episode","title":"Lord Snow","subtitle":"S1 · E3 · Game of Thrones","images":{},"inLibrary":true,"onWatchlist":false},
+ "showLogo":null,"next":{"id":"s1399:1:4","kind":"episode","title":"Cripples, Bastards, and Broken Things","images":{},"inLibrary":false,"onWatchlist":false}}

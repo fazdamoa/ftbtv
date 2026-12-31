@@ -1,0 +1,47 @@
+# Monthly pull requests for new versions, and separate ones as soon as a security problem is known. The checks in
+# workflows/ci.yml run on them. Not covered: the Comet image and the Windows toolchain, which are pinned by hash (see
+# docs/install.md and desktop/packaging/fetch-toolchain.sh).
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /server
+    versioning-strategy: lockfile-only
+    schedule:
+      interval: monthly
+    groups:
+      server:
+        update-types: [minor, patch]
+
+  # One group for both: the Windows app compiles the Android app's shared code, so Kotlin, coroutines, serialization and
+  # Retrofit have to be the same version in the two.
+  - package-ecosystem: gradle
+    directories: [/android, /desktop]
+    schedule:
+      interval: monthly
+    groups:
+      apps:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directories: [/server, /builder]
+    schedule:
+      interval: monthly
+    ignore: # Python, Java and ffprobe: a new major version is a decision, not an update
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: postgres # a new major version can't read the existing files
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Servers on a home network often have no https, and their addresses aren't known when the app is built, so plain http
+  can't be limited here. The app limits it itself: CleartextGuard (core/data) refuses http to anything that isn't a
+  local address, and every redirect from https to http.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

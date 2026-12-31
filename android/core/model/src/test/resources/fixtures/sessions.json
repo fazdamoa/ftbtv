@@ -1,0 +1,2 @@
+[{"sessionId":"sess_1","deviceName":"Living room TV","deviceKind":"tv","createdAt":"2026-12-01T10:00:00Z","lastSeenAt":"2026-12-27T10:00:00Z","current":false},
+ {"sessionId":"sess_2","deviceName":"Pixel 9","deviceKind":"phone","createdAt":"2026-12-01T10:00:00Z","lastSeenAt":"2026-12-27T10:00:00Z","current":true}]

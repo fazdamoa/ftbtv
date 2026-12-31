@@ -1,0 +1,66 @@
+ftbtv for Windows: licences
+
+ftbtv is free software under the GNU General Public License, version 3 (GPL-3.0.txt). It comes without any warranty.
+Its source code is available from the same project page this program was downloaded from.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+The parts below are made by others and are distributed with ftbtv under their own licences.
+
+
+1. Video player: mpv\libmpv-2.dll
+
+   libmpv with FFmpeg, libplacebo, libass, x264, x265, dav1d, LuaJIT, OpenSSL and other libraries compiled in. The
+   combined file is licensed under the GNU General Public License, version 3 (GPL-3.0.txt). It is the unmodified file from
+   "mpv-dev-x86_64-20261210-git-afd386480c.7z", published at
+     https://github.com/shinchiro/mpv-winbuild-cmake/releases/tag/20261210
+   Source code:
+     mpv v0.42.0-269-gafd386480
+       https://github.com/mpv-player/mpv/tree/afd386480c27e8556e9fdef503a9ca82ab754d4f
+     FFmpeg N-129782-ga08586ab6
+       https://github.com/FFmpeg/FFmpeg/tree/a08586ab61540afbf523538f6896af8969a22483
+     Build scripts and patches, with the source address of every other library (packages/*.cmake)
+       https://github.com/shinchiro/mpv-winbuild-cmake/tree/75033c1e5b207aee88d0c44a5839331ba64dfb5d
+   The build takes most of the other libraries from their latest development version at the time and doesn't publish which
+   one. A snapshot of the sources is attached, next to the archive above, to the release called "toolchain" on the project
+   page this program was downloaded from.
+
+
+2. Java runtime: runtime\
+
+   Eclipse Temurin JRE 21 (OpenJDK), unmodified except that the link library lib\jvm.lib is left out. GNU General Public
+   License, version 2, with the Classpath Exception. Its licences and notices are in runtime\legal\ and runtime\NOTICE.
+   Source code: https://github.com/adoptium/jdk21u and https://github.com/adoptium/temurin21-binaries/releases
+   (tag jdk-21.0.13.1+2, "sources" archive).
+
+
+3. Java libraries: app\*.jar
+
+   Under the Apache License 2.0 (Apache-2.0.txt):
+     Kotlin standard library, kotlinx.coroutines, kotlinx.serialization, kotlinx-datetime, atomicfu,
+       JetBrains annotations                      Copyright JetBrains s.r.o. and Kotlin contributors
+     Compose Multiplatform, Skiko                 Copyright JetBrains s.r.o.
+     Jetpack Compose, AndroidX annotation, collection, core, lifecycle, navigation, savedstate; Material icons
+                                                  Copyright The Android Open Source Project
+     OkHttp, Okio, Retrofit                       Copyright Square, Inc.
+     Coil                                         Copyright Coil Contributors
+     ZXing                                        Copyright ZXing authors
+     JSpecify                                     Copyright The JSpecify Authors
+     Java Native Access (JNA; also available under LGPL-2.1-or-later)
+                                                  Copyright Timothy Wall and JNA contributors
+
+   OkHttp contains a compiled copy of the Public Suffix List (https://publicsuffix.org/list/public_suffix_list.dat),
+   which is subject to the Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/).
+
+   Native code inside these libraries (texts in Native-components.txt):
+     Skiko: Skia (BSD-3-Clause), HarfBuzz (MIT), ICU (Unicode License), libpng (PNG Reference Library License 2),
+       libjpeg-turbo (IJG and BSD-3-Clause), libwebp (BSD-3-Clause), zlib (zlib License), Expat (MIT)
+     JNA: libffi (MIT)
+   This software is based in part on the work of the Independent JPEG Group.
+
+
+4. Installer and launcher
+
+   The installer and uninstaller are made with NSIS (zlib/libpng licence; its LZMA module: Common Public License 1.0 with
+   a special exception for installers). Text in Native-components.txt.
+   ftbtv-app.exe is part of ftbtv; it contains runtime code from mingw-w64 (public domain and Zope Public License 2.1).

@@ -1,0 +1,179 @@
+package app.ftbtv.core.ui
+
+import app.ftbtv.core.data.auth.AuthState
+import app.ftbtv.core.data.auth.InMemoryTokenStore
+import app.ftbtv.core.data.fake.FakeFtbtvApi
+import app.ftbtv.core.data.repo.AuthRepository
+import app.ftbtv.core.data.repo.CatalogRepository
+import app.ftbtv.core.data.repo.DataChanges
+import app.ftbtv.core.data.repo.DeviceIdentity
+import app.ftbtv.core.data.repo.PlaybackRepository
+import app.ftbtv.core.data.settings.AppSettings
+import app.ftbtv.core.data.settings.InMemorySettingsStore
+import app.ftbtv.core.model.DeviceKind
+import app.ftbtv.core.model.FormFactor
+import app.ftbtv.core.ui.components.Format
+import app.ftbtv.core.ui.vm.AppViewModel
+import app.ftbtv.core.ui.vm.DetailViewModel
+import app.ftbtv.core.ui.vm.DeviceCodeStatus
+import app.ftbtv.core.ui.vm.HomeViewModel
+import app.ftbtv.core.model.ItemIds
+import app.ftbtv.core.model.RowIds
+import app.ftbtv.core.ui.vm.LoginMode
+import app.ftbtv.core.ui.vm.LoginViewModel
+import app.ftbtv.core.ui.vm.SearchViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ViewModelsTest {
+    private val dispatcher = StandardTestDispatcher()
+    private val api = FakeFtbtvApi(latencyMs = 0)
+    private val changes = DataChanges()
+    private val catalog = CatalogRepository(api, changes)
+    private val playback = PlaybackRepository(api, changes)
+
+    @Before fun setUp() = Dispatchers.setMain(dispatcher)
+    @After fun tearDown() = Dispatchers.resetMain()
+
+    @Test fun home_loadsRows() = runTest(dispatcher) {
+        val vm = HomeViewModel(catalog, changes)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.loading)
+        assertTrue(vm.state.value.rows.size >= 8)
+    }
+
+    @Test fun home_stopWatchingAndMarkWatched() = runTest(dispatcher) {
+        val vm = HomeViewModel(catalog, changes)
+        advanceUntilIdle()
+        fun row(id: String) = vm.state.value.rows.firstOrNull { it.id == id }?.items.orEmpty()
+        val next = row(RowIds.NEXT_UP).first()
+        val show = ItemIds.showIdOf(next.id)!!
+        vm.stopWatching(next)
+        assertTrue(row(RowIds.NEXT_UP).none { ItemIds.showIdOf(it.id) == show }) // gone at once
+        advanceUntilIdle()
+        assertTrue(row(RowIds.NEXT_UP).none { ItemIds.showIdOf(it.id) == show }) // and after the reload
+        assertTrue(row(RowIds.CONTINUE).none { ItemIds.showIdOf(it.id) == show })
+
+        val cont = row(RowIds.CONTINUE).first()
+        vm.markWatched(cont)
+        advanceUntilIdle()
+        assertTrue(row(RowIds.CONTINUE).none { it.id == cont.id })
+        assertEquals(null, vm.state.value.message)
+    }
+
+    @Test fun detail_show_playActionAndSeason_andWatchlistToggle() = runTest(dispatcher) {
+        val vm = DetailViewModel("s1399", catalog, playback, changes)
+        advanceUntilIdle()
+        val s = vm.state.value
+        assertEquals("Resume S1 · E3", s.playAction!!.label)
+        assertTrue(s.playAction!!.canStartOver)
+        assertEquals(1, s.selectedSeason)
+        assertEquals(10, s.currentSeason!!.episodes.size)
+        val before = s.item!!.onWatchlist
+        vm.toggleWatchlist()
+        assertEquals(!before, vm.state.value.item!!.onWatchlist) // optimistic
+        advanceUntilIdle()
+        assertEquals(!before, catalog.item("s1399").onWatchlist)
+    }
+
+    @Test fun detail_openedOnAnEpisode_selectsItsSeason() = runTest(dispatcher) {
+        val vm = DetailViewModel("s1399", catalog, playback, changes, initialSeason = 2)
+        advanceUntilIdle()
+        assertEquals(2, vm.state.value.selectedSeason)
+        assertTrue(vm.state.value.currentSeason!!.episodes.isNotEmpty())
+    }
+
+    @Test fun search_debounces() = runTest(dispatcher) {
+        val vm = SearchViewModel(catalog)
+        vm.onQuery("ma"); vm.onQuery("mat"); vm.onQuery("matrix")
+        advanceTimeBy(100); runCurrent()
+        assertTrue(vm.state.value.results.items.isEmpty())
+        advanceUntilIdle()
+        assertEquals("m603", vm.state.value.results.items.first().id)
+    }
+
+    @Test fun tvLogin_deviceCodeFlow_signsIn() = runTest(dispatcher) {
+        val store = InMemoryTokenStore()
+        val auth = AuthRepository(api, store, DeviceIdentity("TV", DeviceKind.Tv))
+        val settings = InMemorySettingsStore(AppSettings(serverUrl = "https://media.example.com"))
+        val vm = LoginViewModel(auth, settings, FormFactor.Tv, debug = true, now = { 0L })
+        assertEquals(LoginMode.DeviceCode, vm.state.value.mode)
+        runCurrent()
+        assertEquals(DeviceCodeStatus.Waiting, vm.state.value.deviceStatus)
+        assertEquals("DEMO-1234", vm.state.value.deviceCode!!.userCode)
+        advanceUntilIdle()
+        assertTrue(store.authState.value is AuthState.SignedIn)
+    }
+
+    @Test fun login_requestsNothingWithoutAServer_andStartsOnceThereIsOne() = runTest(dispatcher) {
+        val auth = AuthRepository(api, InMemoryTokenStore(), DeviceIdentity("TV", DeviceKind.Tv))
+        val settings = InMemorySettingsStore()
+        val vm = LoginViewModel(auth, settings, FormFactor.Tv, debug = false, now = { 0L })
+        val app = AppViewModel(auth, settings)
+        advanceUntilIdle()
+        assertTrue(app.needsServer.value)
+        assertEquals(DeviceCodeStatus.Idle, vm.state.value.deviceStatus)
+        vm.startDeviceLogin()
+        assertEquals(DeviceCodeStatus.Idle, vm.state.value.deviceStatus)
+        vm.setMode(LoginMode.Password); vm.onUsername("alex"); vm.onPassword("secret")
+        assertFalse(vm.state.value.canSubmit)
+
+        vm.setMode(LoginMode.DeviceCode)
+        settings.update { it.copy(serverUrl = "https://media.example.com") }
+        runCurrent()
+        assertFalse(app.needsServer.value)
+        assertEquals(DeviceCodeStatus.Waiting, vm.state.value.deviceStatus)
+        assertEquals("https://media.example.com", vm.state.value.serverUrl)
+        vm.cancelDeviceLogin()
+    }
+
+    /** The QR code and the address on screen are web addresses, whatever the server sends. */
+    @Test fun tvLogin_ignoresAddressesThatArentWebAddresses() = runTest(dispatcher) {
+        val hostile = object : app.ftbtv.core.data.api.FtbtvApi by api {
+            override suspend fun deviceStart(deviceName: String) =
+                app.ftbtv.core.model.DeviceStartResponse("dc", "ABCD-1234", "intent://x", "tel:123", 600, 5)
+        }
+        val auth = AuthRepository(hostile, InMemoryTokenStore(), DeviceIdentity("TV", DeviceKind.Tv))
+        val vm = LoginViewModel(auth, InMemorySettingsStore(AppSettings(serverUrl = "https://media.example.com")), FormFactor.Tv, debug = false, now = { 0L })
+        runCurrent()
+        assertEquals("https://media.example.com/link", vm.state.value.deviceCode!!.verificationUrl)
+        assertEquals("https://media.example.com/link?code=ABCD-1234", vm.state.value.deviceCode!!.verificationUrlComplete)
+        vm.cancelDeviceLogin()
+    }
+
+    @Test fun licence_isSplitIntoParagraphs() {
+        assertEquals(listOf("A TITLE", "one two three", "last"), app.ftbtv.core.ui.components.About.paragraphs("   A TITLE\n\n  one\n two\n three\n \nlast\n"))
+    }
+
+    @Test fun tvLogin_getsANewCodeAfterSigningOut() = runTest(dispatcher) {
+        val auth = AuthRepository(api, InMemoryTokenStore(), DeviceIdentity("TV", DeviceKind.Tv))
+        val vm = LoginViewModel(auth, InMemorySettingsStore(AppSettings(serverUrl = "https://media.example.com")), FormFactor.Tv, debug = false, now = { 0L })
+        advanceUntilIdle()
+        assertTrue(auth.authState.value is AuthState.SignedIn)
+        assertEquals(null, vm.state.value.deviceCode)
+        auth.signOut()
+        runCurrent()
+        assertEquals(DeviceCodeStatus.Waiting, vm.state.value.deviceStatus)
+        vm.cancelDeviceLogin()
+    }
+
+    @Test fun format() {
+        assertEquals("1:02:03", Format.clock(3_723_000))
+        assertEquals("2h 16m", Format.runtime(136))
+        assertEquals("78.1 GB", Format.size(78_123_456_789))
+    }
+}

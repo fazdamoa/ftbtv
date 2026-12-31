@@ -1,0 +1,4 @@
+{"hero":[{"id":"m693134","kind":"movie","title":"Dune: Part Two","year":2024,"images":{"poster":"p","backdrop":"b","logo":"l"},"inLibrary":true,"onWatchlist":false}],
+ "rows":[{"id":"continue","title":"Continue Watching","style":"landscape","items":[{"id":"m603","kind":"movie","title":"The Matrix","images":{},"progress":{"positionMs":1,"durationMs":2,"watched":false,"percent":50.0,"updatedAt":"2026-12-27T10:00:00Z"},"inLibrary":true,"onWatchlist":false}],"browse":null},
+         {"id":"trendingMovies","title":"Trending Movies","style":"poster","items":[],"browse":"/v1/browse/movie?sort=trending"},
+         {"id":"futureRow","title":"Future","style":"carousel","items":[]}]}

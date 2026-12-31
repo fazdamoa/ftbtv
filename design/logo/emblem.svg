@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <!-- ftbtv mark: a rounded chevron with two strips knocked sideways (a video glitch) and a cyan ghost behind.
+      make_emblem.py renders the app/web assets from this file; it drops #ghost for the monochrome launcher layer. -->
+ <defs>
+  <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="80" x2="0" y2="432">
+   <stop offset="0" stop-color="#FF8A3D"/><stop offset="1" stop-color="#FF3D7F"/>
+  </linearGradient>
+  <path id="chev" d="M184 128 L328 256 L184 384" fill="none" stroke="url(#g)" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/>
+  <clipPath id="k0"><rect x="0" y="0" width="512" height="196"/></clipPath>
+  <clipPath id="k1"><rect x="0" y="199" width="512" height="38"/></clipPath>
+  <clipPath id="k2"><rect x="0" y="240" width="512" height="60"/></clipPath>
+  <clipPath id="k3"><rect x="0" y="303" width="512" height="30"/></clipPath>
+  <clipPath id="k4"><rect x="0" y="336" width="512" height="176"/></clipPath>
+ </defs>
+ <path id="ghost" d="M170 128 L314 256 L170 384" fill="none" stroke="#22E1FF" stroke-opacity=".8" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/>
+ <g clip-path="url(#k0)"><use href="#chev"/></g>
+ <g transform="translate(30 0)"><g clip-path="url(#k1)"><use href="#chev"/></g></g>
+ <g clip-path="url(#k2)"><use href="#chev"/></g>
+ <g transform="translate(-26 0)"><g clip-path="url(#k3)"><use href="#chev"/></g></g>
+ <g clip-path="url(#k4)"><use href="#chev"/></g>
+</svg>

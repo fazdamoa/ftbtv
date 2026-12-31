@@ -1,0 +1,2736 @@
+{
+ "adult": false,
+ "backdrop_path": "/bFrAd2tAgmuS81EOSrNobqZ0eks.jpg",
+ "belongs_to_collection": {
+  "id": 2344,
+  "name": "The Matrix Collection",
+  "poster_path": "/bV9qTVHTVf0gkW0j7p7M0ILD4pG.jpg",
+  "backdrop_path": "/bRm2DEgUiYciDw3myHuYFInD7la.jpg"
+ },
+ "budget": 63000000,
+ "genres": [
+  {
+   "id": 28,
+   "name": "Action"
+  },
+  {
+   "id": 878,
+   "name": "Science Fiction"
+  }
+ ],
+ "homepage": "http://www.warnerbros.com/matrix",
+ "id": 603,
+ "imdb_id": "tt0133093",
+ "origin_country": [
+  "US"
+ ],
+ "original_language": "en",
+ "original_title": "The Matrix",
+ "overview": "The Matrix tells the story of a computer hacker who joins a group of underground insurgents fighting the vast and powerful computers who now rule the earth.",
+ "popularity": 51.5621,
+ "poster_path": "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg",
+ "production_companies": [
+  {
+   "id": 79,
+   "logo_path": "/at4uYdwAAgNRKhZuuFX8ShKSybw.png",
+   "name": "Village Roadshow Pictures",
+   "origin_country": "US"
+  },
+  {
+   "id": 372,
+   "logo_path": null,
+   "name": "Groucho II Film Partnership",
+   "origin_country": ""
+  },
+  {
+   "id": 1885,
+   "logo_path": "/xlvoOZr4s1PygosrwZyolIFe5xs.png",
+   "name": "Silver Pictures",
+   "origin_country": "US"
+  },
+  {
+   "id": 174,
+   "logo_path": "/zhD3hhtKB5qyv7ZeL4uLpNxgMVU.png",
+   "name": "Warner Bros. Pictures",
+   "origin_country": "US"
+  }
+ ],
+ "production_countries": [
+  {
+   "iso_3166_1": "US",
+   "name": "United States"
+  }
+ ],
+ "release_date": "1999-03-31",
+ "revenue": 463517383,
+ "runtime": 136,
+ "softcore": false,
+ "spoken_languages": [
+  {
+   "english_name": "English",
+   "iso_639_1": "en",
+   "name": "English"
+  }
+ ],
+ "status": "Released",
+ "tagline": "Believe the unbelievable.",
+ "title": "The Matrix",
+ "video": false,
+ "vote_average": 8.268,
+ "vote_count": 29640,
+ "credits": {
+  "cast": [
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 6384,
+    "known_for_department": "Acting",
+    "name": "Keanu Reeves",
+    "original_name": "Keanu Reeves",
+    "popularity": 9.0911,
+    "profile_path": "/8RZLOyYGsoRe9p44q3xin9QkMHv.jpg",
+    "cast_id": 34,
+    "character": "Neo",
+    "credit_id": "52fe425bc3a36847f80181c1",
+    "order": 0
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 2975,
+    "known_for_department": "Acting",
+    "name": "Laurence Fishburne",
+    "original_name": "Laurence Fishburne",
+    "popularity": 3.8256,
+    "profile_path": "/2GbXERENPpl5MmlqOLlPVaVtifD.jpg",
+    "cast_id": 21,
+    "character": "Morpheus",
+    "credit_id": "52fe425bc3a36847f801818d",
+    "order": 1
+   },
+   {
+    "adult": false,
+    "gender": 1,
+    "id": 530,
+    "known_for_department": "Acting",
+    "name": "Carrie-Anne Moss",
+    "original_name": "Carrie-Anne Moss",
+    "popularity": 3.9304,
+    "profile_path": "/9zya72vRZYBQILfetACsnmCBgdj.jpg",
+    "cast_id": 22,
+    "character": "Trinity",
+    "credit_id": "52fe425bc3a36847f8018191",
+    "order": 2
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 1331,
+    "known_for_department": "Acting",
+    "name": "Hugo Weaving",
+    "original_name": "Hugo Weaving",
+    "popularity": 5.8752,
+    "profile_path": "/lSC8Et0PYi5zeQb3IpPkFje7hgR.jpg",
+    "cast_id": 23,
+    "character": "Agent Smith",
+    "credit_id": "52fe425bc3a36847f8018195",
+    "order": 3
+   },
+   {
+    "adult": false,
+    "gender": 1,
+    "id": 9364,
+    "known_for_department": "Acting",
+    "name": "Gloria Foster",
+    "original_name": "Gloria Foster",
+    "popularity": 1.326,
+    "profile_path": "/AriGXtC9fjBOia9Zr8CZjn4o3rx.jpg",
+    "cast_id": 24,
+    "character": "Oracle",
+    "credit_id": "52fe425bc3a36847f8018199",
+    "order": 4
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 532,
+    "known_for_department": "Acting",
+    "name": "Joe Pantoliano",
+    "original_name": "Joe Pantoliano",
+    "popularity": 3.4379,
+    "profile_path": "/3OHUI3nX4SYGGItDk3xqeIvWtIf.jpg",
+    "cast_id": 25,
+    "character": "Cypher",
+    "credit_id": "52fe425bc3a36847f801819d",
+    "order": 5
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 9372,
+    "known_for_department": "Acting",
+    "name": "Marcus Chong",
+    "original_name": "Marcus Chong",
+    "popularity": 1.4208,
+    "profile_path": "/q9HQttibTj2MoXVtLjq2kKqmPrE.jpg",
+    "cast_id": 26,
+    "character": "Tank",
+    "credit_id": "52fe425bc3a36847f80181a1",
+    "order": 6
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 7244,
+    "known_for_department": "Acting",
+    "name": "Julian Arahanga",
+    "original_name": "Julian Arahanga",
+    "popularity": 0.559,
+    "profile_path": "/g2YkF3PWSJU1vTKuURBH0DOMblm.jpg",
+    "cast_id": 27,
+    "character": "Apoc",
+    "credit_id": "52fe425bc3a36847f80181a5",
+    "order": 7
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 9374,
+    "known_for_department": "Acting",
+    "name": "Matt Doran",
+    "original_name": "Matt Doran",
+    "popularity": 1.0362,
+    "profile_path": "/4HtMShAbsZ2AyFtq5z3bOVrvw2s.jpg",
+    "cast_id": 28,
+    "character": "Mouse",
+    "credit_id": "52fe425bc3a36847f80181a9",
+    "order": 8
+   },
+   {
+    "adult": false,
+    "gender": 1,
+    "id": 9376,
+    "known_for_department": "Acting",
+    "name": "Belinda McClory",
+    "original_name": "Belinda McClory",
+    "popularity": 0.9073,
+    "profile_path": "/wfTCwkIDJjH5k5DtuvcjP52PrLc.jpg",
+    "cast_id": 29,
+    "character": "Switch",
+    "credit_id": "52fe425bc3a36847f80181ad",
+    "order": 9
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 9378,
+    "known_for_department": "Acting",
+    "name": "Anthony Ray Parker",
+    "original_name": "Anthony Ray Parker",
+    "popularity": 0.6057,
+    "profile_path": "/k03O1ClFvGRSedUnK0sAjTkrogX.jpg",
+    "cast_id": 30,
+    "character": "Dozer",
+    "credit_id": "52fe425bc3a36847f80181b1",
+    "order": 10
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 9380,
+    "known_for_department": "Acting",
+    "name": "Paul Goddard",
+    "original_name": "Paul Goddard",
+    "popularity": 0.8527,
+    "profile_path": "/z6XP6Xhkh5ZE88gBOz2FnVQaKuf.jpg",
+    "cast_id": 31,
+    "character": "Agent Brown",
+    "credit_id": "52fe425bc3a36847f80181b5",
+    "order": 11
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 39545,
+    "known_for_department": "Acting",
+    "name": "Robert Taylor",
+    "original_name": "Robert Taylor",
+    "popularity": 2.0194,
+    "profile_path": "/wjeEGFarZNyvrqLL4W52eXnAnXe.jpg",
+    "cast_id": 38,
+    "character": "Agent Jones",
+    "credit_id": "52fe425bc3a36847f80181cb",
+    "order": 12
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 9383,
+    "known_for_department": "Acting",
+    "name": "David Aston",
+    "original_name": "David Aston",
+    "popularity": 0.8509,
+    "profile_path": "/98TG57IaWdMGBG41NHsUIWtecPX.jpg",
+    "cast_id": 32,
+    "character": "Rhineheart",
+    "credit_id": "52fe425bc3a36847f80181b9",
+    "order": 13
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 9384,
+    "known_for_department": "Acting",
+    "name": "Marc Aden Gray",
+    "original_name": "Marc Aden Gray",
+    "popularity": 0.3708,
+    "profile_path": "/veXu6ByX3OKooI9WBX6dg9U75B5.jpg",
+    "cast_id": 33,
+    "character": "Choi",
+    "credit_id": "52fe425bc3a36847f80181bd",
+    "order": 14
+   },
+   {
+    "adult": false,
+    "gender": 1,
+    "id": 181214,
+    "known_for_department": "Acting",
+    "name": "Ada Nicodemou",
+    "original_name": "Ada Nicodemou",
+    "popularity": 1.0591,
+    "profile_path": "/n3KziDmCiKdaPfk0A88LN8kyf6Y.jpg",
+    "cast_id": 39,
+    "character": "Dujour",
+    "credit_id": "52fe425bc3a36847f80181cf",
+    "order": 15
+   },
+   {
+    "adult": false,
+    "gender": 1,
+    "id": 1090466,
+    "known_for_department": "Acting",
+    "name": "Deni Gordon",
+    "original_name": "Deni Gordon",
+    "popularity": 0.4538,
+    "profile_path": null,
+    "cast_id": 40,
+    "character": "Priestess",
+    "credit_id": "52fe425bc3a36847f80181d3",
+    "order": 16
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 218366,
+    "known_for_department": "Acting",
+    "name": "Rowan Witt",
+    "original_name": "Rowan Witt",
+    "popularity": 0.5571,
+    "profile_path": "/2DBXtPC8HUL9pvxNhkdPbHA93kj.jpg",
+    "cast_id": 41,
+    "character": "Spoon Boy",
+    "credit_id": "52fe425bc3a36847f80181d7",
+    "order": 17
+   },
+   {
+    "adult": false,
+    "gender": 0,
+    "id": 1209244,
+    "known_for_department": "Acting",
+    "name": "Eleanor Witt",
+    "original_name": "Eleanor Witt",
+    "popularity": 0.1662,
+    "profile_path": null,
+    "cast_id": 43,
+    "character": "Potential",
+    "credit_id": "52fe425bc3a36847f80181df",
+    "order": 18
+   },
+   {
+    "adult": false,
+    "gender": 1,
+    "id": 1209245,
+    "known_for_department": "Acting",
+    "name": "Tamara Brown",
+    "original_name": "Tamara Brown",
+    "popularity": 0.3277,
+    "profile_path": "/2H6dMpJy2Zw9tC3jt9ztPE9hwVB.jpg",
+    "cast_id": 132,
+    "character": "Potential",
+    "credit_id": "60adbb5d1108a8004026059a",
+    "order": 19
+   },
+   {
+    "adult": false,
+    "gender": 1,
+    "id": 1209246,
+    "known_for_department": "Acting",
+    "name": "Janaya Pender",
+    "original_name": "Janaya Pender",
+    "popularity": 0.2155,
+    "profile_path": null,
+    "cast_id": 45,
+    "character": "Potential",
+    "credit_id": "52fe425bc3a36847f80181e7",
+    "order": 20
+   },
+   {
+    "adult": false,
+    "gender": 0,
+    "id": 1209247,
+    "known_for_department": "Acting",
+    "name": "Adryn White",
+    "original_name": "Adryn White",
+    "popularity": 0.2178,
+    "profile_path": null,
+    "cast_id": 46,
+    "character": "Potential",
+    "credit_id": "52fe425bc3a36847f80181eb",
+    "order": 21
+   },
+   {
+    "adult": false,
+    "gender": 0,
+    "id": 1209248,
+    "known_for_department": "Acting",
+    "name": "Natalie Tjen",
+    "original_name": "Natalie Tjen",
+    "popularity": 0.1417,
+    "profile_path": null,
+    "cast_id": 47,
+    "character": "Potential",
+    "credit_id": "52fe425bc3a36847f80181ef",
+    "order": 22
+   },
+   {
+    "adult": false,
+    "gender": 2,
+    "id": 57799,
+    "known_for_department": "Acting",
+    "name": "Bill Young",
+    "original_name": "Bill Young",
+    "popularity": 0.8903,
+    "profile_path": "/5FQC1XSeuIGE8r4vj0sFhY4zPCq.jpg",
+    "cast_id": 42,
+    "character": "Lieutenant",
+    "credit_id": "52fe425bc3a36847f80181db",
+    "order": 23
+   },
+   {
+    "adult": false,
+    "gender": 0,
+    "id": 1209249,
+    "known_for_department": "Acting",
+    "name": "David O'Connor",
+    "original_name": "David O'Connor",
+    "popularity": 0.1089,
+    "profile_path": null,
+    "cast_id": 48,
+    "character": "FedEx Man",
+    "credit_id": "52fe425bc3a36847f80181f3",
+    "order": 24
+   }
+  ],
+  "crew": [
+   {
+    "adult": false,
+    "gender": 1,
+    "id": 9340,
+    "known_for_department": "Directing",
+    "name": "Lana Wachowski",
+    "original_name": "Lana Wachowski",
+    "popularity": 2.2461,
+    "profile_path": "/4nE4ttPQBuw1virOz0LYT08c1Vm.jpg",
+    "credit_id": "6969712e4643f373c87f1c5f",
+    "department": "Directing",
+    "job": "Director"
+   },
+   {
+    "adult": false,
+    "gender": 1,
+    "id": 9339,
+    "known_for_department": "Directing",
+    "name": "Lilly Wachowski",
+    "original_name": "Lilly Wachowski",
+    "popularity": 1.5696,
+    "profile_path": "/rCScAjSpeKA19BLNR07MqNNeeTT.jpg",
+    "credit_id": "696ab52c7f6c9ab39b5a1110",
+    "department": "Directing",
+    "job": "Director"
+   }
+  ]
+ },
+ "videos": {
+  "results": [
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "How KEANU REEVES prepared for THE MATRIX",
+    "key": "w-efbYj1YHA",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Featurette",
+    "official": true,
+    "id": "6a5232288f6851b82c66c30b",
+    "published_at": "2026-07-10T19:00:28.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Why The Wachowskis Invented \"Bullet Time” for 'The Matrix'",
+    "key": "CF5bBZ2t130",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Featurette",
+    "official": true,
+    "id": "68f8cda9fa57a24031dbc45d",
+    "published_at": "2025-10-02T16:00:30.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "How ‘The Matrix’ Almost Didn’t Get Made!",
+    "key": "-_Rup7zDPGc",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Featurette",
+    "official": true,
+    "id": "68d58922f3632c88f469c5b5",
+    "published_at": "2025-09-25T16:00:01.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "You’ll Never Believe How This 'Matrix' Shot Was Done!",
+    "key": "fadsla_mVxk",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Behind the Scenes",
+    "official": true,
+    "id": "687e9e0fe20a3e8dabf76d13",
+    "published_at": "2025-07-18T16:01:12.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Official 25th Anniversary Trailer #3",
+    "key": "FVI84Dfx2-I",
+    "site": "YouTube",
+    "size": 2160,
+    "type": "Trailer",
+    "official": true,
+    "id": "66ed9040beb947a007fe1096",
+    "published_at": "2024-09-17T17:49:33.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "25th Anniversary Spot",
+    "key": "H5Xwfk1Tugw",
+    "site": "YouTube",
+    "size": 2160,
+    "type": "Teaser",
+    "official": true,
+    "id": "66d0d50fea73a4fe1094189f",
+    "published_at": "2024-08-13T15:00:21.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "25th Anniversary Official Trailer",
+    "key": "d0XTFAMmhrE",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Trailer",
+    "official": true,
+    "id": "662fb6d1028f140122695715",
+    "published_at": "2024-04-26T11:43:36.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "'Welcome To The Desert Of The Real' Clip",
+    "key": "buz7P6oKvDY",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6610c90119690c017ca31646",
+    "published_at": "2024-04-03T17:05:26.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "'Down the Rabbit Hole' Clip",
+    "key": "BqlrNLCFaa0",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6610c90ac68b69017d03f94c",
+    "published_at": "2024-04-03T16:19:27.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "My Name is Neo Clip",
+    "key": "LUC0V6f1Is4",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6610c915c68b69017d03f95e",
+    "published_at": "2024-04-03T08:35:23.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Rescuing Morpheus Clip",
+    "key": "dHqixkhaMpc",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6610c91e6f43ec0163c10b1b",
+    "published_at": "2024-04-02T15:40:42.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Keanu Reeves on Reading the Script for THE MATRIX",
+    "key": "RMxEDx7tiBY",
+    "site": "YouTube",
+    "size": 720,
+    "type": "Featurette",
+    "official": true,
+    "id": "660bfec71495650163ba52bb",
+    "published_at": "2024-04-01T22:18:29.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "The Lobby Shoot Out",
+    "key": "HNLiTxPMX9U",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6610c928b33903017b6e49ec",
+    "published_at": "2024-04-01T18:00:06.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "The Subway Showdown",
+    "key": "VdwDTmcCgDQ",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6610c9311f3319017dc1a77f",
+    "published_at": "2024-04-01T16:00:32.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "I Know Kung Fu",
+    "key": "ozS_6vqnJ8w",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6610c9451fa1c8017cd1b7c5",
+    "published_at": "2024-03-31T17:00:24.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "The Red Pill or The Blue Pill",
+    "key": "ky7ksownEEE",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6610c94f1fa1c80149d11d96",
+    "published_at": "2024-03-31T14:00:35.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "System Failure",
+    "key": "Ctrq8eioC_U",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6610c8e967dcc9017c9b864e",
+    "published_at": "2024-03-30T18:00:06.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Neo Starts to Wake Up",
+    "key": "vqG6-Z2bGX4",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6610c8e11f33190163c17363",
+    "published_at": "2024-03-30T16:00:39.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Clip",
+    "key": "3rgBRG31Qa0",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6603242b1b1f3c0130961fc3",
+    "published_at": "2024-03-25T11:07:38.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Ten Minute Preview",
+    "key": "5N2vSvlMp_0",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "65ff8d72197de4013014c204",
+    "published_at": "2024-03-20T17:37:25.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Official 4K Trailer",
+    "key": "nUEQNVV3Gfs",
+    "site": "YouTube",
+    "size": 2160,
+    "type": "Trailer",
+    "official": true,
+    "id": "6209f3530143257d582cd9d3",
+    "published_at": "2021-05-26T18:00:11.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Lorraine Toussaint Introduces The Matrix | AFI Movie Club",
+    "key": "h0kr01-yswU",
+    "site": "YouTube",
+    "size": 720,
+    "type": "Featurette",
+    "official": true,
+    "id": "687e9ee6440b8c6121f76e37",
+    "published_at": "2021-03-29T16:10:43.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Cinematographer Bill Pope on Making The Matrix",
+    "key": "rYC5gD-Yn8k",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Featurette",
+    "official": true,
+    "id": "687e9f0c1733da38d2529284",
+    "published_at": "2021-03-29T16:03:38.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Full Movie Preview",
+    "key": "RZ-MXBjvA38",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Clip",
+    "official": true,
+    "id": "6209f59d1d78f2009e9e2f88",
+    "published_at": "2021-03-08T18:59:50.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "20th Anniversary UK Trailer",
+    "key": "L0fw0WzFaBM",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Trailer",
+    "official": true,
+    "id": "5f16337e7a1bd60037dc43a3",
+    "published_at": "2019-06-28T09:52:17.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "Cáel Keegan on THE MATRIX",
+    "key": "ogNgzDg54uw",
+    "site": "YouTube",
+    "size": 1080,
+    "type": "Featurette",
+    "official": true,
+    "id": "687e9e4310093a50958a4edf",
+    "published_at": "2019-02-12T18:06:04.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "The Matrix Wins Film Editing: 2000 Oscars",
+    "key": "JfJrEXwsCBQ",
+    "site": "YouTube",
+    "size": 480,
+    "type": "Featurette",
+    "official": true,
+    "id": "66ed90cb4b672d7709bde85a",
+    "published_at": "2016-02-04T20:37:41.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "The Matrix Wins Best Sound: 2000 Oscars",
+    "key": "J4CL9v_IMew",
+    "site": "YouTube",
+    "size": 480,
+    "type": "Featurette",
+    "official": true,
+    "id": "66ed90dc69b968704dadc840",
+    "published_at": "2016-02-04T20:37:41.000Z"
+   },
+   {
+    "iso_639_1": "en",
+    "iso_3166_1": "US",
+    "name": "\"The Matrix\" winning Oscars® for Sound Effects Editing and Visual Effects",
+    "key": "HZkeX6TIQWA",
+    "site": "YouTube",
+    "size": 480,
+    "type": "Featurette",
+    "official": true,
+    "id": "66ed90b969b968704dadc80c",
+    "published_at": "2013-08-06T22:55:59.000Z"
+   }
+  ]
+ },
+ "images": {
+  "backdrops": [
+   {
+    "aspect_ratio": 1.778,
+    "height": 2160,
+    "iso_3166_1": null,
+    "iso_639_1": null,
+    "file_path": "/bFrAd2tAgmuS81EOSrNobqZ0eks.jpg",
+    "vote_average": 8.034,
+    "vote_count": 5,
+    "width": 3840
+   },
+   {
+    "aspect_ratio": 1.778,
+    "height": 1440,
+    "iso_3166_1": null,
+    "iso_639_1": null,
+    "file_path": "/lrtSb1skJayPydZk0OSMAKjBOVe.jpg",
+    "vote_average": 5.786,
+    "vote_count": 7,
+    "width": 2560
+   },
+   {
+    "aspect_ratio": 1.778,
+    "height": 2160,
+    "iso_3166_1": null,
+    "iso_639_1": null,
+    "file_path": "/tlm8UkiQsitc8rSuIAscQDCnP8d.jpg",
+    "vote_average": 5.616,
+    "vote_count": 13,
+    "width": 3840
+   }
+  ],
+  "logos": [
+   {
+    "aspect_ratio": 5.958,
+    "height": 24,
+    "iso_3166_1": "US",
+    "iso_639_1": "en",
+    "file_path": "/xslT5YyQOaqcVKAZxcoq2YbcbEf.svg",
+    "vote_average": 3.334,
+    "vote_count": 1,
+    "width": 143
+   },
+   {
+    "aspect_ratio": 6.435,
+    "height": 124,
+    "iso_3166_1": "US",
+    "iso_639_1": "en",
+    "file_path": "/iWxxHjuJ1vCLQcg3iiOMucvbrF1.png",
+    "vote_average": 2.066,
+    "vote_count": 5,
+    "width": 798
+   },
+   {
+    "aspect_ratio": 5.97,
+    "height": 335,
+    "iso_3166_1": "US",
+    "iso_639_1": "en",
+    "file_path": "/diwwHcWgTMdb7hXbWVwrRluuoBL.png",
+    "vote_average": 1.75,
+    "vote_count": 2,
+    "width": 2000
+   },
+   {
+    "aspect_ratio": 5.369,
+    "height": 149,
+    "iso_3166_1": "US",
+    "iso_639_1": "en",
+    "file_path": "/sas6S70fOJIeMTtFUMyRn9GkIOU.png",
+    "vote_average": 1.75,
+    "vote_count": 2,
+    "width": 800
+   },
+   {
+    "aspect_ratio": 5.975,
+    "height": 723,
+    "iso_3166_1": "US",
+    "iso_639_1": "en",
+    "file_path": "/qcJrhyBonM2WvkPFc3aMxxUbdtT.png",
+    "vote_average": 1.75,
+    "vote_count": 2,
+    "width": 4320
+   },
+   {
+    "aspect_ratio": 5.313,
+    "height": 150,
+    "iso_3166_1": "US",
+    "iso_639_1": "en",
+    "file_path": "/dLYBn0ZihE27veDspaz6VjhngoC.png",
+    "vote_average": 0.166,
+    "vote_count": 1,
+    "width": 797
+   }
+  ],
+  "posters": [
+   {
+    "aspect_ratio": 0.667,
+    "height": 2250,
+    "iso_3166_1": "US",
+    "iso_639_1": "en",
+    "file_path": "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg",
+    "vote_average": 6.472,
+    "vote_count": 35,
+    "width": 1500
+   },
+   {
+    "aspect_ratio": 0.667,
+    "height": 3000,
+    "iso_3166_1": "US",
+    "iso_639_1": "en",
+    "file_path": "/aOIuZAjPaRIE6CMzbazvcHuHXDc.jpg",
+    "vote_average": 6.0,
+    "vote_count": 38,
+    "width": 2000
+   },
+   {
+    "aspect_ratio": 0.667,
+    "height": 3000,
+    "iso_3166_1": "US",
+    "iso_639_1": "en",
+    "file_path": "/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+    "vote_average": 5.898,
+    "vote_count": 45,
+    "width": 2000
+   }
+  ]
+ },
+ "external_ids": {
+  "imdb_id": "tt0133093",
+  "wikidata_id": "Q83495",
+  "facebook_id": "TheMatrixMovie",
+  "instagram_id": "thematrixmovie",
+  "twitter_id": "thematrixmovie"
+ },
+ "release_dates": {
+  "results": [
+   {
+    "iso_3166_1": "AE",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "2016-01-07T00:00:00.000Z",
+      "type": 4
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "AR",
+    "release_dates": [
+     {
+      "certification": "13",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-10T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Re-Release",
+      "release_date": "2003-10-02T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "IMAX Re-Release",
+      "release_date": "2021-12-09T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "25th Anniversary 4K Re-Release",
+      "release_date": "2024-06-06T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "AT",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-09-03T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "AU",
+    "release_dates": [
+     {
+      "certification": "M",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-04-08T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "BD",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-07-14T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "BE",
+    "release_dates": [
+     {
+      "certification": "12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-07-07T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "BG",
+    "release_dates": [
+     {
+      "certification": "C",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-09-03T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "BR",
+    "release_dates": [
+     {
+      "certification": "12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-21T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Blu-ray",
+      "release_date": "2008-10-14T00:00:00.000Z",
+      "type": 5
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "CA",
+    "release_dates": [
+     {
+      "certification": "14A",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-03-31T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "14A",
+      "descriptors": [
+       "Violence"
+      ],
+      "iso_639_1": "",
+      "note": "25th Anniversary",
+      "release_date": "2024-09-12T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "IMAX Re-Release",
+      "release_date": "2021-12-07T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "CH",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "de",
+      "note": "",
+      "release_date": "1999-06-18T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "fr",
+      "note": "",
+      "release_date": "1999-06-23T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "it",
+      "note": "",
+      "release_date": "1999-05-07T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "CL",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "IMAX Re-Release",
+      "release_date": "2021-12-09T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "CN",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "2000-01-14T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Yangtze River Delta International Youth Film Festival",
+      "release_date": "2026-10-17T00:00:00.000Z",
+      "type": 1
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "CO",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-21T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "CY",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-17T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "CZ",
+    "release_dates": [
+     {
+      "certification": "12+",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-08-05T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "4K UHD",
+      "release_date": "2018-05-30T00:00:00.000Z",
+      "type": 5
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "DE",
+    "release_dates": [
+     {
+      "certification": "16",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-17T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "16",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-11-25T00:00:00.000Z",
+      "type": 5
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Re-Release",
+      "release_date": "2003-05-29T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "DK",
+    "release_dates": [
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-07T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "EC",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Blu-ray",
+      "release_date": "2021-05-15T00:00:00.000Z",
+      "type": 5
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "EE",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-07-16T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "EG",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-15T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "DVD",
+      "release_date": "2022-02-12T00:00:00.000Z",
+      "type": 5
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "ES",
+    "release_dates": [
+     {
+      "certification": "18",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-25T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Barcelona",
+      "release_date": "2012-05-05T00:00:00.000Z",
+      "type": 2
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "20th Anniversary 4K Re-Release",
+      "release_date": "2021-12-03T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "FI",
+    "release_dates": [
+     {
+      "certification": "K-16",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-07-09T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "K-16",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Night Visions Film Festival",
+      "release_date": "1999-06-05T00:00:00.000Z",
+      "type": 1
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "FR",
+    "release_dates": [
+     {
+      "certification": "TP",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-23T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "TP",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "DVD / VHS",
+      "release_date": "2000-03-23T00:00:00.000Z",
+      "type": 5
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Canal+",
+      "release_date": "2001-03-19T00:00:00.000Z",
+      "type": 6
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "France 2",
+      "release_date": "2003-05-18T00:00:00.000Z",
+      "type": 6
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "fr",
+      "note": "Canal+ Grand Écran",
+      "release_date": "2026-04-04T00:00:00.000Z",
+      "type": 6
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "en",
+      "note": "Mondes possibles : la science-fiction sur grand écran, Institut Lumière, Lyon",
+      "release_date": "2026-06-21T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "en",
+      "note": "Mondes possibles : la science-fiction sur grand écran, Institut Lumière, Lyon",
+      "release_date": "2026-06-27T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "en",
+      "note": "Mondes possibles : la science-fiction sur grand écran, Institut Lumière, Lyon",
+      "release_date": "2026-07-13T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "fr",
+      "note": "Canal+ Grand Écran",
+      "release_date": "2026-08-29T00:00:00.000Z",
+      "type": 6
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "GB",
+    "release_dates": [
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-11T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Re-Release",
+      "release_date": "2021-12-03T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "GE",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "IMAX Re-Release",
+      "release_date": "2021-12-09T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "GR",
+    "release_dates": [
+     {
+      "certification": "K-8 ",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-08-20T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "HK",
+    "release_dates": [
+     {
+      "certification": "IIB",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-20T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "HR",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-08-26T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "HU",
+    "release_dates": [
+     {
+      "certification": "16",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-08-05T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "ID",
+    "release_dates": [
+     {
+      "certification": "17+",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Jakarta",
+      "release_date": "1999-07-03T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "IE",
+    "release_dates": [
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-11T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "IL",
+    "release_dates": [
+     {
+      "certification": "PG",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-24T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "IN",
+    "release_dates": [
+     {
+      "certification": "A",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-09-11T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "4K UHD",
+      "release_date": "2018-06-14T00:00:00.000Z",
+      "type": 5
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "2020-05-31T00:00:00.000Z",
+      "type": 4
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Re-Release",
+      "release_date": "2021-12-03T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "IS",
+    "release_dates": [
+     {
+      "certification": "16",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-25T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "IT",
+    "release_dates": [
+     {
+      "certification": "T",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-07T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Re-Release",
+      "release_date": "2000-05-05T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "4K UHD",
+      "release_date": "2018-06-07T00:00:00.000Z",
+      "type": 5
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "2023-11-02T00:00:00.000Z",
+      "type": 4
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "4K Re-Release",
+      "release_date": "2026-10-26T00:00:00.000Z",
+      "type": 2
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "JP",
+    "release_dates": [
+     {
+      "certification": "PG12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-09-11T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "KR",
+    "release_dates": [
+     {
+      "certification": "12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-15T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "4DX Re-Release",
+      "release_date": "2019-09-25T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Re-Release",
+      "release_date": "2016-09-22T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Re-Release",
+      "release_date": "2024-12-11T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "KW",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-09T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "KZ",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "IMAX Re-Release",
+      "release_date": "2021-12-09T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "LS",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-03-31T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "LT",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "2000-04-21T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "MX",
+    "release_dates": [
+     {
+      "certification": "B",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-21T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "MY",
+    "release_dates": [
+     {
+      "certification": "18SG",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-06T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "NL",
+    "release_dates": [
+     {
+      "certification": "12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-17T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "DVD",
+      "release_date": "2004-12-22T00:00:00.000Z",
+      "type": 5
+     },
+     {
+      "certification": "12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Blu-ray",
+      "release_date": "2011-01-12T00:00:00.000Z",
+      "type": 5
+     },
+     {
+      "certification": "12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "SBS 6",
+      "release_date": "2002-09-23T00:00:00.000Z",
+      "type": 6
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Re-Release",
+      "release_date": "2019-08-29T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "NO",
+    "release_dates": [
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-07-09T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Filmquart Film Festival",
+      "release_date": "1999-07-07T00:00:00.000Z",
+      "type": 1
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "NU",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-26T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "NZ",
+    "release_dates": [
+     {
+      "certification": "M",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-04-08T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "PE",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Re-Release",
+      "release_date": "2024-09-19T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "PH",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-26T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "PL",
+    "release_dates": [
+     {
+      "certification": "16",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-08-13T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Blu-ray",
+      "release_date": "2008-12-04T00:00:00.000Z",
+      "type": 5
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "PT",
+    "release_dates": [
+     {
+      "certification": "M/12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Porto",
+      "release_date": "1999-06-09T00:00:00.000Z",
+      "type": 1
+     },
+     {
+      "certification": "M/12",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-25T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "PY",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Re-Release",
+      "release_date": "2021-12-09T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "RO",
+    "release_dates": [
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-09-10T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "RS",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-09-11T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "RU",
+    "release_dates": [
+     {
+      "certification": "16+",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-10-14T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "16+",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "DVD",
+      "release_date": "2000-09-12T00:00:00.000Z",
+      "type": 5
+     },
+     {
+      "certification": "16+",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Blu-ray",
+      "release_date": "2009-01-27T00:00:00.000Z",
+      "type": 5
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "SE",
+    "release_dates": [
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-07-14T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "DVD / VHS",
+      "release_date": "1999-12-14T00:00:00.000Z",
+      "type": 5
+     },
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Blu-ray",
+      "release_date": "2008-11-26T00:00:00.000Z",
+      "type": 5
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "SG",
+    "release_dates": [
+     {
+      "certification": "PG",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-04-22T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "PG13",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "IMAX Re-Release",
+      "release_date": "2021-12-02T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "SI",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-08-19T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "SK",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-08-05T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "HBO GO",
+      "release_date": "2022-02-16T00:00:00.000Z",
+      "type": 4
+     },
+     {
+      "certification": "15",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Markíza",
+      "release_date": "2002-03-02T00:00:00.000Z",
+      "type": 6
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "TH",
+    "release_dates": [
+     {
+      "certification": "G",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-05-21T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "20th Anniversary",
+      "release_date": "2021-09-03T00:00:00.000Z",
+      "type": 2
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Blu-ray",
+      "release_date": "2008-12-10T00:00:00.000Z",
+      "type": 5
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "TR",
+    "release_dates": [
+     {
+      "certification": "13+",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-09-03T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "13+",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "IMAX Re-Release",
+      "release_date": "2021-12-10T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "TW",
+    "release_dates": [
+     {
+      "certification": "12+",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-06-04T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "UA",
+    "release_dates": [
+     {
+      "certification": "16+",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "2019-07-25T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Blu-ray",
+      "release_date": "2009-01-27T00:00:00.000Z",
+      "type": 5
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "US",
+    "release_dates": [
+     {
+      "certification": "R",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-03-31T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "R",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Westwood, California",
+      "release_date": "1999-03-24T00:00:00.000Z",
+      "type": 1
+     },
+     {
+      "certification": "R",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "4K Ultra HD",
+      "release_date": "2018-05-22T00:00:00.000Z",
+      "type": 5
+     },
+     {
+      "certification": "R",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Dolby Cinema Re-Release",
+      "release_date": "2024-03-20T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "R",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Peacock",
+      "release_date": "2020-07-15T00:00:00.000Z",
+      "type": 4
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "UY",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "1999-07-30T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "VN",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "2021-12-17T00:00:00.000Z",
+      "type": 3
+     }
+    ]
+   },
+   {
+    "iso_3166_1": "ZA",
+    "release_dates": [
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "Re-Release",
+      "release_date": "2021-12-08T00:00:00.000Z",
+      "type": 3
+     },
+     {
+      "certification": "",
+      "descriptors": [],
+      "iso_639_1": "",
+      "note": "",
+      "release_date": "2022-07-01T00:00:00.000Z",
+      "type": 4
+     }
+    ]
+   }
+  ]
+ },
+ "recommendations": {
+  "page": 1,
+  "results": [
+   {
+    "adult": false,
+    "backdrop_path": "/ihOJcrorpDQtHTzIOrobbOhpJsj.jpg",
+    "genre_ids": [
+     28,
+     53,
+     878
+    ],
+    "id": 604,
+    "title": "The Matrix Reloaded",
+    "original_language": "en",
+    "original_title": "The Matrix Reloaded",
+    "overview": "The Resistance builds in numbers as humans are freed from the Matrix and brought to the city of Zion. Neo discovers his superpowers, including the ability to see the code inside the Matrix. With machine sentinels digging to Zion in 72 hours, Neo, Morpheus and Trinity must find the Keymaker to ultimately reach the Source.",
+    "popularity": 17.6386,
+    "poster_path": "/8xEVAe84zlL9rkfYT6dZXero4KK.jpg",
+    "release_date": "2003-05-15",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.09,
+    "vote_count": 12725,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/533xAMhhVyjTy8hwMUFEt5TuDfR.jpg",
+    "genre_ids": [
+     28,
+     53,
+     878
+    ],
+    "id": 605,
+    "title": "The Matrix Revolutions",
+    "original_language": "en",
+    "original_title": "The Matrix Revolutions",
+    "overview": "The human city of Zion defends itself against the massive invasion of the machines as Neo fights to end the war at another front while also opposing the rogue Agent Smith.",
+    "popularity": 12.0267,
+    "poster_path": "/qEWiBXJGXK28jGBAm8oFKKTB0WD.jpg",
+    "release_date": "2003-11-05",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.767,
+    "vote_count": 11490,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/wvlIoof1FnKPLv9jAYanuP31V0C.jpg",
+    "genre_ids": [
+     878,
+     28,
+     53
+    ],
+    "id": 87101,
+    "title": "Terminator Genisys",
+    "original_language": "en",
+    "original_title": "Terminator Genisys",
+    "overview": "The year is 2029. John Connor, leader of the resistance continues the war against the machines. At the Los Angeles offensive, John's fears of the unknown future begin to emerge when TECOM spies reveal a new plot by SkyNet that will attack him from both fronts; past and future, and will ultimately change warfare forever.",
+    "popularity": 12.6486,
+    "poster_path": "/oZRVDpNtmHk8M1VYy1aeOWUXgbC.jpg",
+    "release_date": "2015-06-23",
+    "softcore": false,
+    "video": false,
+    "vote_average": 5.965,
+    "vote_count": 9398,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/kjQBrc00fB2RjHZB3PGR4w9ibpz.jpg",
+    "genre_ids": [
+     878,
+     28,
+     12
+    ],
+    "id": 670292,
+    "title": "The Creator",
+    "original_language": "en",
+    "original_title": "The Creator",
+    "overview": "Amid a future war between the human race and the forces of artificial intelligence, a hardened ex-special forces agent grieving the disappearance of his wife, is recruited to hunt down and kill the Creator, the elusive architect of advanced AI who has developed a mysterious weapon with the power to end the war—and mankind itself.",
+    "popularity": 14.8205,
+    "poster_path": "/3dSivDtOuyxLDxPH4v2tcNG1fP7.jpg",
+    "release_date": "2023-09-27",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.01,
+    "vote_count": 4400,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/2n7lYEeIbucsEQCswRcVB6ZYmMP.jpg",
+    "genre_ids": [
+     28,
+     12,
+     878
+    ],
+    "id": 777443,
+    "title": "The Electric State",
+    "original_language": "en",
+    "original_title": "The Electric State",
+    "overview": "An orphaned teen hits the road with a mysterious robot to find her long-lost brother, teaming up with a smuggler and his wisecracking sidekick.",
+    "popularity": 7.0896,
+    "poster_path": "/tn6gDIrQMwHSivF01igLfbggmYD.jpg",
+    "release_date": "2025-02-24",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.437,
+    "vote_count": 1945,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/1uPcQNsgZIMRZl07rbIuw7EEtwX.jpg",
+    "genre_ids": [
+     28,
+     878,
+     53
+    ],
+    "id": 1738,
+    "title": "Next",
+    "original_language": "en",
+    "original_title": "Next",
+    "overview": "Las Vegas showroom magician Cris Johnson has a secret which torments him: he can see a few minutes into the future. Sick of the examinations he underwent as a child and the interest of the government and medical establishment in his power, he lies low under an assumed name in Vegas, performing cheap tricks and living off small-time gambling \"winnings.\" But when a terrorist group threatens to detonate a nuclear device in Los Angeles, government agent Callie Ferris must use all her wiles to capture Cris and convince him to help her stop the cataclysm.",
+    "popularity": 7.2874,
+    "poster_path": "/wtBOCJBCP0MWNjmBwjMAzbwgtTK.jpg",
+    "release_date": "2007-04-25",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.158,
+    "vote_count": 3501,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/kIBK5SKwgqIIuRKhhWrJn3XkbPq.jpg",
+    "genre_ids": [
+     28,
+     12,
+     878
+    ],
+    "id": 99861,
+    "title": "Avengers: Age of Ultron",
+    "original_language": "en",
+    "original_title": "Avengers: Age of Ultron",
+    "overview": "When Tony Stark tries to jumpstart a dormant peacekeeping program, things go awry and Earth’s Mightiest Heroes are put to the ultimate test as the fate of the planet hangs in the balance. As the villainous Ultron emerges, it is up to The Avengers to stop him from enacting his terrible plans, and soon uneasy alliances and unexpected action pave the way for an epic and unique global adventure.",
+    "popularity": 42.05,
+    "poster_path": "/4ssDuvEDkSArWEdyBl2X5EHvYKU.jpg",
+    "release_date": "2015-04-22",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.276,
+    "vote_count": 25636,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/u6QKT8EqpPHoPUng7aE90mWXigX.jpg",
+    "genre_ids": [
+     28,
+     878,
+     53
+    ],
+    "id": 274855,
+    "title": "Geostorm",
+    "original_language": "en",
+    "original_title": "Geostorm",
+    "overview": "After an unprecedented series of natural disasters threatened the planet, the world's leaders came together to create an intricate network of satellites to control the global climate and keep everyone safe. But now, something has gone wrong: the system built to protect Earth is attacking it, and it becomes a race against the clock to uncover the real threat before a worldwide geostorm wipes out everything and everyone along with it.",
+    "popularity": 8.1263,
+    "poster_path": "/nrsx0jEaBgXq4PWo7SooSnYJTv.jpg",
+    "release_date": "2017-10-12",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.119,
+    "vote_count": 5478,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/qtamfYGFfDLfGRcucx1zNwohRts.jpg",
+    "genre_ids": [
+     18,
+     878,
+     53
+    ],
+    "id": 860,
+    "title": "WarGames",
+    "original_language": "en",
+    "original_title": "WarGames",
+    "overview": "High school student David Lightman has a talent for hacking. But while trying to hack into a computer system to play unreleased video games, he unwittingly taps into the Department of Defense's war computer and initiates a confrontation of global proportions. Together with his friend and a wizardly computer genius, David must race against time to outwit his opponent and prevent a nuclear Armageddon.",
+    "popularity": 6.8228,
+    "poster_path": "/zZ1rN4LoPxKNfAp67Xl300WxVeD.jpg",
+    "release_date": "1983-06-03",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.063,
+    "vote_count": 2350,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/c6H7Z4u73ir3cIoCteuhJh7UCAR.jpg",
+    "genre_ids": [
+     878,
+     28,
+     12
+    ],
+    "id": 524434,
+    "title": "Eternals",
+    "original_language": "en",
+    "original_title": "Eternals",
+    "overview": "The Eternals are a team of ancient aliens who have been living on Earth in secret for thousands of years. When an unexpected tragedy forces them out of the shadows, they are forced to reunite against mankind’s most ancient enemy, the Deviants.",
+    "popularity": 20.0252,
+    "poster_path": "/lFByFSLV5WDJEv3KabbdAF959F2.jpg",
+    "release_date": "2021-11-03",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.727,
+    "vote_count": 9730,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/uUa6jgSr5BQpcBhhaz1PV1JhSa4.jpg",
+    "genre_ids": [
+     12,
+     28,
+     878
+    ],
+    "id": 20526,
+    "title": "TRON: Legacy",
+    "original_language": "en",
+    "original_title": "TRON: Legacy",
+    "overview": "Sam Flynn, the tech-savvy and daring son of Kevin Flynn, investigates his father's disappearance and is pulled into The Grid. With the help of a mysterious program named Quorra, Sam quests to stop evil dictator Clu from crossing into the real world.",
+    "popularity": 10.1359,
+    "poster_path": "/xcO8Uun0mfmE3N9CaiCy0tvjpiu.jpg",
+    "release_date": "2010-12-14",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.556,
+    "vote_count": 8394,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/bgkFOoXEQMRjKkCvgoj7smdGbuh.jpg",
+    "genre_ids": [
+     28,
+     12,
+     878
+    ],
+    "id": 157350,
+    "title": "Divergent",
+    "original_language": "en",
+    "original_title": "Divergent",
+    "overview": "In a world divided into factions based on personality types, Tris learns that she's been classified as Divergent and won't fit in. When she discovers a plot to destroy Divergents, Tris and the mysterious Four must find out what makes Divergents dangerous before it's too late.",
+    "popularity": 12.2618,
+    "poster_path": "/aNh4Q3iuPKDMPi2SL7GgOpiLukX.jpg",
+    "release_date": "2014-03-14",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.893,
+    "vote_count": 13983,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/nJ0jz1J3zNja31UEMeklhgFeMw5.jpg",
+    "genre_ids": [
+     53,
+     878,
+     9648
+    ],
+    "id": 1090,
+    "title": "The Thirteenth Floor",
+    "original_language": "en",
+    "original_title": "The Thirteenth Floor",
+    "overview": "In Los Angeles, a wealthy man, known as Mr. Fuller, discovers a shocking secret about the world he lives in. Fearing for his life, he leaves a desperate message for a friend of his in the most unexpected place.",
+    "popularity": 5.3031,
+    "poster_path": "/7oaie3ZBc9UuWZLF24crro1pone.jpg",
+    "release_date": "1999-04-16",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.085,
+    "vote_count": 1694,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/kVChi7qHX9UMcpAh7J6fGBCCH2c.jpg",
+    "genre_ids": [
+     53,
+     878
+    ],
+    "id": 262543,
+    "title": "Automata",
+    "original_language": "en",
+    "original_title": "Autómata",
+    "overview": "Jacq Vaucan, an insurance agent of ROC robotics corporation, routinely investigates the case of manipulating a robot. What he discovers will have profound consequences for the future of humanity.",
+    "popularity": 4.2666,
+    "poster_path": "/h7SEtIWOfLsuCWhQgflev7ppRPq.jpg",
+    "release_date": "2014-10-09",
+    "softcore": false,
+    "video": false,
+    "vote_average": 5.918,
+    "vote_count": 1926,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/pUNfHmVqfwRdILhCkU8TdysVOXo.jpg",
+    "genre_ids": [
+     878,
+     12,
+     28
+    ],
+    "id": 533533,
+    "title": "Tron: Ares",
+    "original_language": "en",
+    "original_title": "Tron: Ares",
+    "overview": "A highly sophisticated Program called Ares is sent from the digital world into the real world on a dangerous mission, marking humankind's first encounter with A.I. beings.",
+    "popularity": 9.3155,
+    "poster_path": "/chpWmskl3aKm1aTZqUHRCtviwPy.jpg",
+    "release_date": "2025-10-08",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.419,
+    "vote_count": 1796,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/rdlXnumaarKFHQ4rB8YBWINEeuE.jpg",
+    "genre_ids": [
+     28,
+     878,
+     53
+    ],
+    "id": 9620,
+    "title": "Paycheck",
+    "original_language": "en",
+    "original_title": "Paycheck",
+    "overview": "Michael Jennings is a genius who's hired – and paid handsomely – by high-tech firms to work on highly sensitive projects, after which his short-term memory is erased so he's incapable of breaching security. But at the end of a three-year job, he's told he isn't getting a paycheck and instead receives a mysterious envelope. In it are clues he must piece together to find out why he wasn't paid – and why he's now in hot water.",
+    "popularity": 5.0949,
+    "poster_path": "/h0BWaPnWYXwbCXF69DxS0YWcVy2.jpg",
+    "release_date": "2003-12-25",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.232,
+    "vote_count": 2215,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/fAccm71iLrz8MTZ5ite2hgWV7I4.jpg",
+    "genre_ids": [
+     878,
+     12
+    ],
+    "id": 438631,
+    "title": "Dune",
+    "original_language": "en",
+    "original_title": "Dune",
+    "overview": "Paul Atreides, a brilliant and gifted young man born into a great destiny beyond his understanding, must travel to the most dangerous planet in the universe to ensure the future of his family and his people. As malevolent forces explode into conflict over the planet's exclusive supply of the most precious resource in existence - a commodity capable of unlocking humanity's greatest potential - only those who can conquer their fear will survive.",
+    "popularity": 121.6349,
+    "poster_path": "/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg",
+    "release_date": "2021-09-15",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.788,
+    "vote_count": 16489,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/okRY6YHbakM9cQz08EfcaLfzDoX.jpg",
+    "genre_ids": [
+     16,
+     878,
+     14
+    ],
+    "id": 30061,
+    "title": "Justice League: Crisis on Two Earths",
+    "original_language": "en",
+    "original_title": "Justice League: Crisis on Two Earths",
+    "overview": "A heroic version of Lex Luthor from an alternate universe appears to recruit the Justice League to help save his Earth from the Crime Syndicate, an evil version of the League. What ensues is the ultimate battle of good versus evil in a war that threatens both planets and, through a devious plan launched by Batman's counterpart Owlman, puts the balance of all existence in peril.",
+    "popularity": 2.5572,
+    "poster_path": "/tN2lodc5g7Fkkus6I6Ch2tNTgb5.jpg",
+    "release_date": "2010-02-23",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.3,
+    "vote_count": 816,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/pVVobDO8cezhVPvwD6EBUN0g3mt.jpg",
+    "genre_ids": [
+     14,
+     28,
+     878
+    ],
+    "id": 353491,
+    "title": "The Dark Tower",
+    "original_language": "en",
+    "original_title": "The Dark Tower",
+    "overview": "A boy haunted by visions of a parallel world aids its disillusioned guardian in preventing the destruction of the nexus of universes known as the Dark Tower.",
+    "popularity": 9.3642,
+    "poster_path": "/i9GUSgddIqrroubiLsvvMRYyRy0.jpg",
+    "release_date": "2017-08-03",
+    "softcore": false,
+    "video": false,
+    "vote_average": 5.817,
+    "vote_count": 5823,
+    "media_type": "movie"
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/i0eOILDW8HipIkOUSKhB1dvZzNJ.jpg",
+    "genre_ids": [
+     878,
+     12,
+     28
+    ],
+    "id": 2135,
+    "title": "The Time Machine",
+    "original_language": "en",
+    "original_title": "The Time Machine",
+    "overview": "Hoping to alter the events of the past, a 19th-century inventor instead travels 800,000 years into the future, where he finds mankind divided into two warring races.",
+    "popularity": 6.8093,
+    "poster_path": "/iYayQahkghlbAsfOQX8b5eBzGVy.jpg",
+    "release_date": "2002-03-04",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.374,
+    "vote_count": 2770,
+    "media_type": "movie"
+   }
+  ],
+  "total_pages": 27,
+  "total_results": 533
+ }
+}

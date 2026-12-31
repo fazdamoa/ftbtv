@@ -1,0 +1,18 @@
+# Only for builds that use the repository root as their context; the server image uses server/ and server/.dockerignore.
+.git
+.env
+.env.*
+*.env
+data/
+secrets/
+**/*.keystore
+**/*.jks
+**/keystore.properties
+**/build/
+**/.gradle/
+**/.kotlin/
+**/.venv/
+**/__pycache__/
+**/*.db
+**/*.apk
+**/*.exe

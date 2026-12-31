@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Merged in only when a server address is baked into the build (see app/build.gradle.kts): opens the server's TV sign-in
+  links (…/link?code=ABCD-1234, also the QR code on the TV) in the app. Not verified, so Android may ask or open the
+  browser instead; the page there does the same job.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="app.ftbtv.MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${linkScheme}" android:host="${linkHost}" android:path="/link" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

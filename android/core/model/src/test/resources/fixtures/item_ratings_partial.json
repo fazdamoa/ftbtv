@@ -1,0 +1,6 @@
+{
+  "id": "m1", "kind": "movie", "title": "X",
+  "ratings": {"tomatometer": 41, "tomatometerState": "certified_fresh", "audienceScore": null, "audienceState": null,
+              "imdb": null, "metacritic": null, "tmdb": 6.1},
+  "reviews": []
+}

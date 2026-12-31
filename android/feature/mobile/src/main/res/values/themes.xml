@@ -1,0 +1,12 @@
+<resources>
+    <!-- Route chooser / controller dialogs (MediaRouter, AppCompat based) in the app's dark palette. -->
+    <style name="Theme.Ftbtv.MediaRouter" parent="Theme.MediaRouter">
+        <item name="colorPrimary">#FF14141B</item>
+        <item name="colorPrimaryDark">#FF0A0A0F</item>
+        <item name="colorAccent">#FFFF4D7E</item>
+        <item name="android:colorBackground">#FF14141B</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:textColorPrimary">#FFF4F4F7</item>
+        <item name="android:textColorSecondary">#FFA6A6B4</item>
+    </style>
+</resources>

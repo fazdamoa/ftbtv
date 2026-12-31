@@ -1,0 +1,12 @@
+{"id":"s1399","kind":"show","title":"Game of Thrones","subtitle":"2011","year":2011,"overview":"Seven noble families...","rating":8.5,
+ "images":{"poster":"https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg","backdrop":"https://image.tmdb.org/t/p/w1280/2OMB0ynKlyIenMJWI2Dy9IWT4c.jpg","logo":null,"still":null},
+ "progress":null,"inLibrary":true,"onWatchlist":true,
+ "originalTitle":"Game of Thrones","tagline":"Winter is coming.","genres":["Sci-Fi & Fantasy","Drama"],"runtimeMin":60,"contentRating":"TV-MA",
+ "releaseDate":"2011-04-17","status":"Ended","trailerYoutubeKey":"KPLWWIOCOOQ",
+ "cast":[{"name":"Emilia Clarke","character":"Daenerys Targaryen","image":"https://image.tmdb.org/t/p/w185/abc.jpg"},{"name":"Kit Harington","character":null,"image":null}],
+ "seasons":[{"id":"s1399:1","number":1,"name":"Season 1","episodeCount":10,"airDate":"2011-04-17","poster":null,"watchedCount":3},
+            {"id":"s1399:0","number":0,"name":"Specials","episodeCount":2,"airDate":null,"poster":null,"watchedCount":0}],
+ "nextUp":{"id":"s1399:1:4","kind":"episode","title":"Cripples, Bastards, and Broken Things","subtitle":"S1 · E4 · Game of Thrones","images":{},"progress":null,"inLibrary":true,"onWatchlist":false},
+ "followed":true,
+ "similar":[{"id":"s94997","kind":"show","title":"House of the Dragon","images":{},"inLibrary":false,"onWatchlist":false}],
+ "showId":null,"seasonNumber":null,"episodeNumber":null}

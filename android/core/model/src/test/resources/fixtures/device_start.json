@@ -1,0 +1,1 @@
+{"deviceCode":"dc_abc","userCode":"ABCD-1234","verificationUrl":"https://media.example.com/link","verificationUrlComplete":"https://media.example.com/link?code=ABCD-1234","expiresIn":600,"interval":5}
