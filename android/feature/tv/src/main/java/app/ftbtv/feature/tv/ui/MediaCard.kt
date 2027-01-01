@@ -30,6 +30,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import app.ftbtv.core.model.Card
+import app.ftbtv.feature.tv.home.showName
 import app.ftbtv.core.ui.components.FtImage
 import app.ftbtv.core.ui.components.ProgressLine
 import app.ftbtv.core.ui.components.TmdbSize
@@ -56,7 +57,7 @@ fun FocusCard(onClick: () -> Unit, modifier: Modifier = Modifier, onLongClick: (
             pressedContainerColor = FtColors.SurfaceRaised,
         ),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(BorderStroke(FtDimens.focusBorder + 1.dp, FtColors.Accent), inset = 0.dp, shape = FtShapes.card),
+            focusedBorder = Border(BorderStroke(FtDimens.focusBorder + 1.dp, TvColors.FocusFill), inset = 0.dp, shape = FtShapes.card),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
     ) { content() }
@@ -82,18 +83,17 @@ fun MediaCard(
     /** Line under a grid poster's title. */
     caption: String? = card.year?.toString(),
 ) {
-    Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
+    Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(FtSpacing.s + FtSpacing.xxs)) {
         FocusCard(onClick, onLongClick = onLongClick, modifier = focusModifier.fillMaxWidth().aspectRatio(if (style == CardStyle.Poster) FtDimens.POSTER_ASPECT else FtDimens.LANDSCAPE_ASPECT)) {
             Box(Modifier.fillMaxSize()) {
                 val url = if (style == CardStyle.Poster) TmdbSize.resize(card.images.portrait(), TmdbSize.W300)
                 else TmdbSize.resize(card.images.landscape(), TmdbSize.W500)
                 FtImage(url, card.title, Modifier.fillMaxSize())
                 val progress = card.progress
-                val textOnImage = style == CardStyle.Landscape || url == null
-                if (textOnImage) {
+                if (url == null) {
                     Box(Modifier.fillMaxSize().background(FtColors.ScrimBottom))
                     Column(Modifier.align(Alignment.BottomStart).padding(start = FtSpacing.m, end = FtSpacing.m, bottom = if (progress != null && !progress.watched && progress.percent > 0) FtSpacing.l + FtSpacing.xs else FtSpacing.m)) {
-                        Text(card.title, style = TvType.bodyStrong, maxLines = if (url == null) 3 else 1, overflow = TextOverflow.Ellipsis)
+                        Text(card.title, style = TvType.bodyStrong, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         card.subtitle?.let { Text(it, style = TvType.caption.copy(color = TvColors.TextBody), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
@@ -103,6 +103,15 @@ fun MediaCard(
                 } else if (progress != null && progress.percent > 0) {
                     ProgressLine(progress.percent, Modifier.align(Alignment.BottomCenter).padding(horizontal = FtSpacing.m, vertical = FtSpacing.s + FtSpacing.xxs))
                 }
+            }
+        }
+        if (style == CardStyle.Landscape) {
+            // Show first ("Severance", then "S2 · E4 · Woe's Hollow"): that's what people look for.
+            val name = showName(card)
+            val line = if (name == card.title) card.subtitle else listOfNotNull(card.subtitle?.removeSuffix(" · $name"), card.title).joinToString(" · ")
+            Column(Modifier.padding(horizontal = FtSpacing.xxs)) {
+                Text(name, style = TvType.bodyStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(line.orEmpty(), style = TvType.caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         if (showTitle && style == CardStyle.Poster) {

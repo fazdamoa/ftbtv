@@ -44,9 +44,8 @@ object FtColors {
     /** Progress bar track on posters. */
     val ProgressTrack = Color(0x66FFFFFF)
 
-    /** Scrims for text over backdrops. */
+    /** Scrim for text over pictures. */
     val ScrimBottom = Brush.verticalGradient(0f to Color.Transparent, 0.55f to Color(0x990A0A0F), 1f to Background)
-    val ScrimStart = Brush.horizontalGradient(0f to Background, 0.45f to Color(0xCC0A0A0F), 1f to Color.Transparent)
 }
 
 /** Spacing scale (dp). */
@@ -71,8 +70,8 @@ object FtSpacing {
 object FtDimens {
     const val POSTER_ASPECT = 2f / 3f
     const val LANDSCAPE_ASPECT = 16f / 9f
-    val tvPosterWidth = 96.dp
-    val tvLandscapeWidth = 160.dp
+    val tvPosterWidth = 104.dp
+    val tvLandscapeWidth = 176.dp
     val phonePosterWidth = 112.dp
     val phoneLandscapeWidth = 240.dp
     val progressHeight = 3.dp

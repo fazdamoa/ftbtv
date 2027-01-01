@@ -161,6 +161,7 @@ class DtoDecodingTest {
         assertEquals(83, r.tomatometer); assertEquals(TomatometerState.Fresh, r.tomatometerState)
         assertEquals(85, r.audienceScore); assertEquals(AudienceState.Upright, r.audienceState)
         assertEquals(8.7, r.imdb!!, 0.001); assertEquals(73, r.metacritic); assertEquals(8.2, r.tmdb!!, 0.001)
+        assertEquals(150, r.criticCount); assertEquals(250_000, r.audienceCount)
         assertEquals(2, d.reviews.size)
         assertEquals("Brent Marchant", d.reviews[0].author)
         assertEquals(9.0, d.reviews[0].rating!!, 0.001)

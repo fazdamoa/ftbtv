@@ -83,6 +83,16 @@ class RatingBadgesTest {
         assertEquals(RatingBadge.Tomatometer(58, true), RatingBadges.of(Ratings(58, TomatometerState.Fresh))[0])
     }
 
+    @Test fun rottenTomatoesCounts() {
+        assertEquals(
+            "Rotten Tomatoes: 92% from 467 critics  ·  95% from 5,000+ viewers",
+            Format.tomatoCounts(Ratings(tomatometer = 92, criticCount = 467, audienceScore = 95, audienceCount = 5_000)),
+        )
+        assertEquals("Rotten Tomatoes: 100% from 1 critic", Format.tomatoCounts(Ratings(tomatometer = 100, criticCount = 1, audienceScore = 95)))
+        assertEquals(null, Format.tomatoCounts(Ratings(tomatometer = 92))) // an older server sends no counts
+        assertEquals(null, Format.tomatoCounts(null))
+    }
+
     @Test fun metacritic_colourBands() {
         assertEquals(MetacriticTier.Favorable, RatingBadges.metacriticTier(61))
         assertEquals(MetacriticTier.Mixed, RatingBadges.metacriticTier(60))

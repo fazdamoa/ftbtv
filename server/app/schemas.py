@@ -82,6 +82,8 @@ class Ratings(ApiModel):
     imdb: float | None = None
     metacritic: int | None = None
     tmdb: float | None = None
+    critic_count: int | None = None
+    audience_count: int | None = None
 
 
 class Review(ApiModel):

@@ -79,7 +79,7 @@ fun TvPersonContent(
         ) {
             fullWidth("person") {
                 Row(Modifier.fillMaxWidth().padding(bottom = FtSpacing.s), verticalAlignment = Alignment.Top) {
-                    Box(Modifier.width(150.dp).aspectRatio(2f / 3f).clip(FtShapes.card).background(FtColors.SurfaceRaised), Alignment.Center) {
+                    Box(Modifier.width(116.dp).aspectRatio(2f / 3f).clip(FtShapes.card).background(FtColors.SurfaceRaised), Alignment.Center) {
                         if (image != null) FtImage(image, name, Modifier.fillMaxSize())
                         else Text(initials(name), style = TvType.display.copy(color = FtColors.TextSecondary))
                     }

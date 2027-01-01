@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ftbtv.core.model.Person
+import app.ftbtv.core.model.Ratings
 import app.ftbtv.core.model.Review
 import app.ftbtv.core.ui.components.FtImage
 import app.ftbtv.core.ui.components.Format
@@ -81,9 +82,10 @@ internal fun CastRow(cast: List<Person>, onPerson: (Person) -> Unit = {}) {
 }
 
 @Composable
-internal fun ReviewsRow(reviews: List<Review>, onOpen: (Int) -> Unit) {
+internal fun ReviewsRow(reviews: List<Review>, ratings: Ratings?, onOpen: (Int) -> Unit) {
     Column(Modifier.testTag("detail.reviews"), verticalArrangement = Arrangement.spacedBy(FtSpacing.xs)) {
         SectionHeader("Reviews", Modifier.padding(horizontal = Gutter), onSeeAll = { onOpen(0) }, seeAllTag = "reviews.seeAll")
+        Format.tomatoCounts(ratings)?.let { Text(it, Modifier.padding(horizontal = Gutter), style = FtType.label.copy(fontSize = 13.sp)) }
         ScrollRow(horizontalPadding = Gutter, spacing = FtSpacing.l) {
             items(reviews.size, key = { "review$it" }) { i -> ReviewCard(reviews[i]) { onOpen(i) } }
         }

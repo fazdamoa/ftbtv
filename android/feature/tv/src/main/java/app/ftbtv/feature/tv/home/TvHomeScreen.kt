@@ -102,7 +102,7 @@ import app.ftbtv.feature.tv.ui.SidePanel
 import app.ftbtv.feature.tv.ui.Toast
 import app.ftbtv.feature.tv.ui.inherit
 
-private val HeroHeight = 248.dp
+private val HeroHeight = 256.dp
 /**
  * While browsing rows the top area previews the focused card: logo or title, episode name, details and
  * two lines of overview. Tall enough that an episode keeps its overview.
@@ -112,8 +112,8 @@ private val CompactHeroHeight = 204.dp
 /** The focused row's cards sit this far below the top of the rows area, leaving room for its heading only. */
 private val RowPivot = 44.dp
 
-/** Rows whose cards start playback directly instead of opening Detail (Next up opens the show on that episode). */
-fun playsDirectly(rowId: String) = rowId == RowIds.CONTINUE
+/** Only a half-watched movie resumes straight away. Episodes open their show's page on that episode, like Next up. */
+fun playsDirectly(rowId: String, card: Card) = rowId == RowIds.CONTINUE && card.kind == ItemKind.Movie
 
 /** Hold OK on a Continue watching / Next up card. */
 class HomeCardActions(
@@ -241,7 +241,7 @@ private fun HomeLoaded(
             animationSpec = tween(450),
             label = "backdrop",
         ) { url ->
-            Backdrop(url, Modifier.fillMaxWidth().fillMaxHeight(0.8f))
+            Backdrop(url, Modifier.fillMaxSize())
         }
         Column(Modifier.fillMaxSize()) {
             Box(
@@ -289,7 +289,7 @@ private fun HomeLoaded(
                                 focusedRow = index
                                 focusedCard = card
                             },
-                            onClick = { card -> if (playsDirectly(row.id)) onPlay(card) else onOpen(card) },
+                            onClick = { card -> if (playsDirectly(row.id, card)) onPlay(card) else onOpen(card) },
                             onSeeAll = { onSeeAll(row) },
                             onLongClick = if (row.hasCardActions()) { card -> options = row to card } else null,
                         )
@@ -387,13 +387,13 @@ private fun HeroInfo(
                 style = TvType.body,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.width(560.dp),
+                modifier = Modifier.width(480.dp),
             )
             detail?.cast?.takeIf { it.isNotEmpty() && !compact }?.let { cast ->
                 Text(
                     cast.take(4).joinToString(", ") { it.name },
                     style = TvType.caption.copy(color = FtColors.TextSecondary),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(560.dp),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(480.dp),
                 )
             }
         }
@@ -537,7 +537,6 @@ fun MetaLine(card: CardFields, modifier: Modifier = Modifier) {
             }
         }
         if (card.progress?.watched == true) Badge("WATCHED", color = FtColors.Accent)
-        if (card.inLibrary) Badge("IN LIBRARY", color = FtColors.Teal)
     }
 }
 

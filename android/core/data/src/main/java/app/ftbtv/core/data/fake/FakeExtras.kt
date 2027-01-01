@@ -17,6 +17,8 @@ internal object FakeExtras {
     private fun r(rt: Int?, aud: Int?, imdb: Double?, mc: Int?, tmdb: Double?) = Ratings(
         tomatometer = rt,
         tomatometerState = rt?.let { if (it >= 60) TomatometerState.Fresh else TomatometerState.Rotten },
+        criticCount = rt?.let { 467 },
+        audienceCount = aud?.let { 5_000 },
         audienceScore = aud,
         audienceState = aud?.let { if (it >= 60) AudienceState.Upright else AudienceState.Spilled },
         imdb = imdb, metacritic = mc, tmdb = tmdb,

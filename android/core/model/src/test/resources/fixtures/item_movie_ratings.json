@@ -4,7 +4,7 @@
   "inLibrary": true, "onWatchlist": false, "genres": ["Action"], "cast": [], "similar": [],
   "ratings": {
     "tomatometer": 83, "tomatometerState": "fresh", "audienceScore": 85, "audienceState": "upright",
-    "imdb": 8.7, "metacritic": 73, "tmdb": 8.2, "letterboxd": 4.2
+    "imdb": 8.7, "metacritic": 73, "tmdb": 8.2, "criticCount": 150, "audienceCount": 250000, "letterboxd": 4.2
   },
   "reviews": [
     {"author": "Brent Marchant", "avatar": "https://image.tmdb.org/t/p/w185/abc.jpg", "rating": 9.0,

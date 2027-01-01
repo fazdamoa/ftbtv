@@ -188,6 +188,10 @@ data class Ratings(
     val metacritic: Int? = null,
     /** 0..10 */
     val tmdb: Double? = null,
+    /** Reviews behind [tomatometer]. */
+    val criticCount: Int? = null,
+    /** Ratings behind [audienceScore], rounded down: "5,000+". */
+    val audienceCount: Int? = null,
 )
 
 /** A TMDB user review (plain text, ≤ 2000 chars). */

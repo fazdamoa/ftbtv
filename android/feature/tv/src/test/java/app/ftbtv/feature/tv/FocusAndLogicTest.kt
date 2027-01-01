@@ -13,7 +13,6 @@ import app.ftbtv.feature.tv.focus.FocusMemory
 import app.ftbtv.feature.tv.home.HeroRotation
 import app.ftbtv.feature.tv.home.playsDirectly
 import app.ftbtv.feature.tv.home.showName
-import app.ftbtv.feature.tv.ui.PivotBringIntoViewSpec
 import app.ftbtv.core.model.ItemKind
 import app.ftbtv.feature.tv.player.Scrubber
 import org.junit.Assert.assertEquals
@@ -81,24 +80,19 @@ class HeroRotationTest {
         assertEquals("f", HeroRotation.displayed(emptyList(), 0, null, focusInRows = false, fallback = card("f"))?.id)
     }
 
-    @Test fun continueAndNextUpPlayDirectly() {
-        assertTrue(playsDirectly("continue"))
-        assertFalse(playsDirectly("nextUp")) // opens the show on that episode
-        assertFalse(playsDirectly("watchlist"))
+    @Test fun onlyAHalfWatchedMovieResumesStraightAway() {
+        val movie = Card("m1", ItemKind.Movie, "Movie")
+        val episode = Card("s1:1:3", ItemKind.Episode, "Episode")
+        assertTrue(playsDirectly("continue", movie))
+        assertFalse(playsDirectly("continue", episode)) // opens the show on that episode
+        assertFalse(playsDirectly("nextUp", episode))
+        assertFalse(playsDirectly("watchlist", movie))
     }
 
     @Test fun episodeHeroShowsTheShowsName() {
         assertEquals("Game of Thrones", showName(Card("s1399:1:3", ItemKind.Episode, "Lord Snow", subtitle = "S1 · E3 · Game of Thrones")))
         assertEquals("Lord Snow", showName(Card("s1399:1:3", ItemKind.Episode, "Lord Snow", subtitle = "S1 · E3")))
         assertEquals("Dune", showName(Card("m1", ItemKind.Movie, "Dune", subtitle = "2021")))
-    }
-
-    /** Detail pages: a row below the fold comes up just far enough to show its labels, keeping the top on screen. */
-    @Test fun pageScrollBringsLowerRowsUpJustEnough() {
-        val spec = PivotBringIntoViewSpec(104f, onlyWhenNeeded = true, bottomMarginPx = 40f)
-        assertEquals(0f, spec.calculateScrollDistance(300f, 90f, 540f), 0.01f) // fully visible: stay
-        assertEquals(40f, spec.calculateScrollDistance(450f, 90f, 540f), 0.01f) // cut off: up by the overflow
-        assertEquals(-154f, spec.calculateScrollDistance(-50f, 90f, 540f), 0.01f) // above: back to the pivot
     }
 }
 

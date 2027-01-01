@@ -161,7 +161,7 @@ fun DetailContent(
                     }
                 }
                 if (item.cast.isNotEmpty()) item("cast") { CastRow(item.cast, actions.onPerson) }
-                if (item.reviews.isNotEmpty() && item.kind != ItemKind.Episode) item("reviews") { ReviewsSection(item.reviews, actions.onReview) }
+                if (item.reviews.isNotEmpty() && item.kind != ItemKind.Episode) item("reviews") { ReviewsSection(item.reviews, actions.onReview, item.ratings) }
                 if (item.similar.isNotEmpty()) item("similar") {
                     Column(Modifier.padding(top = FtSpacing.xl), verticalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
                         SectionHeader("More like this")

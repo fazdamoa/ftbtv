@@ -47,6 +47,8 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.tv.material3.Text
 import app.ftbtv.core.ui.components.FtImage
 import app.ftbtv.core.ui.theme.FtColors
@@ -122,7 +124,7 @@ fun TvIconButton(icon: ImageVector, contentDescription: String, onClick: () -> U
     }
 }
 
-/** Filter/sort chip. Selected: pink outline + pink text; focused: solid pink. */
+/** Filter/sort chip. Selected: light fill; focused: solid pink. */
 @Composable
 fun TvChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
@@ -130,14 +132,10 @@ fun TvChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modif
         modifier = modifier,
         shape = ClickableSurfaceDefaults.shape(FtShapes.pill),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) FtColors.Accent.copy(alpha = 0.16f) else TvColors.Glass.copy(alpha = 0.10f),
-            contentColor = if (selected) FtColors.Accent else FtColors.TextSecondary,
+            containerColor = if (selected) TvColors.GlassStrong else Color.Transparent,
+            contentColor = if (selected) FtColors.TextPrimary else FtColors.TextSecondary,
             focusedContainerColor = TvColors.FocusFill,
             focusedContentColor = TvColors.OnFocus,
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border(BorderStroke(1.dp, if (selected) FtColors.Accent.copy(alpha = 0.7f) else FtColors.Outline), shape = FtShapes.pill),
-            focusedBorder = Border.None,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
     ) {
@@ -201,16 +199,24 @@ fun MessageState(
     }
 }
 
-/** Full-bleed backdrop with the standard left + bottom scrims. */
+/** Backdrop art in the top right corner, fading into the background on the left and at the bottom. */
 @Composable
 fun Backdrop(url: String?, modifier: Modifier = Modifier, dim: Float = 0f) {
     Box(modifier) {
-        FtImage(url, null, Modifier.fillMaxSize(), alignment = Alignment.TopEnd)
-        Box(Modifier.fillMaxSize().background(FtColors.ScrimStart))
-        Box(Modifier.fillMaxSize().background(FtColors.ScrimBottom))
+        // The art keeps its own shape in the top right corner and only fades where text sits on it.
+        val art = Modifier.align(Alignment.TopEnd).fillMaxWidth(0.8f).aspectRatio(16f / 9f)
+        Box(art) {
+            FtImage(url, null, Modifier.fillMaxSize(), alignment = Alignment.TopEnd)
+            Box(Modifier.fillMaxSize().background(ArtFadeStart))
+            Box(Modifier.fillMaxSize().background(ArtFadeBottom))
+        }
         if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
     }
 }
+
+private val Bg = FtColors.Background
+private val ArtFadeStart = Brush.horizontalGradient(0f to Bg, 0.2f to Bg.copy(alpha = 0.9f), 0.45f to Bg.copy(alpha = 0.5f), 0.72f to Bg.copy(alpha = 0f))
+private val ArtFadeBottom = Brush.verticalGradient(0.4f to Bg.copy(alpha = 0f), 0.75f to Bg.copy(alpha = 0.6f), 1f to Bg)
 
 /** Thin progress bar with arbitrary colors/height (seek bar, job progress). */
 @Composable

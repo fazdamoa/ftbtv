@@ -17,6 +17,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalDensity
+import app.ftbtv.feature.tv.ui.PageScroll
+import app.ftbtv.feature.tv.ui.restRow
+import app.ftbtv.feature.tv.ui.restTop
 import app.ftbtv.core.model.Card
 import app.ftbtv.core.ui.theme.FtSpacing
 import app.ftbtv.core.ui.vm.PagedList
@@ -57,7 +70,20 @@ fun PosterGrid(
     header: LazyGridScope.() -> Unit = {},
 ) {
     val gridState = rememberLazyGridState()
-    LazyVerticalGrid(
+    // Where focus is: HEADER, or the index of the focused card. The grid rests at its top for the header and the first row.
+    var focusedIndex by remember { mutableIntStateOf(NO_FOCUS) }
+    val focusedRow = if (focusedIndex >= 0) focusedIndex / GRID_COLUMNS else focusedIndex
+    val items by rememberUpdatedState(list.items)
+    val density = LocalDensity.current
+    LaunchedEffect(focusedRow) {
+        val key = items.getOrNull(focusedIndex)?.id
+        when {
+            focusedRow == NO_FOCUS -> Unit
+            focusedRow <= 0 -> gridState.restTop(key, with(density) { FtSpacing.s.toPx() })
+            key != null -> gridState.restRow(key, with(density) { RowTop.toPx() })
+        }
+    }
+    CompositionLocalProvider(LocalHeaderFocused provides { focusedIndex = HEADER }) { PageScroll { LazyVerticalGrid(
         columns = GridCells.Fixed(GRID_COLUMNS),
         state = gridState,
         modifier = modifier.fillMaxSize(),
@@ -85,19 +111,35 @@ fun PosterGrid(
                         showTitle = true,
                         caption = caption(card),
                         focusModifier = Modifier.restorableFocus(restorer, FocusKeys.grid(card.id)) {
+                            focusedIndex = index
                             if (shouldLoadMore(index, size, list)) onLoadMore()
                         },
                     )
                 }
                 if (list.loadingMore) fullWidth("more") { Box(Modifier.fillMaxWidth().height(64.dp), Alignment.Center) { Spinner() } }
-                if (list.error != null) fullWidth("more-error") {
+                if (list.error != null) fullWidth("more-error", header = false) {
                     MessageState("Couldn't load more", list.error, actionLabel = "Try again", onAction = onRetry, isError = true)
                 }
             }
         }
+    } } }
+}
+
+/** A full-width grid item. [header]: it belongs to the top of the page, so focusing it scrolls all the way up. */
+fun LazyGridScope.fullWidth(key: String, header: Boolean = true, content: @Composable () -> Unit) {
+    item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = key) {
+        val onHeaderFocused = LocalHeaderFocused.current
+        Box(
+            Modifier.fillMaxWidth().onFocusChanged { if (header && it.hasFocus) onHeaderFocused() }.padding(vertical = FtSpacing.xs),
+            contentAlignment = Alignment.Center,
+        ) { content() }
     }
 }
 
-fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Unit) {
-    item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = key) { Box(Modifier.fillMaxWidth().padding(vertical = FtSpacing.xs), contentAlignment = Alignment.Center) { content() } }
-}
+private const val NO_FOCUS = -2
+private const val HEADER = -1
+
+/** Rows below the first rest here, so the end of the row above and the start of the next one stay visible. */
+private val RowTop = 140.dp
+
+private val LocalHeaderFocused = staticCompositionLocalOf<() -> Unit> { {} }

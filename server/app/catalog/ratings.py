@@ -60,8 +60,14 @@ def _pct(r: dict | None) -> int | None:
     return round(v) if v is not None and v <= 100 else None
 
 
+def _votes(r: dict | None) -> int | None:
+    v = _num(r.get("votes")) if r else None
+    return int(v) if v is not None else None
+
+
 def map_mdblist(body: dict | None) -> dict:
-    """MDBList body → the stored subset {tomatometer, audienceScore, imdb, metacritic} (ints/floats or None)."""
+    """MDBList body → the stored subset {tomatometer, audienceScore, imdb, metacritic, criticCount,
+    audienceCount} (ints/floats or None)."""
     by_src: dict[str, dict] = {}
     for r in (body or {}).get("ratings") or []:
         if isinstance(r, dict) and r.get("source"):
@@ -79,6 +85,8 @@ def map_mdblist(body: dict | None) -> dict:
         "audienceScore": _pct(audience),
         "imdb": round(imdb_v, 1) if imdb_v is not None else None,
         "metacritic": _pct(by_src.get("metacritic")),
+        "criticCount": _votes(by_src.get("tomatoes")),
+        "audienceCount": _votes(audience),
     }
 
 
@@ -93,6 +101,8 @@ def build(data: dict | None, tmdb: float | None) -> Ratings | None:
         imdb=d.get("imdb"),
         metacritic=d.get("metacritic"),
         tmdb=round(tmdb, 1) if tmdb else None,
+        critic_count=d.get("criticCount") if tm is not None else None,
+        audience_count=d.get("audienceCount") if au is not None else None,
     )
     return out if any(v is not None for v in out.model_dump().values()) else None
 
@@ -109,6 +119,8 @@ def _released_recently(t: Title) -> bool:
 def _fresh(t: Title, entry: dict | None) -> bool:
     if not entry or not entry.get("fetchedAt"):
         return False
+    if "criticCount" not in (entry.get("data") or {}):
+        return False  # stored before counts existed: fetch once more
     try:
         fetched = datetime.fromisoformat(entry["fetchedAt"])
     except ValueError:

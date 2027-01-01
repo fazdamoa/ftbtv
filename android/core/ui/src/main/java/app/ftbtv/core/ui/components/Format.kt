@@ -1,5 +1,6 @@
 package app.ftbtv.core.ui.components
 
+import app.ftbtv.core.model.Ratings
 import java.time.Duration
 import java.time.Instant
 import java.util.Locale
@@ -75,6 +76,17 @@ object Format {
     fun reviewScore(r: Double?): String? = r?.takeIf { it > 0 }?.let {
         val n = if (it % 1.0 == 0.0) it.toInt().toString() else String.format(Locale.US, "%.1f", it)
         "★ $n/10"
+    }
+
+    /** "Rotten Tomatoes: 92% from 467 critics · 95% from 5,000+ viewers"; null when no count is known. */
+    fun tomatoCounts(r: Ratings?): String? {
+        fun part(percent: Int?, count: Int?, who: String) =
+            if (percent != null && count != null && count > 0) "$percent% from ${String.format(Locale.US, "%,d", count)}$who" else null
+        val parts = listOfNotNull(
+            part(r?.tomatometer, r?.criticCount, if (r?.criticCount == 1) " critic" else " critics"),
+            part(r?.audienceScore, r?.audienceCount, "+ viewers"),
+        )
+        return if (parts.isEmpty()) null else "Rotten Tomatoes: " + parts.joinToString("  ·  ")
     }
 
     /** 48_211 → "48.2k downloads". */

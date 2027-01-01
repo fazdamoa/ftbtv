@@ -19,7 +19,7 @@ including a margin at the edges that some TVs cut off.
 | What | Where |
 |---|---|
 | **TV text**: titles, body, labels, badges | `TvType` in `android/feature/tv/…/tv/ui/TvTheme.kt` |
-| **TV posters** in rows, landscape cards | `tvPosterWidth` (96), `tvLandscapeWidth` (160) in `FtDimens`, in `Tokens.kt` |
+| **TV posters** in rows, landscape cards | `tvPosterWidth` (104), `tvLandscapeWidth` (176) in `FtDimens`, in `Tokens.kt` |
 | TV posters in grids | `gridPosterWidth` (124) in `TvDims`, in `TvTheme.kt` |
 | TV side menu, margins, side panels | `TvDims`; `tvSafeHorizontal` and `tvSafeVertical` in `FtSpacing` |
 | **TV buttons** | `TvButton` in `android/feature/tv/…/tv/ui/TvComponents.kt`: the two `padding` values and `heightIn`, and the icon size. Text is `TvType.bodyStrong` |

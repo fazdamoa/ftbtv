@@ -184,7 +184,7 @@ fun DetailContent(
                     }
                     if (item.cast.isNotEmpty()) item("cast") { ContentWidth { CastRow(item.cast, actions.onPerson) } }
                     if (item.reviews.isNotEmpty() && item.kind != ItemKind.Episode) {
-                        item("reviews") { ContentWidth { ReviewsRow(item.reviews) { openReview = it } } }
+                        item("reviews") { ContentWidth { ReviewsRow(item.reviews, item.ratings) { openReview = it } } }
                     }
                     if (item.similar.isNotEmpty()) {
                         item("similar") {

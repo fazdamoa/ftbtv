@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +77,10 @@ import app.ftbtv.core.ui.vm.SourcesUiState
 import app.ftbtv.feature.tv.focus.FocusKeys
 import app.ftbtv.feature.tv.focus.FocusRestorer
 import app.ftbtv.feature.tv.focus.rememberFocusRestorer
+import androidx.compose.ui.platform.LocalDensity
+import app.ftbtv.feature.tv.ui.PageScroll
+import app.ftbtv.feature.tv.ui.restSection
+import app.ftbtv.feature.tv.focus.enterAt
 import app.ftbtv.feature.tv.focus.restorableFocus
 import app.ftbtv.feature.tv.ui.Backdrop
 import app.ftbtv.feature.tv.ui.Badge
@@ -163,6 +168,9 @@ fun DetailContent(
     }
 }
 
+/** Sections below the header end this far above the bottom of the screen: room for a growing card, and a hint of what's next. */
+private val SectionBottom = 40.dp
+
 @Composable
 private fun DetailLoaded(
     state: DetailUiState,
@@ -174,7 +182,6 @@ private fun DetailLoaded(
     onOpenReview: (Int) -> Unit,
 ) {
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 120 } }
     // The focused episode (shows): the top of the page previews it instead of the show.
     var previewId by remember { mutableStateOf<String?>(null) }
@@ -188,6 +195,11 @@ private fun DetailLoaded(
     val dim by animateFloatAsState(if (scrolled && preview == null) 0.55f else 0f, label = "dim")
     val headerAlpha by animateFloatAsState(if (preview == null) 1f else 0f, tween(180), label = "header")
     val latest by rememberUpdatedState(state)
+    // One scroll per section change, always to the same place (again when the episodes have loaded: the section grows).
+    var section by remember { mutableStateOf<String?>(null) }
+    val bottomMargin = with(LocalDensity.current) { SectionBottom.toPx() }
+    LaunchedEffect(section, state.currentSeason?.episodes?.isNotEmpty()) { section?.let { listState.restSection(it, bottomMargin) } }
+    fun Modifier.section(key: String) = onFocusChanged { if (it.hasFocus) section = key }
 
     LaunchedEffect(Unit) {
         initialFocusKey?.let { restorer.memory.onFocused(it) }
@@ -212,7 +224,7 @@ private fun DetailLoaded(
     if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
     preview?.let { EpisodePreview(item, it, state.playAction?.itemId == it.id) }
 
-    PivotScroll(pivot = 104.dp, onlyWhenNeeded = true, bottomMargin = 40.dp) {
+    PageScroll {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -220,9 +232,7 @@ private fun DetailLoaded(
             verticalArrangement = Arrangement.spacedBy(FtSpacing.xl),
         ) {
             item(key = "header") {
-                Header(state, item, actions, bestSource, restorer, Modifier.graphicsLayer { alpha = headerAlpha }, onFocused = {
-                    if (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0) scope.launch { listState.animateScrollToItem(0) }
-                })
+                Header(state, item, actions, bestSource, restorer, Modifier.section("header").graphicsLayer { alpha = headerAlpha })
             }
             if (item.kind == ItemKind.Show && !item.seasons.isNullOrEmpty()) {
                 item(key = "episodes") {
@@ -230,14 +240,15 @@ private fun DetailLoaded(
                         state, item, actions, restorer,
                         initialEpisode = initialFocusKey?.takeIf { it.startsWith("ep:") }?.removePrefix("ep:"),
                         onPreview = { previewId = it },
+                        modifier = Modifier.section("episodes"),
                     )
                 }
             }
-            if (item.cast.isNotEmpty()) item(key = "cast") { CastRow(item.cast, restorer, actions.onPerson) }
+            if (item.cast.isNotEmpty()) item(key = "cast") { CastRow(item.cast, restorer, actions.onPerson, Modifier.section("cast")) }
             if (item.reviews.isNotEmpty() && item.kind != ItemKind.Episode) {
-                item(key = "reviews") { ReviewsRow(item.reviews, onOpenReview, restorer) }
+                item(key = "reviews") { ReviewsRow(item.reviews, onOpenReview, restorer, Modifier.section("reviews"), item.ratings) }
             }
-            if (item.similar.isNotEmpty()) item(key = "similar") { SimilarRow(item.similar, actions.onOpen, restorer) }
+            if (item.similar.isNotEmpty()) item(key = "similar") { SimilarRow(item.similar, actions.onOpen, restorer, Modifier.section("similar")) }
         }
     }
 }
@@ -250,12 +261,12 @@ private fun Header(
     bestSource: SourceInfo?,
     restorer: FocusRestorer,
     modifier: Modifier = Modifier,
-    onFocused: () -> Unit,
 ) {
     var hint by remember { mutableStateOf<String?>(null) }
     Column(
         modifier.fillMaxWidth().heightIn(min = 380.dp).padding(start = TvDims.safeStart, top = 52.dp, end = 300.dp),
-        verticalArrangement = Arrangement.spacedBy(FtSpacing.s),
+        // Sits on the bottom of its space: the buttons stay close to the first row, whatever the length of the text.
+        verticalArrangement = Arrangement.spacedBy(FtSpacing.s, Alignment.Bottom),
     ) {
         if (item.kind == ItemKind.Episode) {
             val code = Format.episodeCode(item.seasonNumber, item.episodeNumber)
@@ -276,10 +287,8 @@ private fun Header(
             height = 20.dp, textStyle = TvType.meta.copy(color = FtColors.TextPrimary, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
             spacing = FtSpacing.l,
         )
-        if (item.genres.isNotEmpty()) Text(item.genres.joinToString("  ·  "), style = TvType.label.copy(color = FtColors.TextSecondary))
-        item.tagline?.takeIf { it.isNotBlank() }?.let { Text(it, style = TvType.bodyStrong) }
         Text(
-            item.overview.orEmpty(), Modifier.width(600.dp),
+            item.overview.orEmpty(), Modifier.width(500.dp),
             style = TvType.body, maxLines = 4, overflow = TextOverflow.Ellipsis,
         )
         state.requestJob?.let { job ->
@@ -296,7 +305,8 @@ private fun Header(
                 pa.remaining?.let { Text(it, style = TvType.label.copy(color = FtColors.TextSecondary)) }
             }
         }
-        Row(Modifier.onFocusChanged { if (it.hasFocus) onFocused() }, horizontalArrangement = Arrangement.spacedBy(FtSpacing.m), verticalAlignment = Alignment.CenterVertically) {
+        // Coming back up lands on Play, not on whichever button happens to be above.
+        Row(Modifier.enterAt(restorer) { FocusKeys.button("play") }, horizontalArrangement = Arrangement.spacedBy(FtSpacing.m), verticalAlignment = Alignment.CenterVertically) {
             if (pa != null) {
                 TvButton(pa.label, { actions.onPlay(pa.itemId, null) }, Modifier.restorableFocus(restorer, FocusKeys.button("play")), icon = Icons.Default.PlayArrow, primary = true)
                 if (pa.canStartOver) {
@@ -343,6 +353,7 @@ private fun DetailMeta(item: ItemDetail, best: SourceInfo?) {
             item.year?.toString(),
         ).joinToString("  ·  ")
         if (text.isNotEmpty()) Text(text, style = TvType.meta)
+        if (item.genres.isNotEmpty()) Text(item.genres.take(2).joinToString(", "), style = TvType.meta)
         item.contentRating?.takeIf { it.isNotBlank() }?.let { Badge(it) }
         Format.runtime(item.runtimeMin)?.let { Text(it, style = TvType.meta) }
         item.seasons?.count { it.number > 0 }?.takeIf { it > 0 }?.let { Text(if (it == 1) "1 season" else "$it seasons", style = TvType.meta) }
@@ -379,22 +390,26 @@ private fun EpisodesSection(
     initialEpisode: String? = null,
     /** The focused episode's id, null when focus leaves the episodes. */
     onPreview: (String?) -> Unit = {},
+    modifier: Modifier = Modifier,
 ) {
     val seasons = item.seasons.orEmpty().sortedWith(compareBy { if (it.number == 0) Int.MAX_VALUE else it.number })
     val rowState = rememberLazyListState()
-    var scrolledToInitial by remember { mutableStateOf(initialEpisode == null) }
     val episodes = state.currentSeason?.episodes.orEmpty()
-    LaunchedEffect(episodes.size) {
-        if (scrolledToInitial) return@LaunchedEffect
-        val index = episodes.indexOfFirst { it.id == initialEpisode }
-        if (index >= 0) {
-            rowState.scrollToItem(index)
-            scrolledToInitial = true
-        }
+    // A season opens on the episode the page was opened on, else the one Play would start, else its first.
+    val startAt = listOf(initialEpisode, state.playAction?.itemId).firstOrNull { id -> id != null && episodes.any { it.id == id } } ?: episodes.firstOrNull()?.id
+    var placedSeason by rememberSaveable { mutableStateOf<Int?>(null) }
+    var lastFocused by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.selectedSeason, episodes.isNotEmpty()) {
+        if (episodes.isEmpty() || placedSeason == state.selectedSeason) return@LaunchedEffect
+        placedSeason = state.selectedSeason
+        rowState.scrollToItem(episodes.indexOfFirst { it.id == startAt }.coerceAtLeast(0))
     }
-    Column(verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
         SectionTitle("Episodes")
-        LazyRow(contentPadding = PaddingValues(horizontal = TvDims.safeStart), horizontalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
+        LazyRow(
+            Modifier.enterAt(restorer) { "season:${state.selectedSeason}" },
+            contentPadding = PaddingValues(horizontal = TvDims.safeStart), horizontalArrangement = Arrangement.spacedBy(FtSpacing.s),
+        ) {
             items(seasons, key = { it.id }) { s ->
                 val label = if (s.number == 0) "Specials" else "Season ${s.number}"
                 val watchedAll = s.episodeCount > 0 && s.watchedCount >= s.episodeCount
@@ -405,7 +420,8 @@ private fun EpisodesSection(
         PivotScroll(pivot = TvDims.safeStart) {
             LazyRow(
                 state = rowState,
-                modifier = Modifier.onFocusChanged { if (!it.hasFocus) onPreview(null) },
+                modifier = Modifier.onFocusChanged { if (!it.hasFocus) onPreview(null) }
+                    .enterAt(restorer) { (lastFocused?.takeIf { id -> episodes.any { it.id == id } } ?: startAt)?.let(FocusKeys::episode) },
                 contentPadding = PaddingValues(start = TvDims.safeStart, end = TvDims.safeStart, top = FtSpacing.xs, bottom = FtSpacing.xs),
                 horizontalArrangement = Arrangement.spacedBy(FtSpacing.l),
             ) {
@@ -417,7 +433,7 @@ private fun EpisodesSection(
                     else -> items(season.episodes, key = { it.id }) { ep ->
                         EpisodeCard(ep, state.playAction?.itemId == ep.id, { if (ep.aired) actions.onPlay(ep.id, null) }, {
                             actions.onSetWatched(ep.id, ep.progress?.watched != true)
-                        }, Modifier.restorableFocus(restorer, FocusKeys.episode(ep.id)) { onPreview(ep.id) })
+                        }, Modifier.restorableFocus(restorer, FocusKeys.episode(ep.id)) { lastFocused = ep.id; onPreview(ep.id) })
                     }
                 }
             }
@@ -463,7 +479,7 @@ private fun EpisodePreview(show: ItemDetail, ep: Episode, isNext: Boolean) {
         }
         ep.progress?.takeIf { !it.watched && it.percent > 0 }?.let { ProgressLine(it.percent, Modifier.width(200.dp).padding(vertical = FtSpacing.xxs)) }
         ep.overview?.takeIf { it.isNotBlank() }?.let {
-            Text(it, Modifier.width(560.dp).padding(top = FtSpacing.xs), style = TvType.body, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            Text(it, Modifier.width(500.dp).padding(top = FtSpacing.xs), style = TvType.body, maxLines = 4, overflow = TextOverflow.Ellipsis)
         }
         if (ep.aired) {
             Text("OK to play  ·  Hold OK to mark watched", Modifier.padding(top = FtSpacing.xs), style = TvType.caption.copy(color = FtColors.TextTertiary))
@@ -481,7 +497,7 @@ private fun EpisodeCard(ep: Episode, isNext: Boolean, onClick: () -> Unit, onLon
             shape = ClickableSurfaceDefaults.shape(app.ftbtv.core.ui.theme.FtShapes.card),
             colors = ClickableSurfaceDefaults.colors(containerColor = FtColors.SurfaceRaised, focusedContainerColor = FtColors.SurfaceRaised),
             border = ClickableSurfaceDefaults.border(
-                focusedBorder = androidx.tv.material3.Border(androidx.compose.foundation.BorderStroke(3.dp, FtColors.Accent), shape = app.ftbtv.core.ui.theme.FtShapes.card),
+                focusedBorder = androidx.tv.material3.Border(androidx.compose.foundation.BorderStroke(3.dp, TvColors.FocusFill), shape = app.ftbtv.core.ui.theme.FtShapes.card),
             ),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
         ) {
@@ -505,8 +521,8 @@ private fun EpisodeCard(ep: Episode, isNext: Boolean, onClick: () -> Unit, onLon
 }
 
 @Composable
-private fun CastRow(cast: List<Person>, restorer: FocusRestorer, onPerson: (Person) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
+private fun CastRow(cast: List<Person>, restorer: FocusRestorer, onPerson: (Person) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
         SectionTitle("Cast")
         LazyRow(contentPadding = PaddingValues(horizontal = TvDims.safeStart, vertical = FtSpacing.xs), horizontalArrangement = Arrangement.spacedBy(FtSpacing.l)) {
             items(cast.size, key = { "cast$it" }) { i ->
@@ -517,7 +533,7 @@ private fun CastRow(cast: List<Person>, restorer: FocusRestorer, onPerson: (Pers
                         modifier = Modifier.size(80.dp).restorableFocus(restorer, "cast:$i"),
                         shape = ClickableSurfaceDefaults.shape(CircleShape),
                         colors = ClickableSurfaceDefaults.colors(containerColor = FtColors.SurfaceHighlight, focusedContainerColor = FtColors.SurfaceHighlight),
-                        border = ClickableSurfaceDefaults.border(focusedBorder = androidx.tv.material3.Border(androidx.compose.foundation.BorderStroke(3.dp, FtColors.Accent), shape = CircleShape)),
+                        border = ClickableSurfaceDefaults.border(focusedBorder = androidx.tv.material3.Border(androidx.compose.foundation.BorderStroke(3.dp, TvColors.FocusFill), shape = CircleShape)),
                         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
                     ) {
                         if (p.image != null) FtImage(TmdbSize.resize(p.image, TmdbSize.W185), p.name, Modifier.fillMaxSize().clip(CircleShape))
@@ -536,8 +552,8 @@ fun initials(name: String): String = name.split(' ').filter { it.isNotBlank() }.
 }
 
 @Composable
-private fun SimilarRow(similar: List<Card>, onOpen: (Card) -> Unit, restorer: FocusRestorer) {
-    Column(verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
+private fun SimilarRow(similar: List<Card>, onOpen: (Card) -> Unit, restorer: FocusRestorer, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
         SectionTitle("More like this")
         PivotScroll(pivot = TvDims.safeStart) {
             LazyRow(contentPadding = PaddingValues(horizontal = TvDims.safeStart, vertical = FtSpacing.xs), horizontalArrangement = Arrangement.spacedBy(FtSpacing.l)) {

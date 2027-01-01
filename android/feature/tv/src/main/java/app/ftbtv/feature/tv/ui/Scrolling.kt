@@ -3,12 +3,15 @@ package app.ftbtv.feature.tv.ui
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 
 /**
  * Scroll-on-focus behaviour that keeps the focused element at a fixed position ([pivot] from the start/top of the
@@ -16,31 +19,71 @@ import androidx.compose.ui.unit.dp
  * ends, so the first and last items still sit naturally.
  */
 @OptIn(ExperimentalFoundationApi::class)
-class PivotBringIntoViewSpec(
-    private val pivotPx: Float,
-    private val onlyWhenNeeded: Boolean = false,
-    private val bottomMarginPx: Float = 0f,
-) : BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
-        if (onlyWhenNeeded) {
-            // Vertical page lists: leave fully visible elements alone (no jump when moving between header buttons),
-            // and bring one below the fold up just far enough to clear [bottomMarginPx] (room for card labels), so
-            // the top of the page stays on screen.
-            val end = containerSize - bottomMarginPx
-            if (offset >= 0f && offset + size <= end) return 0f
-            if (offset >= 0f && size <= end - pivotPx) return offset + size - end
-        }
-        return offset - pivotPx
-    }
+class PivotBringIntoViewSpec(private val pivotPx: Float) : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = offset - pivotPx
 }
 
 /** Provides a [PivotBringIntoViewSpec] to [content] (a LazyRow/LazyColumn). Nested lists should re-provide their own. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun PivotScroll(pivot: Dp, onlyWhenNeeded: Boolean = false, bottomMargin: Dp = 0.dp, content: @Composable () -> Unit) {
-    val density = LocalDensity.current
-    val px = with(density) { pivot.toPx() }
-    val marginPx = with(density) { bottomMargin.toPx() }
-    val spec = remember(px, onlyWhenNeeded, marginPx) { PivotBringIntoViewSpec(px, onlyWhenNeeded, marginPx) }
+fun PivotScroll(pivot: Dp, content: @Composable () -> Unit) {
+    val px = with(LocalDensity.current) { pivot.toPx() }
+    val spec = remember(px) { PivotBringIntoViewSpec(px) }
     CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+private object NoScrollOnFocus : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
+}
+
+/**
+ * Turns off scroll-on-focus for [content] (a page's LazyColumn or grid), so the page alone decides where it rests: see
+ * [restSection] and [restRow]. Two scrolls started by one key press cancel each other, and then the page stops halfway.
+ * Rows inside still need their own [PivotScroll].
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun PageScroll(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalBringIntoViewSpec provides NoScrollOnFocus, content = content)
+}
+
+private const val FIND_FRAMES = 12
+
+/**
+ * Scrolls so that section [key] ends [bottomMarginPx] above the bottom of the screen, or to the top of the page for the
+ * first section. The same place whether you come from above or below.
+ */
+suspend fun LazyListState.restSection(key: Any, bottomMarginPx: Float) {
+    repeat(FIND_FRAMES) {
+        val info = layoutInfo
+        val item = info.visibleItemsInfo.firstOrNull { it.key == key }
+        if (item != null) {
+            if (item.index == 0) animateScrollToItem(0)
+            else animateScrollBy(item.offset + item.size - (info.viewportEndOffset - bottomMarginPx))
+            return
+        }
+        withFrameNanos { } // focused while still just off screen: laid out a frame later
+    }
+}
+
+/** Scrolls so that the row with item [key] starts [topPx] below the top of the screen. */
+suspend fun LazyGridState.restRow(key: Any, topPx: Float) {
+    repeat(FIND_FRAMES) {
+        val item = layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }
+        if (item != null) {
+            animateScrollBy(item.offset.y - topPx)
+            return
+        }
+        withFrameNanos { }
+    }
+}
+
+/** Back to the top of the grid; if item [key] doesn't fit on the screen from there, just far enough down to show it. */
+suspend fun LazyGridState.restTop(key: Any?, bottomMarginPx: Float) {
+    animateScrollToItem(0)
+    val info = layoutInfo
+    val item = info.visibleItemsInfo.firstOrNull { it.key == key } ?: return
+    val hidden = item.offset.y + item.size.height - (info.viewportEndOffset - bottomMarginPx)
+    if (hidden > 0) animateScrollBy(hidden)
 }

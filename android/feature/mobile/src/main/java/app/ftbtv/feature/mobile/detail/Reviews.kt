@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.ftbtv.core.model.Ratings
 import app.ftbtv.core.model.Review
 import app.ftbtv.core.ui.components.Format
 import app.ftbtv.core.ui.components.ReviewAvatar
@@ -39,13 +40,14 @@ import java.time.Instant
 
 /** "Reviews": a snapping horizontal row of cards; tapping one opens the full review ([onOpen] → bottom sheet). */
 @Composable
-fun ReviewsSection(reviews: List<Review>, onOpen: (Int) -> Unit, now: Instant = Instant.now()) {
+fun ReviewsSection(reviews: List<Review>, onOpen: (Int) -> Unit, ratings: Ratings? = null, now: Instant = Instant.now()) {
     Column(Modifier.padding(top = FtSpacing.xl), verticalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
         Row(Modifier.padding(horizontal = FtSpacing.l), verticalAlignment = Alignment.Bottom) {
             Text("Reviews", style = FtType.rowTitle)
             Spacer(Modifier.width(FtSpacing.s))
             Text("from TMDB members", style = FtType.caption, modifier = Modifier.padding(bottom = 2.dp))
         }
+        Format.tomatoCounts(ratings)?.let { Text(it, Modifier.padding(horizontal = FtSpacing.l), style = FtType.label) }
         val state = rememberLazyListState()
         LazyRow(
             state = state,

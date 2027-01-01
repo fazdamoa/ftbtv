@@ -75,19 +75,36 @@ async def get_title(tid: int) -> Title:
 
 
 def entry(data: dict, age: timedelta) -> dict:
+    data = {"criticCount": None, **data}
     return {"ratings": {"data": data, "fetchedAt": (utcnow() - age).isoformat(timespec="seconds")}}
 
 
 # ── mapping ──────────────────────────────────────────────────────────────────
 def test_mapping_and_states():
     d = ratings.map_mdblist(MDB_603)
-    assert d == {"tomatometer": 83, "audienceScore": 85, "imdb": 8.7, "metacritic": 73}
+    assert d == {
+        "tomatometer": 83,
+        "audienceScore": 85,
+        "imdb": 8.7,
+        "metacritic": 73,
+        "criticCount": 150,
+        "audienceCount": 250000,
+    }
     r = ratings.build(d, 8.268)
     assert r.tomatometer_state == "fresh" and r.audience_state == "upright" and r.tmdb == 8.3
+    assert (r.critic_count, r.audience_count) == (150, 250000)
     dumped = r.model_dump()
-    assert {"tomatometer", "tomatometerState", "audienceScore", "audienceState", "imdb", "metacritic", "tmdb"} == set(
-        dumped
-    )
+    assert {
+        "tomatometer",
+        "tomatometerState",
+        "audienceScore",
+        "audienceState",
+        "imdb",
+        "metacritic",
+        "tmdb",
+        "criticCount",
+        "audienceCount",
+    } == set(dumped)
 
     low = ratings.build({"tomatometer": 59, "audienceScore": 30, "imdb": None, "metacritic": None}, None)
     assert (low.tomatometer_state, low.audience_state) == ("rotten", "spilled")
@@ -105,8 +122,9 @@ def test_mapping_quirks():
             {"source": "metacritic", "value": 0, "score": 0},
         ]
     }
-    assert ratings.map_mdblist(body) == {"tomatometer": None, "audienceScore": 41, "imdb": 7.2, "metacritic": None}
-    assert ratings.map_mdblist(None) == {"tomatometer": None, "audienceScore": None, "imdb": None, "metacritic": None}
+    none = dict.fromkeys(("tomatometer", "audienceScore", "imdb", "metacritic", "criticCount", "audienceCount"))
+    assert ratings.map_mdblist(body) == {**none, "audienceScore": 41, "imdb": 7.2}
+    assert ratings.map_mdblist(None) == none
     assert ratings.build(None, None) is None
     assert ratings.build(None, 7.0).model_dump() == {
         "tomatometer": None,
@@ -116,6 +134,8 @@ def test_mapping_quirks():
         "imdb": None,
         "metacritic": None,
         "tmdb": 7.0,
+        "criticCount": None,
+        "audienceCount": None,
     }
 
 
@@ -137,6 +157,8 @@ async def test_with_key_fetches_and_caches(client, user, mock, with_key):
         "imdb": 8.7,
         "metacritic": 73,
         "tmdb": 8.3,
+        "criticCount": 150,
+        "audienceCount": 250000,
     }
     assert mock.mdb.call_count == 1
     assert "apikey=test-mdblist-key" in str(mock.mdb.calls[0].request.url)
@@ -158,7 +180,7 @@ async def test_catalog_refresh_keeps_ratings(with_key, mock):
         await svc._upsert_title(db, "movie", 603, load("movie_603"), existing)
         await db.commit()
     t = await get_title(tid)
-    assert t.extra["ratings"]["data"] == {"tomatometer": 10} and t.extra.get("cast")
+    assert t.extra["ratings"]["data"] == {"criticCount": None, "tomatometer": 10} and t.extra.get("cast")
 
 
 def test_freshness_windows():
@@ -171,6 +193,12 @@ def test_freshness_windows():
     assert ratings._fresh(recent, e(timedelta(hours=20)))
     assert not ratings._fresh(recent, e(timedelta(hours=25)))
     assert not ratings._fresh(old, None)
+
+
+async def test_refetches_entries_stored_before_counts(with_key, mock):
+    old = {"ratings": {"data": {"tomatometer": 10}, "fetchedAt": utcnow().isoformat(timespec="seconds")}}
+    out, new = await ratings.lookup(await get_title(await make_title(extra=old)))
+    assert out.critic_count == 150 and new["data"]["audienceCount"] == 250000
 
 
 async def test_refresh_when_stale(with_key, mock):

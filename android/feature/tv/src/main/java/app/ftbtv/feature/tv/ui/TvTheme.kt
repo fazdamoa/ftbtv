@@ -67,7 +67,7 @@ object TvColors {
     val PlayerTop = Brush.verticalGradient(0f to Color(0xCC000000), 1f to Color.Transparent)
     val PlayerBottom = Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color(0x99000000), 1f to Color(0xE6000000))
     val RailScrim = Brush.horizontalGradient(0f to Color(0xFA0A0A0F), 0.62f to Color(0xF20A0A0F), 1f to Color.Transparent)
-    val RailScrimCollapsed = Brush.horizontalGradient(0f to Color(0xEB0A0A0F), 0.72f to Color(0xB30A0A0F), 1f to Color.Transparent)
+    val RailScrimCollapsed = Brush.horizontalGradient(0f to Color(0xFF0A0A0F), 0.72f to Color(0xF20A0A0F), 1f to Color.Transparent)
 }
 
 /** tv-material theme derived from the shared tokens. */

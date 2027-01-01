@@ -243,7 +243,7 @@ export function title(ctx) {
         isShow ? seasonsSection(d, ctx) : null,
         d.cast?.length ? castRow(d.cast) : null,
         d.similar?.length ? row({ id: "similar", title: "More like this", style: "poster", items: d.similar }) : null,
-        d.reviews?.length ? reviewsSection(d.reviews) : null));
+        d.reviews?.length ? reviewsSection(d.reviews, d.ratings) : null));
     ctx.main.replaceChildren(page);
   });
 }
@@ -431,8 +431,18 @@ function castRow(cast) {
         h("div.t", p.name), p.character && h("div.s", p.character))))));
 }
 
-function reviewsSection(reviews) {
-  return h("section.row.padded", h("div.rowhead", h("h2", "Reviews")),
+/** "Rotten Tomatoes: 92% from 467 critics · 95% from 5,000+ viewers", null when no count is known. */
+function tomatoCounts(r) {
+  const parts = [
+    r?.tomatometer != null && r.criticCount && `${r.tomatometer}% from ${r.criticCount.toLocaleString("en")} critic${r.criticCount === 1 ? "" : "s"}`,
+    r?.audienceScore != null && r.audienceCount && `${r.audienceScore}% from ${r.audienceCount.toLocaleString("en")}+ viewers`,
+  ].filter(Boolean);
+  return parts.length ? `Rotten Tomatoes: ${parts.join(" · ")}` : null;
+}
+
+function reviewsSection(reviews, ratings) {
+  const counts = tomatoCounts(ratings);
+  return h("section.row.padded", h("div.rowhead", h("h2", "Reviews")), counts && h("p.muted", counts),
     h("div.reviews", reviews.slice(0, 6).map((r) => h("article.review",
       h("div.rh", h("b", r.author), r.rating != null && h("span.star", `★ ${r.rating.toFixed(0)}/10`), h("span.muted", fmtDate(r.createdAt))),
       clamp(r.content, ".small")))));

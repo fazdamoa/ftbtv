@@ -84,7 +84,9 @@ Ratings {                    // any field null when unknown. Source: MDBList (RT
   "audienceState": "upright" | "spilled" | null,      // upright ≥ 60
   "imdb": float?,            // 0..10
   "metacritic": int?,        // 0..100
-  "tmdb": float?             // 0..10
+  "tmdb": float?,            // 0..10
+  "criticCount": int?,       // reviews behind tomatometer
+  "audienceCount": int?      // ratings behind audienceScore, rounded down by Rotten Tomatoes: show as "5,000+"
 }
 
 Review {                     // TMDB user reviews (RT critic quotes aren't available legitimately)

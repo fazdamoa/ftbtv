@@ -34,6 +34,19 @@ fun Modifier.trapFocus(): Modifier = this
     .focusGroup()
 
 /**
+ * Coming into this row with Up or Down lands on the element with [key] instead of the one that happens to be closest. Not
+ * on screen (or null): the usual search decides.
+ */
+fun Modifier.enterAt(restorer: FocusRestorer, key: () -> String?): Modifier = this
+    .focusProperties {
+        onEnter = {
+            val vertical = requestedFocusDirection == FocusDirection.Down || requestedFocusDirection == FocusDirection.Up
+            key()?.takeIf { vertical && restorer.isAttached(it) }?.let { restorer.requester(it).requestFocus() }
+        }
+    }
+    .focusGroup()
+
+/**
  * For panels opened by holding OK: the release of that same press arrives here (focus has moved), and TV surfaces
  * click on key-up, so it would pick the first option at once. Swallow OK key-ups until a fresh OK press starts here.
  */

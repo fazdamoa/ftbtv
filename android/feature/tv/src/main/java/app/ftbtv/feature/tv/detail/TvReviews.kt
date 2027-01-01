@@ -49,6 +49,7 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import app.ftbtv.core.model.Ratings
 import app.ftbtv.core.model.Review
 import app.ftbtv.core.ui.components.Format
 import app.ftbtv.core.ui.components.ReviewAvatar
@@ -74,12 +75,13 @@ private val ReviewCardHeight = 214.dp
 
 /** "Reviews" row: focusable cards (avatar, author, ★ x/10, relative date, ~6-line excerpt). Select opens [onOpen]. */
 @Composable
-fun ReviewsRow(reviews: List<Review>, onOpen: (Int) -> Unit, restorer: FocusRestorer, now: Instant = Instant.now()) {
-    Column(verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
+fun ReviewsRow(reviews: List<Review>, onOpen: (Int) -> Unit, restorer: FocusRestorer, modifier: Modifier = Modifier, ratings: Ratings? = null, now: Instant = Instant.now()) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
         Row(Modifier.padding(start = TvDims.safeStart), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
             Text("Reviews", style = TvType.rowTitle)
             Text("from TMDB members", style = TvType.caption, modifier = Modifier.padding(bottom = 2.dp))
         }
+        Format.tomatoCounts(ratings)?.let { Text(it, Modifier.padding(start = TvDims.safeStart), style = TvType.label) }
         PivotScroll(pivot = TvDims.safeStart) {
             LazyRow(
                 contentPadding = PaddingValues(horizontal = TvDims.safeStart, vertical = FtSpacing.xs),
@@ -107,7 +109,7 @@ private fun ReviewCard(review: Review, onClick: () -> Unit, modifier: Modifier, 
         ),
         border = ClickableSurfaceDefaults.border(
             border = Border(BorderStroke(1.dp, FtColors.Outline.copy(alpha = 0.6f)), shape = FtShapes.cardLarge),
-            focusedBorder = Border(BorderStroke(3.dp, FtColors.Accent), shape = FtShapes.cardLarge),
+            focusedBorder = Border(BorderStroke(3.dp, TvColors.FocusFill), shape = FtShapes.cardLarge),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
     ) {
