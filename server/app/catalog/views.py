@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from pydantic import Field
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.acquisition import availability
@@ -17,7 +17,7 @@ from app.config import get_settings
 from app.deps import ProblemError
 from app.ids import ItemId, episode_id, parse_item_id
 from app.models import Dismissal, Follow, Progress, Season, Title, User, WatchlistEntry, utcnow
-from app.schemas import ApiModel, Card, EpisodeOut, ItemDetail, Person, SeasonSummary
+from app.schemas import ApiModel, Card, EpisodeOut, ItemDetail, Person, ProgressOut, SeasonSummary
 
 log = logging.getLogger("ftbtv.catalog")
 
@@ -246,7 +246,20 @@ def season_summary(show: Title, s: Season, watched: int) -> SeasonSummary:
         air_date=s.air_date,
         poster=image_url(s.poster_path or show.poster_path, "poster"),
         watched_count=watched,
+        rating=((show.extra or {}).get("seasonRatings") or {}).get(str(s.number)),
     )
+
+
+def all_watched(show: Title, seasons: list[SeasonSummary]) -> bool:
+    """Every aired episode (specials aside) is watched: the show counts as watched and can be unmarked."""
+    last = (show.extra or {}).get("lastEpisode") or {}
+    last_season, last_episode = last.get("season") or 0, last.get("episode") or 0
+    aired = [
+        (s.watched_count, min(s.episode_count, last_episode) if s.number == last_season else s.episode_count)
+        for s in seasons
+        if 1 <= s.number <= last_season
+    ]
+    return bool(aired) and all(watched >= count for watched, count in aired)
 
 
 async def item_detail(db: AsyncSession, user_id: int, item: ItemId) -> ItemDetail:
@@ -280,13 +293,20 @@ async def item_detail(db: AsyncSession, user_id: int, item: ItemId) -> ItemDetai
     next_card: Card | None = None
     seasons = None
     followed = None
+    show_progress = None
     if item.kind == "show":
+        await svc.ensure_ratings(db, t)
         nu = await svc.next_up(db, user_id, item)
         counts = await watched_counts(db, user_id, t.tmdb_id)
         seasons = [season_summary(t, s, counts.get(s.number, 0)) for s in await svc.get_seasons(db, t)]
         followed = (
             await db.execute(select(Follow).where(Follow.user_id == user_id, Follow.title_id == t.id))
         ).scalar_one_or_none() is not None
+        if all_watched(t, seasons):
+            last_at = max(p.updated_at for _, p in await svc.show_progress(db, user_id, t.tmdb_id) if p.watched)
+            show_progress = ProgressOut(
+                position_ms=0, duration_ms=0, watched=True, percent=100.0, updated_at=svc.iso(last_at)
+            )
     elif item.kind == "episode":
         nu = await svc.next_episode(db, item)
     else:
@@ -325,7 +345,7 @@ async def item_detail(db: AsyncSession, user_id: int, item: ItemId) -> ItemDetai
         trailer_youtube_key=(t.extra or {}).get("trailer"),
         seasons=seasons,
         followed=followed,
-    )
+    ).model_copy(update={"progress": show_progress or base.progress})
 
 
 async def season_detail(db: AsyncSession, user_id: int, show_item: ItemId, number: int) -> SeasonOut:
@@ -338,6 +358,8 @@ async def season_detail(db: AsyncSession, user_id: int, show_item: ItemId, numbe
         )
     show = await svc.ensure_title(db, show_item)
     eps = await svc.ensure_season_episodes(db, show, number)
+    await svc.ensure_ratings(db, show, number)
+    episode_ratings = ((show.extra or {}).get("episodeRatings") or {}).get(str(number)) or {}
     srow = (
         await db.execute(select(Season).where(Season.title_id == show.id, Season.number == number))
     ).scalar_one_or_none()
@@ -366,6 +388,7 @@ async def season_detail(db: AsyncSession, user_id: int, show_item: ItemId, numbe
                 images=imgs,
                 progress=svc.progress_out(prog.get(eid)),
                 in_library=eid in lib,
+                rating=episode_ratings.get(str(e.number)),
             )
         )
     return SeasonOut(season=SeasonDetail(**summary.model_dump(), overview=srow.overview), episodes=episodes)
@@ -544,19 +567,29 @@ def mark_new(cards: list[Card]) -> list[Card]:
 async def _upcoming_ids(db: AsyncSession, user_id: int, gone: dict[str, datetime] | None = None) -> list[str]:
     """Coming soon: the next episode of shows you follow, have on your watchlist or watched in the last
     NEXT_UP_ACTIVE days, when it airs in the next UPCOMING_DAYS days (soonest first). Uses the show's stored
-    `next_episode_to_air` (refreshed with the title, every 12 h for ongoing shows). Stopped shows stay out."""
+    `next_episode_to_air` (refreshed with the title, every 12 h for ongoing shows). Unmarked episodes don't count, and
+    stopped shows stay out until they're watched again."""
+    gone = gone or {}
+    again: set[int] = set()  # watched since "stop watching"
     since = utcnow() - NEXT_UP_ACTIVE
     tmdbs: set[int] = set()
     rows = await db.execute(
-        select(Progress.item_id).where(
-            Progress.user_id == user_id, Progress.item_id >= "s", Progress.item_id < "t", Progress.updated_at >= since
+        select(Progress.item_id, Progress.updated_at).where(
+            Progress.user_id == user_id,
+            Progress.item_id >= "s",
+            Progress.item_id < "t",
+            Progress.updated_at >= since,
+            or_(Progress.watched.is_(True), Progress.position_ms > 0),
         )
     )
-    for (raw,) in rows.all():
+    for raw, at in rows.all():
         try:
-            tmdbs.add(parse_item_id(raw).tmdb_id)
+            i = parse_item_id(raw)
         except ValueError:
             continue
+        if not _is_dismissed(gone, i, at):
+            tmdbs.add(i.tmdb_id)
+            again.add(i.tmdb_id)
     rows = await db.execute(
         select(Title.tmdb_id).join(Follow, Follow.title_id == Title.id).where(Follow.user_id == user_id)
     )
@@ -571,7 +604,7 @@ async def _upcoming_ids(db: AsyncSession, user_id: int, gone: dict[str, datetime
             tmdbs.add(parse_item_id(raw).tmdb_id)
         except ValueError:
             continue
-    tmdbs -= {int(k[1:]) for k in (gone or {}) if k.startswith("s")}
+    tmdbs -= {int(k[1:]) for k in gone if k.startswith("s")} - again
     if not tmdbs:
         return []
     today = tmdb_map.today()

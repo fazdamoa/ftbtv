@@ -168,7 +168,11 @@ async def get_season_episodes(db: AsyncSession, show: Title, season: int) -> lis
 
 async def _upsert_title(db: AsyncSession, kind: str, tmdb_id: int, body: dict, existing: Title | None) -> Title:
     fields = tmdb_map.title_fields(kind, body, get_settings().tmdb_region)
-    for keep in ("seasonsFetched", "ratings"):  # "ratings": the MDBList cache (app/catalog/ratings.py)
+    for keep in (
+        "seasonsFetched",
+        "episodeRatings",
+        "ratings",
+    ):  # ratings: MDBList (ratings.py)
         if existing is not None and existing.extra and existing.extra.get(keep):
             fields["extra"][keep] = existing.extra[keep]
     fields["metadata_updated_at"] = utcnow()
@@ -208,6 +212,8 @@ async def _upsert_season(db: AsyncSession, show: Title, season: int, body: dict)
         )
     extra = dict(show.extra or {})
     extra["seasonsFetched"] = {**(extra.get("seasonsFetched") or {}), str(season): utcnow().isoformat()}
+    ratings = tmdb_map.ratings_by(body.get("episodes"), "episode_number")
+    extra["episodeRatings"] = {**(extra.get("episodeRatings") or {}), str(season): ratings}
     show.extra = extra
     await db.flush()
     return await get_season_episodes(db, show, season)
@@ -230,6 +236,19 @@ async def ensure_title(db: AsyncSession, item: ItemId) -> Title:
             return t
         raise
     return await _upsert_title(db, kind, item.tmdb_id, body, t)
+
+
+async def ensure_ratings(db: AsyncSession, show: Title, season: int | None = None) -> None:
+    """Season ratings of a show, or episode ratings of one [season]: fetched once for what was stored before these
+    were kept. Without TMDB they're just missing."""
+    extra = show.extra or {}
+    try:
+        if season is None and "seasonRatings" not in extra:
+            await _upsert_title(db, "show", show.tmdb_id, await fetch_title_body("show", show.tmdb_id), show)
+        elif season is not None and str(season) not in (extra.get("episodeRatings") or {}):
+            await _ensure_season(db, show, season, force=True)
+    except ProblemError as e:
+        log.info("no ratings for show %s: %s", show.tmdb_id, e.status)
 
 
 async def _ensure_season(db: AsyncSession, show: Title, season: int, *, force: bool = False) -> list[Episode]:

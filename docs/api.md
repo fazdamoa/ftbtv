@@ -62,7 +62,7 @@ SeasonSummary { "id": "s1399:1", "number": int, "name": str, "episodeCount": int
                 "poster": str?, "watchedCount": int, "rating": float? /*TMDB, 0..10*/ }
 
 ItemDetail {
-  ...Card fields,
+  ...Card fields,           // progress of a show: watched once every aired episode is (specials aside), else null
   "originalTitle": str?, "tagline": str?, "genres": [str], "runtimeMin": int?, "contentRating": str?,
   "releaseDate": str?,       // movie release / show first air date / episode air date
   "status": str?,            // show: "Returning Series" | "Ended" | ...
@@ -186,8 +186,8 @@ random string, stored hashed (SHA-256), 90-day sliding expiry. A revoked or disa
 | `GET /v1/jobs/{jobId}` | → `Job` |
 | `GET\|HEAD /s/{token}` | **302** `Location: <TorBox CDN URL>`. 410 `expired_token`. 404 `source_gone` (version missing and can't be healed: app should re-call /v1/play with `excludeSourceIds`). No auth header; the token is the credential (HMAC-SHA256, contains version id, session id, expiry = now + 12 h). |
 | `POST /v1/progress` | `{ itemId, playSessionId?, positionMs, durationMs /*both ≤ 48 h*/, event: "start"|"tick"|"pause"|"stop"|"end" }` → 204. App sends `tick` every 10 s while playing. At most 300 reports in 10 minutes per user (429). Watched when position ≥ 90 % of duration, or only end credits are left (Plex's credits marker for the item + 30 s when synced, else ≤ 10 min left of a movie / ≤ 3 min of an episode, once ≥ 75 % in; `server/app/playback/finish.py`) or `end`. Also feeds the admin play history: reports with a `playSessionId` update that play; without one (a downloaded file, often synced later) they continue or start an `offline` entry. |
-| `PUT /v1/watched/{id}` · `DELETE /v1/watched/{id}` | mark watched/unwatched → 204. Show/season ids apply to all **aired** episodes. |
-| `PUT /v1/dismissed/{id}` · `DELETE /v1/dismissed/{id}` | "Stop watching": take a movie or show (an episode id means its show) off `continue` and `nextUp` until it's watched again (progress newer than the dismissal) / undo → 204. Also stops it seeding `recommended`. |
+| `PUT /v1/watched/{id}` · `DELETE /v1/watched/{id}` | mark watched/unwatched → 204. Show/season ids apply to all **aired** episodes. Unmarked episodes no longer count for `upcoming`. |
+| `PUT /v1/dismissed/{id}` · `DELETE /v1/dismissed/{id}` | "Stop watching": take a movie or show (an episode id means its show) off `continue`, `nextUp` and `upcoming` until it's watched again (progress newer than the dismissal), followed or put on the watchlist / undo → 204. Also stops it seeding `recommended`. |
 
 **Downloads** (`purpose: "download"`): the app sends its own profile with `maxWidth`/`maxHeight` capped to the chosen
 download resolution and `maxSizeBytes` set (defaults 1080p / 10 GB). Ordering: highest resolution, then the biggest

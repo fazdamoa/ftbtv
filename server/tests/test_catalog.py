@@ -12,7 +12,7 @@ from app.catalog import service as svc
 from app.db import sessionmaker
 from app.ids import ItemId, parse_item_id
 from app.models import Episode, Follow, Progress, Season, Title, Torrent, Version, WatchlistEntry, utcnow
-from tests.test_catalog_support import BASE, H, day, fake_show, install_real
+from tests.test_catalog_support import BASE, H, day, ep, fake_show, install_real
 
 
 @pytest.fixture
@@ -700,6 +700,69 @@ async def test_coming_soon_from_follows_and_watchlist(client, user, tmdb):
     d = (await client.get("/v1/home", headers=H(user))).json()
     soon = {x["id"]: x for x in d["rows"]}["upcoming"]
     assert [c["id"] for c in soon["items"]] == ["s9101:1:2", "s9103:1:2"]  # soonest first
+
+
+async def test_unmarking_a_show_takes_it_out_of_coming_soon(client, user, tmdb):
+    fake_show(tmdb, 9105, {1: OLD, 2: [OLD[0], day(2)]}, name="Tried once")
+
+    async def soon():
+        d = (await client.get("/v1/home", headers=H(user))).json()
+        return [c["id"] for r in d["rows"] if r["id"] == "upcoming" for c in r["items"]]
+
+    async def detail():
+        return (await client.get("/v1/items/s9105", headers=H(user))).json()
+
+    assert (await detail())["progress"] is None
+    assert (await client.put("/v1/watched/s9105", headers=H(user))).status_code == 204
+    assert (await detail())["progress"]["watched"] is True  # every aired episode, so apps offer "unwatched"
+    assert await soon() == ["s9105:2:2"]
+    assert (await client.delete("/v1/watched/s9105:1:1", headers=H(user))).status_code == 204
+    assert (await detail())["progress"] is None
+    assert (await client.delete("/v1/watched/s9105", headers=H(user))).status_code == 204
+    assert (await detail())["progress"] is None
+    assert await soon() == []
+
+
+async def test_a_stopped_show_comes_back_when_wanted_again(client, user, tmdb):
+    fake_show(tmdb, 9106, {1: [OLD[0], day(2)]})
+
+    async def soon():
+        d = (await client.get("/v1/home", headers=H(user))).json()
+        return [c["id"] for r in d["rows"] if r["id"] == "upcoming" for c in r["items"]]
+
+    await add_progress(user.id, "s9106:1:1", watched=True, ago_min=30)
+    assert await soon() == ["s9106:1:2"]
+    await client.put("/v1/dismissed/s9106", headers=H(user))
+    assert await soon() == []
+    await client.put("/v1/follows/s9106", headers=H(user))  # following it undoes "stop watching"
+    assert await soon() == ["s9106:1:2"]
+    await client.put("/v1/dismissed/s9106", headers=H(user))
+    await client.put("/v1/watched/s9106:1:1", headers=H(user))  # so does watching it
+    assert await soon() == ["s9106:1:2"]
+
+
+async def test_season_and_episode_ratings(client, user, tmdb):
+    show = fake_show(tmdb, 9107, {1: OLD})
+    body = show.return_value.json()
+    body["seasons"][0]["vote_average"] = 8.44
+    show.respond(json=body)
+    eps = [{**ep(9107, 1, 1, OLD[0]), "vote_average": 9.12}, {**ep(9107, 1, 2, OLD[1]), "vote_average": 0}]
+    tmdb.get("/tv/9107/season/1").respond(json={"season_number": 1, "name": "Season 1", "episodes": eps})
+
+    async def both():
+        d = (await client.get("/v1/items/s9107", headers=H(user))).json()
+        s = (await client.get("/v1/items/s9107/seasons/1", headers=H(user))).json()
+        return d["seasons"][0]["rating"], s["season"]["rating"], [e["rating"] for e in s["episodes"]]
+
+    assert await both() == (8.4, 8.4, [9.1, None])
+    async with sessionmaker()() as db:  # stored before ratings were kept: fetched once more
+        t = (await db.execute(select(Title).where(Title.tmdb_id == 9107))).scalar_one()
+        t.extra = {k: v for k, v in t.extra.items() if k not in ("seasonRatings", "episodeRatings")}
+        await db.commit()
+    svc.clear_memo()
+    calls = show.call_count
+    assert await both() == (8.4, 8.4, [9.1, None])
+    assert await both() == (8.4, 8.4, [9.1, None]) and show.call_count == calls + 1
 
 
 async def test_my_list(client, user, tmdb):

@@ -72,6 +72,7 @@ class SeasonSummary(ApiModel):
     air_date: str | None = None
     poster: str | None = None
     watched_count: int = 0
+    rating: float | None = None
 
 
 class Ratings(ApiModel):
@@ -147,6 +148,7 @@ class EpisodeOut(ApiModel):
     images: Images = Field(default_factory=Images)
     progress: ProgressOut | None = None
     in_library: bool = False
+    rating: float | None = None
 
 
 class DeviceProfile(ApiModel):

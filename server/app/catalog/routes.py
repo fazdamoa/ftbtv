@@ -16,7 +16,7 @@ from app.catalog.views import GenresOut, HomeOut, MyListOut, SeasonOut
 from app.db import get_db
 from app.deps import ProblemError, current_user
 from app.ids import MAX_NUMBER
-from app.models import Follow, Title, User, WatchlistEntry, utcnow
+from app.models import Dismissal, Follow, Title, User, WatchlistEntry, utcnow
 from app.schemas import Card, ItemDetail, Paged, PersonDetail
 
 router = APIRouter(prefix="/v1", tags=["catalog"])
@@ -142,6 +142,11 @@ async def person(person_id: str, user: User = Depends(current_user), db: AsyncSe
     return out
 
 
+async def _wanted_again(db: AsyncSession, user_id: int, key: str) -> None:
+    """Following a show or putting a title on the watchlist undoes an earlier "stop watching"."""
+    await db.execute(delete(Dismissal).where(Dismissal.user_id == user_id, Dismissal.item_id == key))
+
+
 # ── watchlist ────────────────────────────────────────────────────────────────
 @router.get("/watchlist", response_model=Paged[Card])
 async def watchlist(page: int = 1, user: User = Depends(current_user), db: AsyncSession = Depends(get_db)):
@@ -172,6 +177,7 @@ async def watchlist_add(item_id: str, user: User = Depends(current_user), db: As
         await svc.ensure_title(db, item)
     stmt = sqlite_insert(WatchlistEntry).values(user_id=user.id, item_id=str(item), added_at=utcnow())
     await db.execute(stmt.on_conflict_do_nothing())
+    await _wanted_again(db, user.id, f"{'m' if item.kind == 'movie' else 's'}{item.tmdb_id}")
     await db.commit()
     return Response(status_code=204)
 
@@ -212,6 +218,7 @@ async def follow(item_id: str, user: User = Depends(current_user), db: AsyncSess
     title = await svc.ensure_title(db, _show_item(item_id))
     stmt = sqlite_insert(Follow).values(user_id=user.id, title_id=title.id, added_at=utcnow())
     await db.execute(stmt.on_conflict_do_nothing())
+    await _wanted_again(db, user.id, f"s{title.tmdb_id}")
     await db.commit()
     return Response(status_code=204)
 

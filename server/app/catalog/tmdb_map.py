@@ -127,6 +127,7 @@ def title_fields(kind: str, body: dict, region: str) -> dict[str, Any]:
         extra["inProduction"] = bool(body.get("in_production"))
         extra["lastEpisode"] = _ep_ref(body.get("last_episode_to_air"))
         extra["nextEpisode"] = _ep_ref(body.get("next_episode_to_air"))
+        extra["seasonRatings"] = ratings_by(body.get("seasons"), "season_number")
     tvdb = ext.get("tvdb_id")
     return {
         "imdb_id": (body.get("imdb_id") or ext.get("imdb_id")) or None,
@@ -149,6 +150,11 @@ def title_fields(kind: str, body: dict, region: str) -> dict[str, Any]:
         "is_anime": body.get("original_language") == "ja" and any(g["id"] == ANIMATION_GENRE for g in genres),
         "extra": extra,
     }
+
+
+def ratings_by(rows: list[dict] | None, number: str) -> dict[str, float]:
+    """{season or episode number: TMDB vote average}; TMDB's 0 means nobody has voted."""
+    return {str(r[number]): round(r["vote_average"], 1) for r in rows or [] if r.get("vote_average")}
 
 
 def _ep_ref(ep: dict | None) -> dict | None:
