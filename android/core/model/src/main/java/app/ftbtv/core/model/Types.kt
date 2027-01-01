@@ -106,6 +106,8 @@ data class SeasonSummary(
     val airDate: String? = null,
     val poster: String? = null,
     val watchedCount: Int = 0,
+    /** TMDB vote average 0..10. */
+    val rating: Double? = null,
 )
 
 /** `SeasonSummary + {overview}` as returned by `GET /v1/items/{showId}/seasons/{n}`. */
@@ -219,6 +221,8 @@ data class Episode(
     val images: Images = Images(),
     val progress: Progress? = null,
     val inLibrary: Boolean = false,
+    /** TMDB vote average 0..10. */
+    val rating: Double? = null,
 )
 
 @Serializable

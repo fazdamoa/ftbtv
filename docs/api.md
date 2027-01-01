@@ -59,7 +59,7 @@ PersonDetail {
 }
 
 SeasonSummary { "id": "s1399:1", "number": int, "name": str, "episodeCount": int, "airDate": str?,
-                "poster": str?, "watchedCount": int }
+                "poster": str?, "watchedCount": int, "rating": float? /*TMDB, 0..10*/ }
 
 ItemDetail {
   ...Card fields,
@@ -96,7 +96,7 @@ Review {                     // TMDB user reviews (RT critic quotes aren't avail
 
 Episode {                   // in season listings
   "id": "s1399:1:3", "number": int, "title": str, "overview": str?, "airDate": str?, "aired": bool,
-  "runtimeMin": int?, "images": Images, "progress": Progress?, "inLibrary": bool
+  "runtimeMin": int?, "images": Images, "progress": Progress?, "inLibrary": bool, "rating": float? /*TMDB, 0..10*/
 }
 
 DeviceProfile {             // detected on device; send on play/sources
