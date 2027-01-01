@@ -3,17 +3,17 @@
 # Compose Multiplatform 1.8.2 pairs with JetBrains lifecycle 2.9.1, navigation 2.9.0-beta03 and Coil 3.2.0 (all built
 # with Kotlin 2.1.x).
 [versions]
-kotlin = "2.1.21"
-compose = "1.8.2"
-coroutines = "1.10.2"
-serialization = "1.8.1"
-lifecycle = "2.9.1"
-navigation = "2.9.0-beta03"
-retrofit = "2.11.0"
-okhttp = "4.12.0"
-coil = "3.2.0"
-zxing = "3.5.3"
-jna = "5.17.0"
+kotlin = "2.5.0"
+compose = "1.13.0"
+coroutines = "1.11.0"
+serialization = "1.13.0"
+lifecycle = "2.11.0"
+navigation = "2.10.0"
+retrofit = "3.0.0"
+okhttp = "5.5.1"
+coil = "3.7.0"
+zxing = "3.6.0"
+jna = "5.19.1"
 # compileOnly: only so android/core/data/.../SettingsStore.kt and TrackMemory.kt (which also hold the DataStore-backed
 # Android implementations) compile unchanged. Desktop uses JSON files; DataStore is not on the runtime classpath.
 datastore = "1.1.4"
