@@ -92,6 +92,17 @@ class DetailInteractionTest {
         assertFalse(closed)
     }
 
+    @Test fun episodesHaveVersionsAndRatings() = runDesktopComposeUiTest(1280, 800) {
+        val asked = mutableListOf<String>()
+        val state = SampleData.detail("s1396")
+        setContent { FtTheme { DetailContent(state, DetailActions(onEpisodeSources = { asked += it })) } }
+        onNodeWithTag("detail.list").performScrollToNode(hasTestTag("detail.episodes"))
+        onNodeWithTag("season.rating").assertExists()
+        val ep = state.currentSeason!!.episodes.first { it.aired }
+        onNodeWithTag("episode.versions:${ep.id}").performClick()
+        assertEquals(listOf(ep.id), asked)
+    }
+
     @Test fun requestOnlyWhenNotInLibrary() {
         assertTrue(canRequest(SampleData.detail("m545611")))
         assertFalse(canRequest(SampleData.detail("s1399")))

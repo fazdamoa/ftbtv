@@ -1,5 +1,12 @@
 package app.ftbtv.feature.tv.focus
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -64,5 +71,50 @@ fun Modifier.ignoreHeldOkRelease(): Modifier = composed {
         }
     }
 }
+
+/**
+ * OK and holding OK on one element. A tv-material surface only notices a hold by the remote's key repeats; some remotes
+ * send none, and then letting go counts as a click. This one also measures the time. The Menu key does the same as
+ * holding. Put it on the surface itself and give the surface the same [onClick] (touch, mouse).
+ */
+fun Modifier.holdOk(onClick: () -> Unit, onHold: (() -> Unit)?): Modifier = if (onHold == null) this else composed {
+    val scope = rememberCoroutineScope()
+    val click by rememberUpdatedState(onClick)
+    val hold by rememberUpdatedState(onHold)
+    val press = remember { HoldState() }
+    fun held() {
+        press.timer?.cancel()
+        if (press.down) hold()
+        press.down = false
+    }
+    DisposableEffect(Unit) { onDispose { press.timer?.cancel() } }
+    onFocusChanged { if (!it.hasFocus) { press.timer?.cancel(); press.down = false } }.onPreviewKeyEvent { e ->
+        when {
+            e.key == Key.Menu -> { if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) hold(); true }
+            e.key !in ENTER_KEYS -> false
+            e.type == KeyEventType.KeyDown -> {
+                if (e.nativeKeyEvent.repeatCount == 0) {
+                    press.down = true
+                    press.timer?.cancel()
+                    press.timer = scope.launch { delay(HOLD_MS); held() }
+                } else held()
+                true
+            }
+            e.type == KeyEventType.KeyUp -> {
+                press.timer?.cancel()
+                if (press.down) { press.down = false; click() } // a hold already did its work, or the press began elsewhere
+                true
+            }
+            else -> false
+        }
+    }
+}
+
+private class HoldState {
+    var down = false
+    var timer: Job? = null
+}
+
+private const val HOLD_MS = 500L
 
 private val ENTER_KEYS = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)

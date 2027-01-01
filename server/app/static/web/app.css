@@ -124,6 +124,12 @@ input.code { font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.12em
 .badge.new { left: 8px; padding: 2px 7px; background: var(--accent); color: var(--on-accent); }
 .badge.done { right: 8px; display: flex; padding: 3px; background: rgba(0, 0, 0, 0.65); color: var(--teal); border-radius: 50%; }
 .badge.done .ic { width: 16px; height: 16px; }
+.cardmore {
+  position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: var(--text); cursor: pointer;
+}
+.cardmore .ic { width: 20px; height: 20px; }
+.seasonscore { font-size: 13px; font-weight: 500; }
 .playover {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; padding: 9px;
   border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 50%; background: rgba(0, 0, 0, 0.35);

@@ -77,6 +77,8 @@ class DetailActions(
     /** Play [itemId]; [startPositionMs] 0 = start over, null = resume. */
     val onPlay: (itemId: String, startPositionMs: Long?) -> Unit = { _, _ -> },
     val onSources: () -> Unit = {},
+    /** Versions of one episode of a show. */
+    val onEpisodeSources: (String) -> Unit = {},
     val onCloseSources: () -> Unit = {},
     val onPickSource: (SourceInfo) -> Unit = {},
     val onRetrySources: () -> Unit = {},
@@ -100,23 +102,26 @@ class DetailActions(
 fun DetailScreen(itemId: String, onNavigate: (Route) -> Unit, onBack: () -> Unit) {
     val vm = ftViewModel(key = itemId) { detailViewModel(itemId) }
     val s by vm.state.collectAsStateWithLifecycle()
-    var sourcesOpen by rememberSaveable { mutableStateOf(false) }
+    var sourcesOf by rememberSaveable { mutableStateOf<String?>(null) } // this title or one of its episodes
     val item = s.item
     // Playable kinds already in the library: fetch versions up front for the resolution/HDR badges (cheap, no search).
     val prefetch = item != null && item.kind != ItemKind.Show && item.inLibrary
-    val sourcesVm = if (sourcesOpen || prefetch) ftViewModel(key = "sources:$itemId") { sourcesViewModel(itemId) } else null
+    val sourcesId = sourcesOf ?: itemId.takeIf { prefetch }
+    val sourcesVm = sourcesId?.let { id -> ftViewModel(key = "sources:$id") { sourcesViewModel(id) } }
     val sources = sourcesVm?.state?.collectAsStateWithLifecycle()?.value
     DetailContent(
         state = s,
-        sources = if (sourcesOpen) sources ?: SourcesUiState() else null,
-        bestSource = sources?.sources?.firstOrNull { it.playable },
+        sources = if (sourcesOf != null) sources ?: SourcesUiState() else null,
+        bestSource = if (sourcesId == itemId) sources?.sources?.firstOrNull { it.playable } else null,
         actions = DetailActions(
             onPlay = { id, start -> onNavigate(playRoute(id, start)) },
-            onSources = { sourcesOpen = true },
-            onCloseSources = { sourcesOpen = false },
+            onSources = { sourcesOf = itemId },
+            onEpisodeSources = { sourcesOf = it },
+            onCloseSources = { sourcesOf = null },
             onPickSource = { src ->
-                sourcesOpen = false
-                onNavigate(sourceRoute(itemId, src))
+                val id = sourcesOf ?: itemId
+                sourcesOf = null
+                onNavigate(sourceRoute(id, src))
             },
             onRetrySources = { sourcesVm?.retry() },
             onToggleWatchlist = vm::toggleWatchlist,

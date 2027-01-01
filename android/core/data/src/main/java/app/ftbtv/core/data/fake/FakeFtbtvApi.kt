@@ -519,7 +519,7 @@ class FakeFtbtvApi(
             airDate = if (aired) airDate(t, season, number).toString() else LocalDate.of(2027, 2, 1).plusWeeks(number.toLong()).toString(),
             aired = aired, runtimeMin = t.runtimeMin,
             images = Images(still = stillUrl(stills.getOrNull((season + number) % maxOf(1, stills.size)))),
-            progress = progress[id], inLibrary = aired && t.id in library,
+            progress = progress[id], inLibrary = aired && t.id in library, rating = if (aired) 7.8 + (number % 10) * 0.1 else null,
         )
     }
 
@@ -527,7 +527,14 @@ class FakeFtbtvApi(
         id = ItemIds.season(t.id, n), number = n, name = "Season $n", episodeCount = t.seasons[n - 1],
         airDate = airDate(t, n, 1).toString(), poster = posterUrl(t.poster),
         watchedCount = (1..t.seasons[n - 1]).count { progress[ItemIds.episode(t.id, n, it)]?.watched == true },
+        rating = 8.1 + n * 0.1,
     )
+
+    /** As on the server: watched once every aired episode is, else null. */
+    private fun showProgress(t: FakeTitle): Progress? {
+        val ids = t.seasons.flatMapIndexed { si, n -> (1..n).filter { aired(t, si + 1, it) }.map { ItemIds.episode(t.id, si + 1, it) } }
+        return if (ids.isNotEmpty() && ids.all { progress[it]?.watched == true }) Progress(0, 0, true, 100f, null) else null
+    }
 
     private fun nextUpEpisode(t: FakeTitle): String? {
         val all = t.seasons.flatMapIndexed { si, count -> (1..count).map { Triple(si + 1, it, ItemIds.episode(t.id, si + 1, it)) } }
@@ -556,7 +563,7 @@ class FakeFtbtvApi(
         val genreNames = (FakeData.movieGenres + FakeData.showGenres).associate { it.id to it.name }
         return ItemDetail(
             id = c.id, kind = c.kind, title = c.title, subtitle = c.subtitle, year = c.year, overview = c.overview, rating = c.rating,
-            images = c.images, progress = c.progress, inLibrary = c.inLibrary, onWatchlist = c.onWatchlist,
+            images = c.images, progress = if (t.kind == ItemKind.Show) showProgress(t) else c.progress, inLibrary = c.inLibrary, onWatchlist = c.onWatchlist,
             originalTitle = t.title, tagline = t.tagline, genres = t.genreIds.mapNotNull { genreNames[it] }.distinct(),
             runtimeMin = t.runtimeMin, contentRating = t.contentRating, releaseDate = "${t.year}-04-01", status = t.status ?: "Released",
             trailerYoutubeKey = t.trailer, cast = t.cast,

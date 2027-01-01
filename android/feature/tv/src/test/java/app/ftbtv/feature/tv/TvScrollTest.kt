@@ -4,6 +4,9 @@ import android.content.pm.PackageManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -104,8 +107,8 @@ class TvScrollTest {
     @Test fun episodesSitInTheSamePlaceFromAboveAndBelow() {
         show { DetailContent(TvSamples.show, DetailActions(), initialFocusKey = FocusKeys.episode("s1399:1:3")) }
         val fromAbove = top("Episodes")
-        press(Key.DirectionDown)
-        press(Key.DirectionUp)
+        press(Key.DirectionDown, 2) // the episode's buttons, then the cast
+        press(Key.DirectionUp, 2)
         assertEquals(fromAbove, top("Episodes"))
     }
 
@@ -113,13 +116,71 @@ class TvScrollTest {
         show { DetailContent(TvSamples.show, DetailActions(), initialFocusKey = FocusKeys.episode("s1399:1:3")) }
         press(Key.DirectionRight, 2)
         val was = focused()
-        press(Key.DirectionDown)
-        press(Key.DirectionUp)
+        press(Key.DirectionDown, 2)
+        press(Key.DirectionUp, 2)
         assertEquals(was, focused())
         press(Key.DirectionUp)
         assertTrue(focused(), focused().contains("Season 1"))
         press(Key.DirectionUp)
         assertTrue(focused(), focused().contains("Resume"))
+    }
+
+    private fun assertFocusOnScreen() {
+        val screen = rule.onRoot().fetchSemanticsNode().size
+        val n = rule.onAllNodes(isFocused()).fetchSemanticsNodes().single()
+        val p = n.positionInRoot
+        assertTrue(
+            "${focused()} at $p, ${n.size} on $screen",
+            p.x >= 0 && p.y >= 0 && p.x + n.size.width <= screen.width && p.y + n.size.height <= screen.height,
+        )
+    }
+
+    @Test fun everySectionComesIntoView() {
+        for (state in listOf(TvSamples.show, TvSamples.movie)) {
+            page = { DetailContent(state, DetailActions()) }
+            if (state === TvSamples.show) show { page() } else settle()
+            repeat(8) { press(Key.DirectionDown); assertFocusOnScreen() }
+            repeat(8) { press(Key.DirectionUp); assertFocusOnScreen() }
+        }
+    }
+
+    private var page by mutableStateOf<@Composable () -> Unit>({})
+
+    @Test fun castAndSeasonsFollowTheFocusSideways() {
+        val item = TvSamples.show.item!!
+        val many = TvSamples.show.copy(
+            item = item.copy(
+                cast = List(20) { item.cast.first().copy(id = "p$it", name = "Person $it", image = null) },
+                seasons = List(20) { item.seasons!!.first().copy(id = "s1399:${it + 1}", number = it + 1) },
+            ),
+        )
+        show { DetailContent(many, DetailActions()) }
+        press(Key.DirectionDown) // seasons
+        repeat(19) { press(Key.DirectionRight); assertFocusOnScreen() }
+        assertTrue(focused(), focused().contains("Season 20"))
+        press(Key.DirectionDown, 3) // episodes, their buttons, cast
+        repeat(19) { press(Key.DirectionRight); assertFocusOnScreen() }
+        assertTrue(rule.onAllNodesWithText("Person 19").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test fun episodeButtonsWorkOnTheEpisodeAbove() {
+        val versions = mutableListOf<String>()
+        val watched = mutableListOf<Pair<String, Boolean>>()
+        show {
+            DetailContent(
+                TvSamples.show, DetailActions(onEpisodeVersions = { versions += it }, onSetWatched = { id, w -> watched += id to w }),
+                initialFocusKey = FocusKeys.episode("s1399:1:4"),
+            )
+        }
+        press(Key.DirectionDown)
+        assertTrue(focused(), focused().contains("Versions"))
+        press(Key.DirectionCenter)
+        assertEquals(listOf("s1399:1:4"), versions)
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+        assertEquals(listOf("s1399:1:4" to true, "s1399:1" to true), watched)
     }
 
     @Test fun moviePageComesBackToTheTop() {

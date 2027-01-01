@@ -56,10 +56,10 @@ class TvFocusTest {
                     var top by remember { mutableStateOf(TopDest.Home) }
                     RailScaffold(top, { top = it }, requesters, { railFocused = it }) {
                         HomeContent(
-                            home, {}, {}, {}, {},
+                            home, { opened += it.id }, { opened += it.id }, {}, {},
                             cardActions = HomeCardActions(onStopWatching = { c ->
                                 stopped += c.id
-                                home = home.copy(rows = home.rows.map { r -> r.copy(items = r.items.filterNot { it.id == c.id }) })
+                                home = home.copy(rows = home.rows.map { r -> r.copy(items = r.items.filterNot { it.id == c.id }) }.filter { it.items.isNotEmpty() })
                             }),
                         )
                     }
@@ -162,6 +162,67 @@ class TvFocusTest {
         press(Key.DirectionCenter)
         assertEquals(listOf(first.id), stopped)
         assertTrue(focused(), focused().contains(rows[0].items[1].title)) // the next card in the same row
+    }
+
+    private val opened = mutableListOf<String>()
+
+    private fun key(action: Int, code: Int = android.view.KeyEvent.KEYCODE_DPAD_CENTER) {
+        val t = android.os.SystemClock.uptimeMillis()
+        rule.onRoot().performKeyPress(androidx.compose.ui.input.key.KeyEvent(android.view.KeyEvent(t, t, action, code, 0)))
+    }
+
+    /** Some remotes send only "down" and "up", no repeats in between. */
+    @Test fun holdOkWorksWithoutKeyRepeats() {
+        press(Key.DirectionDown)
+        key(android.view.KeyEvent.ACTION_DOWN)
+        settle()
+        assertTrue(focused(), focused().contains("Mark as watched"))
+        key(android.view.KeyEvent.ACTION_UP)
+        settle()
+        assertTrue(focused(), focused().contains("Mark as watched")) // letting go picks nothing
+        assertEquals(emptyList<String>(), stopped)
+        assertEquals(emptyList<String>(), opened) // and didn't play or open the card
+    }
+
+    @Test fun aShortPressStillOpensTheCard() {
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertEquals(listOf(home.rows[0].items[0].id), opened)
+    }
+
+    @Test fun menuKeyOpensTheOptions() {
+        press(Key.DirectionDown)
+        key(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_MENU)
+        key(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_MENU)
+        settle()
+        assertTrue(focused(), focused().contains("Mark as watched"))
+    }
+
+    @Test fun editCardTakesTitlesOffTheRowOneByOne() {
+        press(Key.DirectionDown)
+        press(Key.DirectionRight, home.rows[0].items.size) // past the last title: Edit
+        assertTrue(focused(), focused().contains("Edit"))
+        press(Key.DirectionCenter)
+        val before = home.rows[0].items
+        press(Key.DirectionDown) // the second title
+        press(Key.DirectionCenter)
+        assertEquals(listOf(before[1].id), stopped)
+        press(Key.DirectionCenter) // focus moved on to the next one
+        assertEquals(listOf(before[1].id, before[2].id), stopped)
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        assertTrue(focused(), focused().contains("Edit"))
+    }
+
+    @Test fun editPanelClosesWhenTheRowIsEmpty() {
+        home = home.copy(rows = home.rows.map { if (it.id == "continue") it.copy(items = it.items.take(1)) else it })
+        settle()
+        press(Key.DirectionDown)
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+        press(Key.DirectionCenter)
+        assertEquals(1, stopped.size)
+        assertTrue(focused(), focused().contains(home.rows[0].items[0].title)) // the first card of what's now the first row
     }
 
     @Test fun heroThenDownLandsOnFirstCard() {

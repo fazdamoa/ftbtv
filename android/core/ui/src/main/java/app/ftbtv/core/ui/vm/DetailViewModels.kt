@@ -155,7 +155,7 @@ class DetailViewModel(
         ) { catalog.setFollowed(item.id, target) }
     }
 
-    /** Mark the item (movie/show/episode) itself watched or unwatched. */
+    /** Mark the item (movie/show/episode) itself watched or unwatched. A show counts as watched once all its aired episodes are. */
     fun toggleWatched() {
         val item = _state.value.item ?: return
         val watched = item.progress?.watched == true
@@ -164,9 +164,25 @@ class DetailViewModel(
 
     /** [id] can be the item, a season (`s1399:2`) or an episode. Reloads afterwards for accurate counts. */
     fun setWatched(id: String, watched: Boolean) {
+        val before = _state.value
         mutate(
-            optimistic = { s -> s.copy(seasons = s.seasons.mapValues { (_, ui) -> ui.copy(episodes = ui.episodes.map { e -> if (affects(id, e.id)) e.copy(progress = watchedProgress(e.progress, watched)) else e }) }) },
-            rollback = { it },
+            optimistic = { s ->
+                // The page's own title too: the button must flip at once, or a second press repeats the first.
+                val item = s.item?.let { i ->
+                    i.copy(
+                        progress = if (i.id == id) watchedProgress(i.progress, watched) else i.progress.takeUnless { !watched && affects(i.id, id) },
+                        seasons = i.seasons?.map { n -> if (!watched && (i.id == id || n.id == id)) n.copy(watchedCount = 0) else n },
+                    )
+                }
+                s.copy(
+                    item = item,
+                    playAction = if (item != null && item.kind != ItemKind.Show) playActionFor(item) else s.playAction,
+                    seasons = s.seasons.mapValues { (_, ui) ->
+                        ui.copy(episodes = ui.episodes.map { e -> if (affects(id, e.id) && (e.aired || !watched)) e.copy(progress = watchedProgress(e.progress, watched)) else e })
+                    },
+                )
+            },
+            rollback = { it.copy(item = before.item, playAction = before.playAction, seasons = before.seasons) },
             message = null,
         ) {
             catalog.setWatched(id, watched)

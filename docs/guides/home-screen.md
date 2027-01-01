@@ -14,7 +14,8 @@ heard of. So these changes need no new apps.
 | Titles and descriptions in your language | `TMDB_LANGUAGE` |
 | Release lists, and the age limit of the kids' rows, for your country | `TMDB_REGION` |
 
-People can also tidy up themselves: "Stop watching" takes a title off Continue watching and Next up.
+People can also tidy up themselves: "Stop watching" takes a title off Continue watching, Next up and Coming soon
+(hold OK on a TV, or the Edit card at the end of the row; long-press on a phone; right-click or the ⋮ button on a computer).
 
 ## How it's put together
 

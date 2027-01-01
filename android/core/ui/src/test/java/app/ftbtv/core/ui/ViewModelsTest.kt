@@ -20,6 +20,9 @@ import app.ftbtv.core.ui.vm.HomeViewModel
 import app.ftbtv.core.model.ItemIds
 import app.ftbtv.core.model.RowIds
 import app.ftbtv.core.ui.vm.LoginMode
+import app.ftbtv.core.ui.vm.canMarkWatched
+import app.ftbtv.core.ui.vm.hasCardActions
+import app.ftbtv.core.ui.vm.removeLabel
 import app.ftbtv.core.ui.vm.LoginViewModel
 import app.ftbtv.core.ui.vm.ListsViewModel
 import app.ftbtv.core.ui.vm.SearchViewModel
@@ -89,6 +92,41 @@ class ViewModelsTest {
         assertEquals(!before, vm.state.value.item!!.onWatchlist) // optimistic
         advanceUntilIdle()
         assertEquals(!before, catalog.item("s1399").onWatchlist)
+    }
+
+    @Test fun detail_show_watchedCanBeUndone() = runTest(dispatcher) {
+        val vm = DetailViewModel("s1399", catalog, playback, changes)
+        advanceUntilIdle()
+        fun watched() = vm.state.value.item!!.progress?.watched == true
+        assertFalse(watched())
+        vm.toggleWatched()
+        assertTrue(watched()) // at once
+        advanceUntilIdle()
+        assertTrue(watched()) // and from the server
+        vm.toggleWatched()
+        assertFalse(watched())
+        assertTrue(vm.state.value.item!!.seasons!!.all { it.watchedCount == 0 })
+        advanceUntilIdle()
+        assertFalse(watched())
+        assertTrue(vm.state.value.currentSeason!!.episodes.none { it.progress?.watched == true })
+
+        vm.toggleWatched()
+        advanceUntilIdle()
+        vm.setWatched("s1399:1:2", false) // one episode less: the show no longer counts as watched
+        assertFalse(watched())
+        advanceUntilIdle()
+        assertFalse(watched())
+    }
+
+    @Test fun rowActions_comingSoonCanOnlyBeRemoved() {
+        fun row(id: String) = app.ftbtv.core.model.Row(id = id, title = id)
+        val movie = app.ftbtv.core.model.Card("m1", app.ftbtv.core.model.ItemKind.Movie, "Movie")
+        assertTrue(row(RowIds.UPCOMING).hasCardActions())
+        assertFalse(row(RowIds.UPCOMING).canMarkWatched())
+        assertTrue(row(RowIds.CONTINUE).canMarkWatched())
+        assertFalse(row(RowIds.WATCHLIST).hasCardActions())
+        assertEquals("Remove from Coming soon", row(RowIds.UPCOMING).removeLabel(movie))
+        assertEquals("Remove from Continue watching", row(RowIds.CONTINUE).removeLabel(movie))
     }
 
     @Test fun detail_openedOnAnEpisode_selectsItsSeason() = runTest(dispatcher) {

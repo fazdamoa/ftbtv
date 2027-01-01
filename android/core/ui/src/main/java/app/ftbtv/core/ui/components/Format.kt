@@ -55,6 +55,9 @@ object Format {
 
     fun rating(r: Double?): String? = r?.takeIf { it > 0 }?.let { String.format(Locale.US, "%.1f", it) }
 
+    /** 8.43 → "TMDB 8.4": seasons and episodes, named so it isn't taken for a Rotten Tomatoes score. */
+    fun tmdbRating(r: Double?): String? = rating(r)?.let { "TMDB $it" }
+
     /** "S1 · E3" */
     fun episodeCode(season: Int?, episode: Int?): String? =
         if (season != null && episode != null) "S$season · E$episode" else null

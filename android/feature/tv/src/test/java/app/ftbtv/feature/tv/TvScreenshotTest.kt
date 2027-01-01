@@ -15,6 +15,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import coil3.compose.LocalAsyncImagePreviewHandler
@@ -69,7 +71,7 @@ import java.io.File
  * (downloaded once into build/screenshot-images-w780; offline → placeholders).
  * `./gradlew :feature:tv:recordRoborazziDebug` writes build/screenshots/ (not kept in git).
  */
-@OptIn(coil3.annotation.ExperimentalCoilApi::class)
+@OptIn(coil3.annotation.ExperimentalCoilApi::class, androidx.compose.ui.test.ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w960dp-h540dp-land-television-night-xhdpi")
@@ -82,7 +84,7 @@ class TvScreenshotTest {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
     }
 
-    private fun shot(name: String, settleMs: Long = 1_200, content: @Composable () -> Unit) {
+    private fun shot(name: String, settleMs: Long = 1_200, keys: List<androidx.compose.ui.input.key.Key> = emptyList(), content: @Composable () -> Unit) {
         rule.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true, LocalAsyncImagePreviewHandler provides images) {
                 FtTvTheme { content() }
@@ -91,6 +93,11 @@ class TvScreenshotTest {
         rule.waitForIdle()
         rule.mainClock.advanceTimeBy(settleMs)
         rule.waitForIdle()
+        for (k in keys) {
+            rule.onRoot().performKeyInput { pressKey(k) }
+            rule.mainClock.advanceTimeBy(800)
+            rule.waitForIdle()
+        }
         rule.onRoot().captureRoboImage("build/screenshots/$name.png")
     }
 
@@ -139,6 +146,22 @@ class TvScreenshotTest {
     @Test fun home_cardOptions() = shot("tv_03d_home_card_options") {
         val card = TvSamples.home.rows.first { it.id == app.ftbtv.core.model.RowIds.NEXT_UP }.items.first()
         WithRail(TopDest.Home) { HomeContent(TvSamples.home, {}, {}, {}, {}, initialOptions = card.id) }
+    }
+
+    @Test fun home_editRow() = shot("tv_03h_home_edit_row") {
+        WithRail(TopDest.Home) { HomeContent(TvSamples.home, {}, {}, {}, {}, initialEdit = "continue") }
+    }
+
+    private val castKeys = List(4) { androidx.compose.ui.input.key.Key.DirectionDown } + List(10) { androidx.compose.ui.input.key.Key.DirectionRight }
+
+    @Test fun showDetail_episodeButtons() = shot("tv_13d_show_detail_episode_buttons", settleMs = 2_500, keys = castKeys.take(3)) {
+        DetailContent(TvSamples.show, DetailActions())
+    }
+
+    @Test fun showDetail_castScrolled() = shot("tv_13c_show_detail_cast_scrolled", settleMs = 2_500, keys = castKeys) {
+        val item = TvSamples.show.item!!
+        val cast = List(16) { item.cast[it % item.cast.size].copy(id = "p$it") }
+        DetailContent(TvSamples.show.copy(item = item.copy(cast = cast)), DetailActions())
     }
 
     @Test fun home_cardFocused() = shot("tv_03_home_card_focused") {

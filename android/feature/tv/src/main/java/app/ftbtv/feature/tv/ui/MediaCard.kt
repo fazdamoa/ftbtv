@@ -1,5 +1,7 @@
 package app.ftbtv.feature.tv.ui
 
+import app.ftbtv.feature.tv.home.cardLine
+import app.ftbtv.feature.tv.focus.holdOk
 import app.ftbtv.core.ui.components.Format
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.BorderStroke
@@ -49,7 +51,7 @@ fun FocusCard(onClick: () -> Unit, modifier: Modifier = Modifier, onLongClick: (
     Surface(
         onClick = onClick,
         onLongClick = onLongClick,
-        modifier = modifier,
+        modifier = modifier.holdOk(onClick, onLongClick),
         shape = ClickableSurfaceDefaults.shape(FtShapes.card),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = FtColors.SurfaceRaised,
@@ -78,7 +80,7 @@ fun MediaCard(
     showTitle: Boolean = false,
     /** Applied to the focusable surface itself (focusRequester, onFocusChanged, restorableFocus). */
     focusModifier: Modifier = Modifier,
-    /** Hold OK: card options (Home's Continue watching / Next up). */
+    /** Hold OK or Menu: card options (Home's Continue watching, Next up and Coming soon). */
     onLongClick: (() -> Unit)? = null,
     /** Line under a grid poster's title. */
     caption: String? = card.year?.toString(),
@@ -108,10 +110,9 @@ fun MediaCard(
         if (style == CardStyle.Landscape) {
             // Show first ("Severance", then "S2 · E4 · Woe's Hollow"): that's what people look for.
             val name = showName(card)
-            val line = if (name == card.title) card.subtitle else listOfNotNull(card.subtitle?.removeSuffix(" · $name"), card.title).joinToString(" · ")
             Column(Modifier.padding(horizontal = FtSpacing.xxs)) {
                 Text(name, style = TvType.bodyStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(line.orEmpty(), style = TvType.caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(cardLine(card).orEmpty(), style = TvType.caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         if (showTitle && style == CardStyle.Poster) {

@@ -121,6 +121,8 @@ data class SeasonDetail(
     val poster: String? = null,
     val watchedCount: Int = 0,
     val overview: String? = null,
+    /** TMDB vote average 0..10. */
+    val rating: Double? = null,
 )
 
 @Serializable
