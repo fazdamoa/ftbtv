@@ -342,7 +342,7 @@ private fun DetailRoute(itemId: String, nav: NavHostController, cast: CastUi, pl
     val vm = ftViewModel(key = itemId) { detailViewModel(itemId) }
     val s by vm.state.collectAsStateWithLifecycle()
     val snackbar = LocalSnackbar.current
-    var showVersions by rememberSaveable { mutableStateOf(false) }
+    var versionsOf by rememberSaveable { mutableStateOf<String?>(null) } // the movie or episode whose versions are open
     var openReview by rememberSaveable { mutableStateOf<Int?>(null) }
     var downloadFor by rememberSaveable { mutableStateOf<String?>(null) }
     val downloadsVm = ftViewModel { downloadsViewModel() }
@@ -354,7 +354,8 @@ private fun DetailRoute(itemId: String, nav: NavHostController, cast: CastUi, pl
         DetailActions(
             onBack = { nav.popBackStack() },
             onPlay = { id, start -> play(id, start, null) },
-            onVersions = { showVersions = true },
+            onVersions = { versionsOf = playId },
+            onEpisodeVersions = { versionsOf = it },
             onWatchlist = vm::toggleWatchlist, onFollow = vm::toggleFollow, onWatched = vm::toggleWatched,
             onEpisodeWatched = vm::setWatched, onSeason = vm::selectSeason, onRequest = vm::request,
             onOpen = { nav.navigate(Route.Detail(it.id)) },
@@ -390,11 +391,11 @@ private fun DetailRoute(itemId: String, nav: NavHostController, cast: CastUi, pl
             ReviewSheetContent(review, s.item?.title.orEmpty())
         }
     }
-    if (showVersions) {
-        val svm = ftViewModel(key = "sources:$playId") { sourcesViewModel(playId) }
+    versionsOf?.let { id ->
+        val svm = ftViewModel(key = "sources:$id") { sourcesViewModel(id) }
         val sources by svm.state.collectAsStateWithLifecycle()
-        ModalBottomSheet(onDismissRequest = { showVersions = false }, containerColor = FtColors.Surface) {
-            VersionsSheetContent(sources, onPick = { showVersions = false; play(playId, null, it.sourceId) }, onRetry = svm::retry)
+        ModalBottomSheet(onDismissRequest = { versionsOf = null }, containerColor = FtColors.Surface) {
+            VersionsSheetContent(sources, onPick = { versionsOf = null; play(id, null, it.sourceId) }, onRetry = svm::retry)
         }
     }
 }

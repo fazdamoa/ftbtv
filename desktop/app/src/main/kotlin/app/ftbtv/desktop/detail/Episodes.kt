@@ -95,6 +95,7 @@ internal fun LazyListScope.episodesSection(state: DetailUiState, item: ItemDetai
                                 ep,
                                 isNext = state.playAction?.itemId == ep.id,
                                 onPlay = { actions.onPlay(ep.id, null) },
+                                onVersions = { actions.onEpisodeSources(ep.id) },
                                 onToggleWatched = { actions.onSetWatched(ep.id, ep.progress?.watched != true) },
                             )
                         }
@@ -108,6 +109,7 @@ internal fun LazyListScope.episodesSection(state: DetailUiState, item: ItemDetai
 @Composable
 private fun SeasonBar(seasons: List<SeasonSummary>, selected: Int?, showId: String, actions: DetailActions) {
     Column(verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
+        val rating = seasons.firstOrNull { it.number == selected }?.let { s -> Format.tmdbRating(s.rating)?.let { "${seasonLabel(s.number)}  ·  $it" } }
         SectionHeader("Episodes", Modifier.widthIn(max = EpisodeListMax)) {
             val current = seasons.firstOrNull { it.number == selected }
             if (current != null && current.episodeCount > 0) {
@@ -121,6 +123,7 @@ private fun SeasonBar(seasons: List<SeasonSummary>, selected: Int?, showId: Stri
                 )
             }
         }
+        if (rating != null) Text(rating, Modifier.testTag("season.rating"), style = FtType.caption.copy(fontSize = 13.sp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
             seasons.forEach { s ->
                 val watchedAll = s.episodeCount > 0 && s.watchedCount >= s.episodeCount
@@ -134,7 +137,7 @@ private fun SeasonBar(seasons: List<SeasonSummary>, selected: Int?, showId: Stri
 }
 
 @Composable
-private fun EpisodeRow(ep: Episode, isNext: Boolean, onPlay: () -> Unit, onToggleWatched: () -> Unit) {
+private fun EpisodeRow(ep: Episode, isNext: Boolean, onPlay: () -> Unit, onVersions: () -> Unit, onToggleWatched: () -> Unit) {
     val source = rememberSource()
     val hf = rememberHoverFocus(source)
     val shape = RoundedCornerShape(12.dp)
@@ -167,6 +170,7 @@ private fun EpisodeRow(ep: Episode, isNext: Boolean, onPlay: () -> Unit, onToggl
                 runtimeLabel(ep.runtimeMin),
                 Format.date(ep.airDate)?.let { if (ep.aired) it else "Airs $it" } ?: if (!ep.aired) "Upcoming" else null,
                 p?.let { Format.remaining(it.positionMs, it.durationMs) },
+                Format.tmdbRating(ep.rating),
             ).joinToString("  ·  ")
             if (meta.isNotEmpty()) Text(meta, style = FtType.caption.copy(fontSize = 12.5.sp, color = if (ep.aired) FtColors.TextSecondary else FtColors.Warning))
             ep.overview?.takeIf { it.isNotBlank() }?.let {
@@ -174,6 +178,9 @@ private fun EpisodeRow(ep: Episode, isNext: Boolean, onPlay: () -> Unit, onToggl
             }
         }
         if (ep.aired) {
+            FtIconButton(
+                FtIcons.Layers, "Versions", onVersions, Modifier.testTag("episode.versions:${ep.id}"), size = 40.dp, background = Color.Transparent,
+            )
             FtIconButton(
                 if (watched) Icons.Default.CheckCircle else FtIcons.CheckCircleOutline,
                 if (watched) "Mark as unwatched" else "Mark as watched",

@@ -1,5 +1,7 @@
 package app.ftbtv.desktop.home
 
+import app.ftbtv.core.ui.vm.removeLabel
+import app.ftbtv.core.ui.vm.canMarkWatched
 import app.ftbtv.core.ui.theme.FtType
 import androidx.compose.material3.Text
 import app.ftbtv.core.ui.di.myListViewModel
@@ -186,7 +188,7 @@ private fun HomeRow(row: Row, sizes: CardSizes, onOpen: (Card) -> Unit, onPlay: 
     )
 }
 
-/** Right-click menu: Continue/Next up get the watched/stop-watching actions; other rows Play + More info. */
+/** Right-click menu: Continue watching, Next up and Coming soon can be tidied up; other rows Play + More info. */
 internal fun cardMenu(row: Row, card: Card, onOpen: (Card) -> Unit, onPlay: (Card) -> Unit, actions: HomeCardActions): List<CardMenuItem> {
     val episode = ItemIds.kindOf(card.id) == ItemKind.Episode
     val showId = ItemIds.showIdOf(card.id)
@@ -195,12 +197,15 @@ internal fun cardMenu(row: Row, card: Card, onOpen: (Card) -> Unit, onPlay: (Car
     } else {
         CardMenuItem("More info") { onOpen(card) }
     }
-    return if (row.hasCardActions()) {
+    val remove = CardMenuItem(row.removeLabel(card)) { actions.onStopWatching(card) }
+    return if (row.hasCardActions() && !row.canMarkWatched()) {
+        listOf(info, remove)
+    } else if (row.hasCardActions()) {
         listOf(
             CardMenuItem(if ((card.progress?.positionMs ?: 0) > 0) "Resume" else "Play") { onPlay(card) },
             info,
             CardMenuItem("Mark as watched") { actions.onMarkWatched(card) },
-            CardMenuItem(if (episode) "Stop watching this show" else "Remove from Continue watching") { actions.onStopWatching(card) },
+            remove,
         )
     } else {
         listOf(CardMenuItem("Play") { onPlay(card) }, info)

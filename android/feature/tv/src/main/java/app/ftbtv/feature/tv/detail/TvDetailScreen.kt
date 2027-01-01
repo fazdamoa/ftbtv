@@ -1,5 +1,6 @@
 package app.ftbtv.feature.tv.detail
 
+import app.ftbtv.feature.tv.focus.holdOk
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -107,6 +108,8 @@ class DetailActions(
     /** Play [itemId]; [startPositionMs] 0 = start over, null = resume. */
     val onPlay: (itemId: String, startPositionMs: Long?) -> Unit = { _, _ -> },
     val onVersions: () -> Unit = {},
+    /** Versions of one episode (the buttons under a show's episodes). */
+    val onEpisodeVersions: (String) -> Unit = {},
     val onCloseVersions: () -> Unit = {},
     val onPickSource: (SourceInfo) -> Unit = {},
     val onRetrySources: () -> Unit = {},
@@ -148,6 +151,12 @@ fun DetailContent(
         openReview = null
         if (i != null) scope.launch { restorer.focus(ReviewKeys.card(i)) }
     }
+    // Closing the Versions panel puts focus back on the button that opened it.
+    var panelWasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(sources != null) {
+        if (panelWasOpen && sources == null) restorer.restore(null)
+        panelWasOpen = sources != null
+    }
     Box(modifier.fillMaxSize().background(FtColors.Background)) {
         when {
             item == null && state.error != null -> MessageState(
@@ -170,6 +179,9 @@ fun DetailContent(
 
 /** Sections below the header end this far above the bottom of the screen: room for a growing card, and a hint of what's next. */
 private val SectionBottom = 40.dp
+
+/** The episodes need the room: the preview of the focused one sits above them. */
+private val EpisodesBottom = 18.dp
 
 @Composable
 private fun DetailLoaded(
@@ -197,8 +209,16 @@ private fun DetailLoaded(
     val latest by rememberUpdatedState(state)
     // One scroll per section change, always to the same place (again when the episodes have loaded: the section grows).
     var section by remember { mutableStateOf<String?>(null) }
+    val sections = listOfNotNull(
+        "header",
+        "episodes".takeIf { item.kind == ItemKind.Show && !item.seasons.isNullOrEmpty() },
+        "cast".takeIf { item.cast.isNotEmpty() },
+        "reviews".takeIf { item.reviews.isNotEmpty() && item.kind != ItemKind.Episode },
+        "similar".takeIf { item.similar.isNotEmpty() },
+    )
     val bottomMargin = with(LocalDensity.current) { SectionBottom.toPx() }
-    LaunchedEffect(section, state.currentSeason?.episodes?.isNotEmpty()) { section?.let { listState.restSection(it, bottomMargin) } }
+    val episodesMargin = with(LocalDensity.current) { EpisodesBottom.toPx() }
+    LaunchedEffect(section, state.currentSeason?.episodes?.isNotEmpty()) { section?.let { listState.restSection(sections.indexOf(it), if (it == "episodes") episodesMargin else bottomMargin) } }
     fun Modifier.section(key: String) = onFocusChanged { if (it.hasFocus) section = key }
 
     LaunchedEffect(Unit) {
@@ -234,7 +254,7 @@ private fun DetailLoaded(
             item(key = "header") {
                 Header(state, item, actions, bestSource, restorer, Modifier.section("header").graphicsLayer { alpha = headerAlpha })
             }
-            if (item.kind == ItemKind.Show && !item.seasons.isNullOrEmpty()) {
+            if ("episodes" in sections) {
                 item(key = "episodes") {
                     EpisodesSection(
                         state, item, actions, restorer,
@@ -244,11 +264,11 @@ private fun DetailLoaded(
                     )
                 }
             }
-            if (item.cast.isNotEmpty()) item(key = "cast") { CastRow(item.cast, restorer, actions.onPerson, Modifier.section("cast")) }
-            if (item.reviews.isNotEmpty() && item.kind != ItemKind.Episode) {
+            if ("cast" in sections) item(key = "cast") { CastRow(item.cast, restorer, actions.onPerson, Modifier.section("cast")) }
+            if ("reviews" in sections) {
                 item(key = "reviews") { ReviewsRow(item.reviews, onOpenReview, restorer, Modifier.section("reviews"), item.ratings) }
             }
-            if (item.similar.isNotEmpty()) item(key = "similar") { SimilarRow(item.similar, actions.onOpen, restorer, Modifier.section("similar")) }
+            if ("similar" in sections) item(key = "similar") { SimilarRow(item.similar, actions.onOpen, restorer, Modifier.section("similar")) }
         }
     }
 }
@@ -404,10 +424,18 @@ private fun EpisodesSection(
         placedSeason = state.selectedSeason
         rowState.scrollToItem(episodes.indexOfFirst { it.id == startAt }.coerceAtLeast(0))
     }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
-        SectionTitle("Episodes")
-        LazyRow(
-            Modifier.enterAt(restorer) { "season:${state.selectedSeason}" },
+    val chipState = rememberLazyListState()
+    LaunchedEffect(Unit) { chipState.scrollToItem(seasons.indexOfFirst { it.number == state.selectedSeason }.coerceAtLeast(0)) }
+    Column(modifier.onFocusChanged { if (!it.hasFocus) onPreview(null) }, verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
+            SectionTitle("Episodes")
+            seasons.firstOrNull { it.number == state.selectedSeason }?.let { s ->
+                Format.tmdbRating(s.rating)?.let { Text("${if (s.number == 0) "Specials" else "Season ${s.number}"}  ·  $it", Modifier.padding(bottom = 1.dp), style = TvType.caption) }
+            }
+        }
+        PivotScroll(pivot = TvDims.safeStart) { LazyRow(
+            Modifier.onFocusChanged { if (it.hasFocus) onPreview(null) }.enterAt(restorer) { "season:${state.selectedSeason}" },
+            state = chipState,
             contentPadding = PaddingValues(horizontal = TvDims.safeStart), horizontalArrangement = Arrangement.spacedBy(FtSpacing.s),
         ) {
             items(seasons, key = { it.id }) { s ->
@@ -415,12 +443,12 @@ private fun EpisodesSection(
                 val watchedAll = s.episodeCount > 0 && s.watchedCount >= s.episodeCount
                 TvChip(if (watchedAll) "$label ✓" else label, s.number == state.selectedSeason, { actions.onSelectSeason(s.number) }, Modifier.restorableFocus(restorer, "season:${s.number}"))
             }
-        }
+        } }
         val season = state.currentSeason
         PivotScroll(pivot = TvDims.safeStart) {
             LazyRow(
                 state = rowState,
-                modifier = Modifier.onFocusChanged { if (!it.hasFocus) onPreview(null) }
+                modifier = Modifier
                     .enterAt(restorer) { (lastFocused?.takeIf { id -> episodes.any { it.id == id } } ?: startAt)?.let(FocusKeys::episode) },
                 contentPadding = PaddingValues(start = TvDims.safeStart, end = TvDims.safeStart, top = FtSpacing.xs, bottom = FtSpacing.xs),
                 horizontalArrangement = Arrangement.spacedBy(FtSpacing.l),
@@ -438,6 +466,37 @@ private fun EpisodesSection(
                 }
             }
         }
+        val selected = episodes.firstOrNull { it.id == lastFocused } ?: episodes.firstOrNull { it.id == startAt }
+        EpisodeActions(selected, episodes, actions, restorer, Modifier.onFocusChanged { if (it.hasFocus) onPreview(selected?.id) })
+    }
+}
+
+/** Buttons for the episode you were last on, one press below it: nothing here needs a button to be held. */
+@Composable
+private fun EpisodeActions(ep: Episode?, episodes: List<Episode>, actions: DetailActions, restorer: FocusRestorer, modifier: Modifier = Modifier) {
+    Row(
+        modifier.padding(start = TvDims.safeStart).heightIn(min = 26.dp).enterAt(restorer) { FocusKeys.button("ep-versions") },
+        horizontalArrangement = Arrangement.spacedBy(FtSpacing.s), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (ep == null || !ep.aired) return@Row
+        val season = ItemIds.seasonEpisodeOf(ep.id)?.first
+        Text(Format.episodeCode(season, ep.number).orEmpty(), Modifier.width(52.dp), style = TvType.label.copy(color = FtColors.Accent), maxLines = 1)
+        TvButton("Versions", { actions.onEpisodeVersions(ep.id) }, Modifier.restorableFocus(restorer, FocusKeys.button("ep-versions")), icon = TvIcons.Layers, compact = true)
+        val p = ep.progress
+        if (p != null && !p.watched && p.percent > 0) {
+            TvButton("Start over", { actions.onPlay(ep.id, 0L) }, Modifier.restorableFocus(restorer, FocusKeys.button("ep-startover")), icon = TvIcons.Replay, compact = true)
+        }
+        val watched = p?.watched == true
+        TvButton(
+            if (watched) "Mark as unwatched" else "Mark as watched", { actions.onSetWatched(ep.id, !watched) },
+            Modifier.restorableFocus(restorer, FocusKeys.button("ep-watched")), icon = if (watched) Icons.Default.CheckCircle else Icons.Default.Check, compact = true,
+        )
+        val seasonId = ep.id.substringBeforeLast(':')
+        val all = episodes.filter { it.aired }.all { it.progress?.watched == true }
+        TvButton(
+            if (all) "Mark season as unwatched" else "Mark season as watched", { actions.onSetWatched(seasonId, !all) },
+            Modifier.restorableFocus(restorer, FocusKeys.button("ep-season")), compact = true,
+        )
     }
 }
 
@@ -465,9 +524,9 @@ private fun EpisodePreview(show: ItemDetail, ep: Episode, isNext: Boolean) {
             listOfNotNull(season?.let { if (it == 0) "Specials" else "Season $it" }, "Episode ${ep.number}").joinToString("  ·  "),
             Modifier.padding(top = FtSpacing.xs), style = TvType.label.copy(color = FtColors.Accent),
         )
-        Text(ep.title, style = TvType.display, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(ep.title, style = TvType.display, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Row(horizontalArrangement = Arrangement.spacedBy(FtSpacing.s), verticalAlignment = Alignment.CenterVertically) {
-            val parts = listOfNotNull(Format.date(ep.airDate)?.takeIf { ep.aired }, Format.runtime(ep.runtimeMin))
+            val parts = listOfNotNull(Format.date(ep.airDate)?.takeIf { ep.aired }, Format.runtime(ep.runtimeMin), Format.tmdbRating(ep.rating))
             if (parts.isNotEmpty()) Text(parts.joinToString("  ·  "), style = TvType.meta)
             val p = ep.progress
             when {
@@ -479,10 +538,7 @@ private fun EpisodePreview(show: ItemDetail, ep: Episode, isNext: Boolean) {
         }
         ep.progress?.takeIf { !it.watched && it.percent > 0 }?.let { ProgressLine(it.percent, Modifier.width(200.dp).padding(vertical = FtSpacing.xxs)) }
         ep.overview?.takeIf { it.isNotBlank() }?.let {
-            Text(it, Modifier.width(500.dp).padding(top = FtSpacing.xs), style = TvType.body, maxLines = 4, overflow = TextOverflow.Ellipsis)
-        }
-        if (ep.aired) {
-            Text("OK to play  ·  Hold OK to mark watched", Modifier.padding(top = FtSpacing.xs), style = TvType.caption.copy(color = FtColors.TextTertiary))
+            Text(it, Modifier.width(500.dp).padding(top = FtSpacing.xs), style = TvType.body, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -493,7 +549,7 @@ private fun EpisodeCard(ep: Episode, isNext: Boolean, onClick: () -> Unit, onLon
         Surface(
             onClick = onClick,
             onLongClick = onLongClick,
-            modifier = focusModifier.fillMaxWidth().aspectRatio(FtDimens.LANDSCAPE_ASPECT),
+            modifier = focusModifier.holdOk(onClick, onLongClick).fillMaxWidth().aspectRatio(FtDimens.LANDSCAPE_ASPECT),
             shape = ClickableSurfaceDefaults.shape(app.ftbtv.core.ui.theme.FtShapes.card),
             colors = ClickableSurfaceDefaults.colors(containerColor = FtColors.SurfaceRaised, focusedContainerColor = FtColors.SurfaceRaised),
             border = ClickableSurfaceDefaults.border(
@@ -524,7 +580,7 @@ private fun EpisodeCard(ep: Episode, isNext: Boolean, onClick: () -> Unit, onLon
 private fun CastRow(cast: List<Person>, restorer: FocusRestorer, onPerson: (Person) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
         SectionTitle("Cast")
-        LazyRow(contentPadding = PaddingValues(horizontal = TvDims.safeStart, vertical = FtSpacing.xs), horizontalArrangement = Arrangement.spacedBy(FtSpacing.l)) {
+        PivotScroll(pivot = TvDims.safeStart) { LazyRow(contentPadding = PaddingValues(horizontal = TvDims.safeStart, vertical = FtSpacing.xs), horizontalArrangement = Arrangement.spacedBy(FtSpacing.l)) {
             items(cast.size, key = { "cast$it" }) { i ->
                 val p = cast[i]
                 Column(Modifier.width(104.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
@@ -543,7 +599,7 @@ private fun CastRow(cast: List<Person>, restorer: FocusRestorer, onPerson: (Pers
                     p.character?.let { Text(it, style = TvType.caption, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
-        }
+        } }
     }
 }
 

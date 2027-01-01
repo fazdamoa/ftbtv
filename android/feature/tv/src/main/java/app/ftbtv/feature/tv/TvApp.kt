@@ -370,29 +370,32 @@ private fun TvMain() {
 private fun DetailRoute(nav: NavHostController, itemId: String, episode: String? = null) {
     val vm = ftViewModel(key = itemId) { detailViewModel(itemId, season = episode?.let { ItemIds.seasonEpisodeOf(it)?.first }) }
     val s by vm.state.collectAsStateWithLifecycle()
-    var versionsOpen by rememberSaveable { mutableStateOf(false) }
+    var versionsOf by rememberSaveable { mutableStateOf<String?>(null) } // this title's or one of its episodes'
     val item = s.item
     // Playable kinds in the library: fetch versions up front for the resolution badge (cheap, no search).
     val prefetch = item != null && item.kind != ItemKind.Show && item.inLibrary
-    val sourcesVm = if (versionsOpen || prefetch) ftViewModel(key = "sources:$itemId") { sourcesViewModel(itemId) } else null
+    val sourcesId = versionsOf ?: itemId.takeIf { prefetch }
+    val sourcesVm = sourcesId?.let { id -> ftViewModel(key = "sources:$id") { sourcesViewModel(id) } }
     val sources = sourcesVm?.state?.collectAsStateWithLifecycle()?.value
-    if (versionsOpen) BackHandler { versionsOpen = false }
+    if (versionsOf != null) BackHandler { versionsOf = null }
     DetailContent(
         state = s,
-        sources = if (versionsOpen) sources else null,
-        bestSource = sources?.sources?.firstOrNull { it.playable },
+        sources = if (versionsOf != null) sources else null,
+        bestSource = if (sourcesId == itemId) sources?.sources?.firstOrNull { it.playable } else null,
         initialFocusKey = episode?.let { FocusKeys.episode(it) },
         actions = DetailActions(
             onPlay = { id, start ->
                 item?.let { if (id == it.id) ArtCache.put(it) else ArtCache.put(id, it) }
                 nav.navigate(Route.Player(id, startPositionMs = start))
             },
-            onVersions = { versionsOpen = true },
-            onCloseVersions = { versionsOpen = false },
+            onVersions = { versionsOf = itemId },
+            onEpisodeVersions = { versionsOf = it },
+            onCloseVersions = { versionsOf = null },
             onPickSource = { src ->
-                versionsOpen = false
-                item?.let(ArtCache::put)
-                nav.navigate(Route.Player(itemId, sourceId = src.sourceId))
+                val id = versionsOf ?: itemId
+                versionsOf = null
+                item?.let { if (id == it.id) ArtCache.put(it) else ArtCache.put(id, it) }
+                nav.navigate(Route.Player(id, sourceId = src.sourceId))
             },
             onRetrySources = { sourcesVm?.retry() },
             onToggleWatchlist = vm::toggleWatchlist,

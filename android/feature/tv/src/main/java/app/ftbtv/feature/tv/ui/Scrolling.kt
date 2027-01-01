@@ -51,20 +51,19 @@ fun PageScroll(content: @Composable () -> Unit) {
 private const val FIND_FRAMES = 12
 
 /**
- * Scrolls so that section [key] ends [bottomMarginPx] above the bottom of the screen, or to the top of the page for the
+ * Scrolls so that section [index] ends [bottomMarginPx] above the bottom of the screen, or to the top of the page for the
  * first section. The same place whether you come from above or below.
  */
-suspend fun LazyListState.restSection(key: Any, bottomMarginPx: Float) {
-    repeat(FIND_FRAMES) {
-        val info = layoutInfo
-        val item = info.visibleItemsInfo.firstOrNull { it.key == key }
-        if (item != null) {
-            if (item.index == 0) animateScrollToItem(0)
-            else animateScrollBy(item.offset + item.size - (info.viewportEndOffset - bottomMarginPx))
-            return
-        }
-        withFrameNanos { } // focused while still just off screen: laid out a frame later
+suspend fun LazyListState.restSection(index: Int, bottomMarginPx: Float) {
+    if (index == 0) return animateScrollToItem(0)
+    fun find() = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+    if (find() == null) {
+        // Focus can land on a section that's still off screen. Bring its edge in first; its height is known after that.
+        val below = index > (layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0)
+        scrollToItem(index, if (below) 1 - layoutInfo.viewportSize.height else 0)
     }
+    val item = find() ?: return
+    animateScrollBy(item.offset + item.size - (layoutInfo.viewportEndOffset - bottomMarginPx))
 }
 
 /** Scrolls so that the row with item [key] starts [topPx] below the top of the screen. */

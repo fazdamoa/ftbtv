@@ -123,8 +123,9 @@ export function progressBar(p) {
   return h("div.progress", h("div", { style: { width: Math.min(100, Math.max(2, p.percent)) + "%" } }));
 }
 
-/** A Card (docs/api.md). style: "poster" | "landscape". `onPlay` makes the card start playback instead. */
-export function card(c, { style = "poster", go, playDirect = false } = {}) {
+/** A Card (docs/api.md). style: "poster" | "landscape". `playDirect` makes the card start playback instead. `menu(card)` adds a
+ * "More" button, also on right-click. */
+export function card(c, { style = "poster", go, playDirect = false, menu } = {}) {
   const landscape = style === "landscape";
   const src = landscape ? img(c.images?.still || c.images?.backdrop, "w780") : img(c.images?.poster, "w342");
   const href = cardHref(c, playDirect);
@@ -132,18 +133,20 @@ export function card(c, { style = "poster", go, playDirect = false } = {}) {
   const sub = c.airDate && !c.progress && c.kind === "episode" && new Date(c.airDate + "T23:59:59") > new Date()
     ? `${airsLabel(c.airDate)} · ${c.subtitle || ""}` : c.progress && landscape && !watched
       ? [timeLeft(c.progress), c.subtitle].filter(Boolean).join(" · ") : c.subtitle || (c.year ? String(c.year) : "");
-  return h("a.card" + (landscape ? ".land" : ".poster"), { href, onclick: go, title: c.title },
+  const more = menu && ((e) => { e.preventDefault(); e.stopPropagation(); menu(c); });
+  return h("a.card" + (landscape ? ".land" : ".poster"), { href, onclick: go, title: c.title, ...(more && { oncontextmenu: more }) },
     h("div.thumb",
       src ? h("img", { src, alt: "", loading: "lazy", decoding: "async" }) : h("div.noimg", c.title),
       c.isNew && h("span.badge.new", "NEW"),
       watched && h("span.badge.done", icon("check")),
       playDirect && landscape && h("span.playover", icon("play")),
+      more && h("button.cardmore", { type: "button", "aria-label": `More for ${c.title}`, onclick: more }, icon("more")),
       progressBar(c.progress)),
     h("div.meta", h("div.t", c.title), sub && h("div.s", sub)));
 }
 
-export function row(r, { go, playDirect = false } = {}) {
-  const track = h("div.track", r.items.map((c) => card(c, { style: r.style, go, playDirect })));
+export function row(r, { go, playDirect = false, menu } = {}) {
+  const track = h("div.track", r.items.map((c) => card(c, { style: r.style, go, playDirect, menu: menu && ((x) => menu(r, x)) })));
   const scroll = (dir) => track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: "smooth" });
   return h("section.row",
     h("div.rowhead", h("h2", r.title),

@@ -1,5 +1,6 @@
 package app.ftbtv.core.ui.vm
 
+import app.ftbtv.core.model.ItemKind
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -49,8 +50,18 @@ data class HomeUiState(
     val message: String? = null,
 )
 
-/** Rows whose cards offer "Mark as watched" / "Stop watching" (long-press). */
-fun Row.hasCardActions(): Boolean = id == RowIds.CONTINUE || id == RowIds.NEXT_UP
+/** Rows you can take titles off ("Stop watching" / "Remove"): hold OK, long-press or right-click. */
+fun Row.hasCardActions(): Boolean = id == RowIds.CONTINUE || id == RowIds.NEXT_UP || id == RowIds.UPCOMING
+
+/** Of those, the rows whose cards can also be marked as watched (a Coming soon episode hasn't aired). */
+fun Row.canMarkWatched(): Boolean = hasCardActions() && id != RowIds.UPCOMING
+
+/** Label of the action that takes [card] off this row (the whole show, for an episode). */
+fun Row.removeLabel(card: Card): String = when {
+    id == RowIds.UPCOMING -> "Remove from Coming soon"
+    card.kind == ItemKind.Episode -> "Stop watching this show"
+    else -> "Remove from Continue watching"
+}
 
 /**
  * `GET /v1/home` (or another rows source: My list uses `GET /v1/mylist`). Reloads quietly whenever
@@ -109,7 +120,7 @@ class HomeViewModel(
     /** Long-press on a Continue watching / Next up card: mark that episode or movie watched (Next up moves on). */
     fun markWatched(card: Card) = cardAction(card, wholeTitle = false) { catalog.setWatched(card.id, true) }
 
-    /** "Stop watching": the movie or whole show leaves Continue watching / Next up until it's watched again. */
+    /** "Stop watching": the movie or whole show leaves Continue watching, Next up and Coming soon until it's watched again. */
     fun stopWatching(card: Card) = cardAction(card, wholeTitle = true) { catalog.setDismissed(card.id, true) }
 
     fun messageShown() = _state.update { it.copy(message = null) }

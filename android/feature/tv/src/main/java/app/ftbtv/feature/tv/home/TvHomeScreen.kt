@@ -1,5 +1,10 @@
 package app.ftbtv.feature.tv.home
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.tv.material3.Icon
+import androidx.compose.material.icons.filled.Edit
+import app.ftbtv.core.ui.vm.removeLabel
+import app.ftbtv.core.ui.vm.canMarkWatched
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -115,7 +120,7 @@ private val RowPivot = 44.dp
 /** Only a half-watched movie resumes straight away. Episodes open their show's page on that episode, like Next up. */
 fun playsDirectly(rowId: String, card: Card) = rowId == RowIds.CONTINUE && card.kind == ItemKind.Movie
 
-/** Hold OK on a Continue watching / Next up card. */
+/** Hold OK (or Menu) on a Continue watching, Next up or Coming soon card, and the Edit card at the end of those rows. */
 class HomeCardActions(
     val onMarkWatched: (Card) -> Unit = {},
     /** The movie or whole show leaves Continue watching / Next up until it's watched again. */
@@ -145,6 +150,8 @@ fun HomeContent(
     cardActions: HomeCardActions = HomeCardActions(),
     /** Tests/previews: open the options panel for this card id. */
     initialOptions: String? = null,
+    /** Tests/previews: open the Edit panel of this row. */
+    initialEdit: String? = null,
     emptyTitle: String = "Nothing here yet",
     emptyMessage: String = "Search for something to watch, or add titles to your watchlist.",
 ) {
@@ -155,7 +162,7 @@ fun HomeContent(
             state.rows.isEmpty() && state.hero.isEmpty() && state.loading -> HomeSkeleton()
             state.rows.isEmpty() && state.hero.isEmpty() ->
                 MessageState(emptyTitle, emptyMessage, Modifier.align(Alignment.Center))
-            else -> HomeLoaded(state, onOpen, onPlay, onSeeAll, restorer, initialFocusKey, details, onNeedDetail, cardActions, initialOptions)
+            else -> HomeLoaded(state, onOpen, onPlay, onSeeAll, restorer, initialFocusKey, details, onNeedDetail, cardActions, initialOptions, initialEdit)
         }
         state.message?.let { msg ->
             Toast(msg, Modifier.align(Alignment.BottomCenter).padding(bottom = FtSpacing.xxl))
@@ -183,11 +190,13 @@ private fun HomeLoaded(
     onNeedDetail: (String) -> Unit,
     cardActions: HomeCardActions,
     initialOptions: String?,
+    initialEdit: String?,
 ) {
     // Card options panel (hold OK) and where focus goes when it closes: (row id, card id).
     var options by remember {
         mutableStateOf(initialOptions?.let { id -> state.rows.firstNotNullOfOrNull { r -> r.items.firstOrNull { it.id == id }?.let { r to it } } })
     }
+    var editing by remember { mutableStateOf(initialEdit) } // row id whose Edit panel is open
     var refocus by remember { mutableStateOf<Pair<String, String>?>(null) }
     val rotation = remember(state.hero.size) { HeroRotation(state.hero.size) }
     var heroIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -291,6 +300,7 @@ private fun HomeLoaded(
                             },
                             onClick = { card -> if (playsDirectly(row.id, card)) onPlay(card) else onOpen(card) },
                             onSeeAll = { onSeeAll(row) },
+                            onEdit = if (row.hasCardActions()) { { editing = row.id } } else null,
                             onLongClick = if (row.hasCardActions()) { card -> options = row to card } else null,
                         )
                     }
@@ -306,42 +316,75 @@ private fun HomeLoaded(
             BackHandler { close(null) }
             CardOptionsPanel(
                 card = card,
-                onMarkWatched = { close(cardActions.onMarkWatched) },
+                removeLabel = row.removeLabel(card),
+                onMarkWatched = if (row.canMarkWatched()) { { close(cardActions.onMarkWatched) } } else null,
                 onStopWatching = { close(cardActions.onStopWatching) },
                 onMoreInfo = { options = null; refocus = row.id to card.id; onOpen(card) },
             )
         }
     }
+    editing?.let { rowId ->
+        val row = state.rows.firstOrNull { it.id == rowId }
+        fun close() { editing = null; refocus = rowId to EDIT }
+        BackHandler { close() }
+        if (row == null) LaunchedEffect(Unit) { close() } // that was the last one
+        else EditRowPanel(row, cardActions.onStopWatching)
+    }
     // After the panel: back to the card, or (if an action removed it) the first card of its row, or of the first row.
     LaunchedEffect(refocus, state.rows) {
         val (rowId, cardId) = refocus ?: return@LaunchedEffect
-        val target = state.rows.firstOrNull { it.id == rowId }?.let { r -> (r.items.firstOrNull { it.id == cardId } ?: r.items.firstOrNull())?.let { FocusKeys.card(r.id, it.id) } }
+        val target = state.rows.firstOrNull { it.id == rowId }?.let { r -> if (cardId == EDIT) FocusKeys.card(r.id, EDIT) else (r.items.firstOrNull { it.id == cardId } ?: r.items.firstOrNull())?.let { FocusKeys.card(r.id, it.id) } }
             ?: state.rows.firstOrNull()?.items?.firstOrNull()?.let { FocusKeys.card(state.rows.first().id, it.id) }
         if (target != null) {
             val index = state.rows.indexOfFirst { it.id == FocusKeys.rowOf(target) }
             if (index >= 0 && !restorer.isAttached(target)) listState.scrollToItem(index)
-            restorer.focus(target)
+            if (!restorer.focus(target)) restorer.focus(FocusKeys.card(rowId, state.rows.firstOrNull { it.id == rowId }?.items?.firstOrNull()?.id.orEmpty()))
         }
         refocus = null
     }
 }
 
-/** Hold OK on a Continue watching / Next up card. */
+private const val EDIT = "edit"
+
+/** Takes titles off a row: every title in one list, OK removes it. Doesn't depend on holding a button. */
 @Composable
-private fun CardOptionsPanel(card: Card, onMarkWatched: () -> Unit, onStopWatching: () -> Unit, onMoreInfo: () -> Unit) {
+private fun EditRowPanel(row: RowDto, onRemove: (Card) -> Unit) {
+    val requesters = remember { HashMap<String, FocusRequester>() }
+    var focusIndex by remember { mutableIntStateOf(0) }
+    SidePanel("Edit ${row.title}", subtitle = "OK takes a title off this row. It comes back when you watch it again.") {
+        LazyColumn(Modifier.fillMaxSize().trapFocus(), contentPadding = PaddingValues(bottom = FtSpacing.xxl), verticalArrangement = Arrangement.spacedBy(FtSpacing.xxs)) {
+            itemsIndexed(row.items, key = { _, c -> c.id }) { index, card ->
+                PanelRow({ focusIndex = index; onRemove(card) }, Modifier.focusRequester(requesters.getOrPut(card.id) { FocusRequester() })) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(showName(card), style = TvType.bodyStrong.inherit(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            cardLine(card)?.let { Text(it, style = TvType.caption.inherit(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        }
+                        Text("Remove", style = TvType.label.inherit())
+                    }
+                }
+            }
+        }
+    }
+    // First the top one; after removing one, the title that took its place.
+    LaunchedEffect(row.items.map { it.id }) { row.items.getOrNull(focusIndex.coerceAtMost(row.items.lastIndex))?.let { requesters[it.id]?.tryFocus() } }
+}
+
+/** Hold OK (or Menu) on a card of a row with card actions. [onMarkWatched] null: can't be watched yet. */
+@Composable
+private fun CardOptionsPanel(card: Card, removeLabel: String, onMarkWatched: (() -> Unit)?, onStopWatching: () -> Unit, onMoreInfo: () -> Unit) {
     val episode = ItemIds.kindOf(card.id) == ItemKind.Episode
     val first = remember { FocusRequester() }
     SidePanel(card.title, subtitle = card.subtitle) {
         Column(Modifier.fillMaxSize().ignoreHeldOkRelease().trapFocus(), verticalArrangement = Arrangement.spacedBy(FtSpacing.xxs)) {
-            OptionRow(
+            if (onMarkWatched != null) OptionRow(
                 "Mark as watched",
                 if (episode) "Next up moves on to the following episode" else "Takes it off Continue watching",
                 onMarkWatched, Modifier.focusRequester(first),
             )
             OptionRow(
-                if (episode) "Stop watching this show" else "Remove from Continue watching",
-                "Hidden until you watch it again",
-                onStopWatching,
+                removeLabel, "Hidden until you watch it again", onStopWatching,
+                if (onMarkWatched == null) Modifier.focusRequester(first) else Modifier,
             )
             OptionRow(if (episode) "Go to the show" else "More info", null, onMoreInfo)
         }
@@ -512,6 +555,12 @@ internal fun showName(card: Card): String =
     if (card.kind == ItemKind.Episode) card.subtitle?.split(" · ")?.takeIf { it.size >= 3 }?.drop(2)?.joinToString(" · ") ?: card.title
     else card.title
 
+/** Second line under a card: "S2 · E4 · Woe's Hollow" (the name above it is the show's), else its subtitle. */
+internal fun cardLine(card: Card): String? {
+    val name = showName(card)
+    return if (name == card.title) card.subtitle else listOfNotNull(card.subtitle?.removeSuffix(" · $name"), card.title).joinToString(" · ")
+}
+
 /** "Series · 2019 · ★ 8.4 · 48m left · IN LIBRARY" */
 @Composable
 fun MetaLine(card: CardFields, modifier: Modifier = Modifier) {
@@ -561,6 +610,8 @@ private fun HomeRow(
     onClick: (Card) -> Unit,
     onSeeAll: () -> Unit,
     onLongClick: ((Card) -> Unit)? = null,
+    /** Adds an Edit card at the end of the row. */
+    onEdit: (() -> Unit)? = null,
 ) {
     val style = if (row.style == RowStyle.Landscape) CardStyle.Landscape else CardStyle.Poster
     val rowState = rememberLazyListState()
@@ -601,7 +652,12 @@ private fun HomeRow(
                 }
                 if (row.browse != null) {
                     item(key = "see-all") {
-                        SeeAllCard(style, onSeeAll, Modifier.restorableFocus(restorer, FocusKeys.card(row.id, "see-all")))
+                        ActionCard("See all", style, onSeeAll, Modifier.restorableFocus(restorer, FocusKeys.card(row.id, "see-all")))
+                    }
+                }
+                if (onEdit != null) {
+                    item(key = EDIT) {
+                        ActionCard("Edit", style, onEdit, Modifier.restorableFocus(restorer, FocusKeys.card(row.id, EDIT)), Icons.Default.Edit)
                     }
                 }
             }
@@ -610,11 +666,14 @@ private fun HomeRow(
 }
 
 @Composable
-private fun SeeAllCard(style: CardStyle, onClick: () -> Unit, modifier: Modifier) {
+private fun ActionCard(label: String, style: CardStyle, onClick: () -> Unit, modifier: Modifier, icon: ImageVector? = null) {
     val width = if (style == CardStyle.Poster) FtDimens.tvPosterWidth else FtDimens.tvLandscapeWidth
     FocusCard(onClick, modifier.width(width).aspectRatio(if (style == CardStyle.Poster) FtDimens.POSTER_ASPECT else FtDimens.LANDSCAPE_ASPECT)) {
         Box(Modifier.fillMaxSize().background(FtColors.Surface), contentAlignment = Alignment.Center) {
-            Text("See all", style = TvType.bodyStrong.copy(color = FtColors.Accent))
+            Row(horizontalArrangement = Arrangement.spacedBy(FtSpacing.s), verticalAlignment = Alignment.CenterVertically) {
+                if (icon != null) Icon(icon, null, Modifier.size(16.dp), tint = FtColors.Accent)
+                Text(label, style = TvType.bodyStrong.copy(color = FtColors.Accent))
+            }
         }
     }
 }

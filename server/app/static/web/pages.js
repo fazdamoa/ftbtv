@@ -32,8 +32,30 @@ export function home(ctx) {
     ctx.main.replaceChildren(h("div.home" + (d.hero?.length ? "" : ".nohero"),
       h("header.homebrand", brand(), h("a.iconbtn", { href: "/search", "aria-label": "Search" }, icon("search"))),
       d.hero?.length ? hero(d.hero, ctx) : null,
-      h("div.rows", d.rows.map((r) => row(r, { playDirect: r.id === "continue" })))));
+      h("div.rows", d.rows.map(personalRow))));
   });
+}
+
+// Continue watching, Next up and Coming soon: each card has a menu to take it off the row.
+const TIDY_ROWS = ["continue", "nextUp", "upcoming"];
+const personalRow = (r) => row(r, { playDirect: r.id === "continue", menu: TIDY_ROWS.includes(r.id) ? cardMenu : undefined });
+
+function cardMenu(r, c) {
+  const episode = c.kind === "episode";
+  const done = async (call, message) => {
+    s.close();
+    try {
+      await call;
+      API.invalidate();
+      toast(message);
+      navigate(location.pathname + location.search, { replace: true });
+    } catch (e) { toast(e.message); }
+  };
+  const remove = r.id === "upcoming" ? "Remove from Coming soon" : episode ? "Stop watching this show" : "Remove from Continue watching";
+  const s = sheet(c.title, h("div.menu",
+    h("button", { type: "button", onclick: () => { s.close(); navigate(cardHref(c)); } }, icon("info"), episode ? "Go to the show" : "More info"),
+    r.id !== "upcoming" && h("button", { type: "button", onclick: () => done(put(`/v1/watched/${c.id}`), "Marked as watched") }, icon("checkCircle"), "Mark as watched"),
+    h("button", { type: "button", onclick: () => done(put(`/v1/dismissed/${c.id}`), "Removed. It comes back when you watch it again.") }, icon("hide"), remove)));
 }
 
 function hero(items, ctx) {
@@ -193,7 +215,7 @@ export function mylist(ctx) {
   return load(ctx, async () => {
     const [d, jobs] = await Promise.all([api("/v1/mylist"), api("/v1/requests").catch(() => [])]);
     if (!ctx.alive()) return;
-    const rows = d.rows.map((r) => row(r, { playDirect: r.id === "continue" }));
+    const rows = d.rows.map(personalRow);
     ctx.main.replaceChildren(h("div.page.flush", h("div.pagehead.padded", h("h1", "My list")),
       rows.length ? h("div.rows", rows) : h("p.muted.center", "Add films and shows with the + button and they'll show up here."),
       requestsSection(jobs.slice(0, 8), ctx)));
@@ -325,14 +347,15 @@ function actions(d, ctx) {
         toast(followed ? "Following: new episodes are fetched as they air" : "Stopped following");
       } catch (e) { toast(e.message); }
     }, followed));
-    out.push(actionBtn("checkCircle", "Mark all watched", () => confirmSheet("Mark all watched?",
-      `Every aired episode of ${d.title} will be marked as watched.`, "Mark watched", async () => {
+    const all = !!d.progress?.watched; // every aired episode
+    out.push(actionBtn("checkCircle", all ? "Mark all unwatched" : "Mark all watched", () => confirmSheet(all ? "Mark all unwatched?" : "Mark all watched?",
+      all ? `${d.title} starts again from the beginning.` : `Every aired episode of ${d.title} will be marked as watched.`, all ? "Mark unwatched" : "Mark watched", async () => {
         try {
-          await put(`/v1/watched/${d.id}`);
-          toast("Marked as watched");
+          all ? await del(`/v1/watched/${d.id}`) : await put(`/v1/watched/${d.id}`);
+          toast(all ? "Marked as unwatched" : "Marked as watched");
           navigate(location.pathname + location.search, { replace: true });
         } catch (e) { toast(e.message); }
-      })));
+      }), all));
   }
   const inProgress = d.kind === "movie" ? d.progress && !d.progress.watched && d.progress.percent > 0
     : d.seasons?.some((s) => s.watchedCount > 0);
@@ -340,7 +363,7 @@ function actions(d, ctx) {
     out.push(actionBtn("hide", "Stop watching", async () => {
       try {
         await put(`/v1/dismissed/${d.id}`);
-        toast("Removed from Continue watching and Next up");
+        toast("Removed from Continue watching, Next up and Coming soon");
       } catch (e) { toast(e.message); }
     }));
   }
@@ -373,8 +396,11 @@ function seasonsSection(d, ctx) {
   const wantSeason = Number(ctx.query.get("season") || wantEp.split(":")[1] || seasons.find((s) => s.number > 0)?.number || seasons[0].number);
   const list = h("div.episodes");
   const chips = h("div.chips.seasons");
+  const score = h("span.muted.seasonscore");
   const pick = async (n, scrollTo) => {
     [...chips.children].forEach((c) => c.classList.toggle("on", Number(c.dataset.n) === n));
+    const s = seasons.find((x) => x.number === n);
+    score.textContent = s?.rating ? `${n === 0 ? "Specials" : `Season ${n}`} · TMDB ${s.rating.toFixed(1)}` : "";
     list.replaceChildren(spinner());
     try {
       const r = await cached(`/v1/items/${d.id}/seasons/${n}`, 30_000);
@@ -392,7 +418,7 @@ function seasonsSection(d, ctx) {
       s.number === 0 ? "Specials" : `Season ${s.number}`, done ? h("span.tick", icon("check")) : null));
   }
   pick(wantSeason, ctx.query.get("ep") ? wantEp : null);
-  return h("section.seasonsec", h("h2", "Episodes"), chips, list);
+  return h("section.seasonsec", h("h2", "Episodes ", score), chips, list);
 }
 
 function episodeRow(ep, show, focus) {
@@ -401,7 +427,8 @@ function episodeRow(ep, show, focus) {
   const thumb = h(ok ? "a.epthumb" : "div.epthumb", ok ? { href: `/watch/${ep.id}` } : {},
     ep.images?.still ? h("img", { src: img(ep.images.still, "w300"), alt: "", loading: "lazy" }) : h("div.noimg"),
     ok && h("span.playover", icon("play")), p?.watched && h("span.badge.done", icon("check")), progressBar(p));
-  const sub = [ok ? fmtDate(ep.airDate) : airsLabel(ep.airDate), fmtRuntime(ep.runtimeMin), p && !p.watched && p.percent > 0 ? timeLeft(p) : null].filter(Boolean).join(" · ");
+  const sub = [ok ? fmtDate(ep.airDate) : airsLabel(ep.airDate), fmtRuntime(ep.runtimeMin), p && !p.watched && p.percent > 0 ? timeLeft(p) : null,
+    ep.rating ? `TMDB ${ep.rating.toFixed(1)}` : null].filter(Boolean).join(" · ");
   return h("div.ep" + (focus ? ".focus" : "") + (ok ? "" : ".unaired"), thumb,
     h("div.epinfo", h("div.ept", `${ep.number}. ${ep.title}`), h("div.eps", sub), ep.overview && h("p.epo", ep.overview)),
     ok && h("button.iconbtn", { type: "button", "aria-label": "More", onclick: () => episodeMenu(ep, show) }, icon("more")));

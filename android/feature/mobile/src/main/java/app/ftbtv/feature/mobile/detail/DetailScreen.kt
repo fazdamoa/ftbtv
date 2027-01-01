@@ -1,5 +1,8 @@
 package app.ftbtv.feature.mobile.detail
 
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -106,6 +109,8 @@ class DetailActions(
     val onWatchlist: () -> Unit = {},
     val onFollow: () -> Unit = {},
     val onWatched: () -> Unit = {},
+    /** Choose a version of one episode of a show. */
+    val onEpisodeVersions: (id: String) -> Unit = {},
     val onEpisodeWatched: (id: String, watched: Boolean) -> Unit = { _, _ -> },
     val onSeason: (Int) -> Unit = {},
     val onRequest: () -> Unit = {},
@@ -315,13 +320,13 @@ private fun RequestBanner(state: DetailUiState, item: ItemDetail, actions: Detai
 @Composable
 private fun ActionBar(item: ItemDetail, state: DetailUiState, castState: CastState, actions: DetailActions, downloads: Map<String, DownloadEntry>) {
     Row(Modifier.fillMaxWidth().padding(vertical = FtSpacing.xs), horizontalArrangement = Arrangement.SpaceEvenly) {
-        ActionIcon(if (item.onWatchlist) Icons.Rounded.Check else Icons.Rounded.Add, "My list", item.onWatchlist, actions.onWatchlist)
+        ActionIcon(if (item.onWatchlist) Icons.Rounded.Check else Icons.Rounded.Add, "My list", item.onWatchlist, onClick = actions.onWatchlist)
         if (item.kind == ItemKind.Show) {
-            ActionIcon(if (item.followed == true) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsNone, if (item.followed == true) "Following" else "Follow", item.followed == true, actions.onFollow)
+            ActionIcon(if (item.followed == true) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsNone, if (item.followed == true) "Following" else "Follow", item.followed == true, onClick = actions.onFollow)
         }
         val watched = item.progress?.watched == true
-        ActionIcon(if (watched) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline, if (watched) "Watched" else "Mark watched", watched, actions.onWatched)
-        if (state.playAction != null) ActionIcon(Icons.Rounded.Layers, "Versions", false, actions.onVersions)
+        ActionIcon(if (watched) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline, if (watched) "Watched" else "Mark watched", watched, if (watched) "Mark as unwatched" else null, actions.onWatched)
+        if (state.playAction != null) ActionIcon(Icons.Rounded.Layers, "Versions", false, onClick = actions.onVersions)
         val onDownload = actions.onDownload
         val playId = state.playAction?.itemId
         if (onDownload != null && playId != null) {
@@ -329,16 +334,16 @@ private fun ActionBar(item: ItemDetail, state: DetailUiState, castState: CastSta
             ActionIcon(entry.icon(), entry?.shortStatus() ?: "Download", entry != null) { onDownload(playId) }
         }
         if (castState != CastState.Unavailable && castState != CastState.NoDevices && state.playAction != null) {
-            ActionIcon(Icons.Rounded.Cast, "Cast", castState is CastState.Connected, actions.onCastItem)
+            ActionIcon(Icons.Rounded.Cast, "Cast", castState is CastState.Connected, onClick = actions.onCastItem)
         }
-        if (!item.inLibrary && state.requestJob == null && state.playAction != null) ActionIcon(Icons.Rounded.CloudDownload, "Request", false, actions.onRequest)
+        if (!item.inLibrary && state.requestJob == null && state.playAction != null) ActionIcon(Icons.Rounded.CloudDownload, "Request", false, onClick = actions.onRequest)
     }
 }
 
 @Composable
-private fun ActionIcon(icon: ImageVector, label: String, active: Boolean, onClick: () -> Unit) {
+private fun ActionIcon(icon: ImageVector, label: String, active: Boolean, clickLabel: String? = null, onClick: () -> Unit) {
     Column(
-        Modifier.clip(FtShapes.cardLarge).clickable(onClick = onClick).widthIn(min = 64.dp).padding(horizontal = 6.dp, vertical = 6.dp),
+        Modifier.clip(FtShapes.cardLarge).clickable(onClickLabel = clickLabel, onClick = onClick).widthIn(min = 64.dp).padding(horizontal = 6.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(icon, null, Modifier.size(24.dp), tint = if (active) FtColors.Accent else FtColors.TextPrimary)
@@ -360,7 +365,12 @@ private fun Overview(text: String, expandedInitially: Boolean) {
 private fun SeasonTabs(item: ItemDetail, selected: Int?, onSeason: (Int) -> Unit) {
     val seasons = item.seasons.orEmpty()
     Column(Modifier.padding(top = FtSpacing.xl, bottom = FtSpacing.s)) {
-        Text("Episodes", Modifier.padding(horizontal = FtSpacing.l), style = FtType.rowTitle)
+        Row(Modifier.padding(horizontal = FtSpacing.l), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
+            Text("Episodes", style = FtType.rowTitle)
+            seasons.firstOrNull { it.number == selected }?.let { s ->
+                Format.tmdbRating(s.rating)?.let { Text("${if (s.number == 0) "Specials" else "Season ${s.number}"}  ·  $it", Modifier.padding(bottom = 2.dp), style = FtType.caption) }
+            }
+        }
         Spacer(Modifier.height(FtSpacing.s))
         LazyRow(contentPadding = PaddingValues(horizontal = FtSpacing.l), horizontalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
             items(seasons, key = { it.id }) { s ->
@@ -387,6 +397,7 @@ private fun EpisodeRow(ep: Episode, actions: DetailActions, download: DownloadEn
                     }
                 }
                 ep.progress.visiblePercent()?.let { ProgressLine(it, Modifier.align(Alignment.BottomCenter).padding(horizontal = 6.dp, vertical = 5.dp)) }
+                if (watched) WatchedBadge(Modifier.align(Alignment.TopEnd).padding(4.dp))
                 if (!ep.aired) Box(Modifier.fillMaxSize().background(Color(0x990A0A0F)))
             }
             Spacer(Modifier.width(FtSpacing.m))
@@ -395,7 +406,7 @@ private fun EpisodeRow(ep: Episode, actions: DetailActions, download: DownloadEn
                 Spacer(Modifier.height(2.dp))
                 val left = ep.progress?.takeIf { !it.watched && it.positionMs > 0 }?.let { Format.remaining(it.positionMs, it.durationMs) }
                 Text(
-                    if (!ep.aired) "Airs ${ep.airDate ?: "soon"}" else metaLine(Format.runtime(ep.runtimeMin), left),
+                    if (!ep.aired) "Airs ${ep.airDate ?: "soon"}" else metaLine(Format.runtime(ep.runtimeMin), left, Format.tmdbRating(ep.rating)),
                     style = FtType.caption.copy(color = if (!ep.aired) FtColors.Warning else FtColors.TextSecondary),
                 )
             }
@@ -406,8 +417,10 @@ private fun EpisodeRow(ep: Episode, actions: DetailActions, download: DownloadEn
                 }
             }
             if (ep.aired) {
-                IconButton(onClick = { actions.onEpisodeWatched(ep.id, !watched) }) {
-                    if (watched) WatchedBadge() else Icon(Icons.Rounded.CheckCircleOutline, "Mark watched", tint = FtColors.TextTertiary)
+                var menu by remember { mutableStateOf(false) }
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "More for episode ${ep.number}", tint = FtColors.TextSecondary) }
+                    EpisodeMenu(ep, menu, { menu = false }, actions)
                 }
             } else {
                 Icon(Icons.Rounded.Schedule, "Not aired yet", Modifier.padding(12.dp), tint = FtColors.TextTertiary)
@@ -416,6 +429,26 @@ private fun EpisodeRow(ep: Episode, actions: DetailActions, download: DownloadEn
         ep.overview?.takeIf { it.isNotBlank() }?.let {
             Text(it, Modifier.padding(top = 6.dp), style = FtType.caption.copy(lineHeight = androidx.compose.ui.unit.TextUnit(16f, androidx.compose.ui.unit.TextUnitType.Sp)), maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
+    }
+}
+
+@Composable
+private fun EpisodeMenu(ep: Episode, expanded: Boolean, onDismiss: () -> Unit, actions: DetailActions) {
+    val watched = ep.progress?.watched == true
+    DropdownMenu(expanded, onDismiss, containerColor = FtColors.SurfaceRaised) {
+        DropdownMenuItem(
+            text = { Text("Versions") }, leadingIcon = { Icon(Icons.Rounded.Layers, null) },
+            onClick = { onDismiss(); actions.onEpisodeVersions(ep.id) },
+        )
+        if (ep.progress?.let { !it.watched && it.positionMs > 0 } == true) DropdownMenuItem(
+            text = { Text("Start over") }, leadingIcon = { Icon(Icons.Rounded.Replay, null) },
+            onClick = { onDismiss(); actions.onPlay(ep.id, 0) },
+        )
+        DropdownMenuItem(
+            text = { Text(if (watched) "Mark as unwatched" else "Mark as watched") },
+            leadingIcon = { Icon(if (watched) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline, null) },
+            onClick = { onDismiss(); actions.onEpisodeWatched(ep.id, !watched) },
+        )
     }
 }
 

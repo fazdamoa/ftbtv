@@ -1,5 +1,7 @@
 package app.ftbtv.feature.mobile.home
 
+import app.ftbtv.core.ui.vm.removeLabel
+import app.ftbtv.core.ui.vm.canMarkWatched
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -248,7 +250,7 @@ private fun HomeRowView(row: HomeRow, actions: HomeActions) {
                             card, onClick = { if (plays) actions.onPlay(card) else actions.onOpen(card) }, playOverlay = plays,
                             onLongClick = if (row.hasCardActions()) { { menu = true } } else null,
                         )
-                        CardMenu(card, menu, { menu = false }, actions)
+                        CardMenu(row, card, menu, { menu = false }, actions)
                     }
                 } else PosterCard(card, onClick = { actions.onOpen(card) })
             }
@@ -256,18 +258,18 @@ private fun HomeRowView(row: HomeRow, actions: HomeActions) {
     }
 }
 
-/** Long-press menu on a Continue watching / Next up card. */
+/** Long-press menu on a Continue watching, Next up or Coming soon card. */
 @Composable
-private fun CardMenu(card: Card, expanded: Boolean, onDismiss: () -> Unit, actions: HomeActions) {
+private fun CardMenu(row: HomeRow, card: Card, expanded: Boolean, onDismiss: () -> Unit, actions: HomeActions) {
     val episode = card.kind == ItemKind.Episode
     DropdownMenu(expanded, onDismiss, containerColor = FtColors.SurfaceRaised) {
-        DropdownMenuItem(
+        if (row.canMarkWatched()) DropdownMenuItem(
             text = { Text("Mark as watched") },
             leadingIcon = { Icon(Icons.Rounded.CheckCircle, null) },
             onClick = { onDismiss(); actions.onMarkWatched(card) },
         )
         DropdownMenuItem(
-            text = { Text(if (episode) "Stop watching this show" else "Remove from Continue watching") },
+            text = { Text(row.removeLabel(card)) },
             leadingIcon = { Icon(Icons.Rounded.VisibilityOff, null) },
             onClick = { onDismiss(); actions.onStopWatching(card) },
         )
