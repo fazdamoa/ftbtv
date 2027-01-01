@@ -35,6 +35,7 @@ import app.ftbtv.core.ui.di.ProvideAppContainer
 import app.ftbtv.core.ui.theme.FtTheme
 import app.ftbtv.core.ui.vm.ApproveDeviceUiState
 import app.ftbtv.core.ui.vm.InviteUi
+import app.ftbtv.core.ui.vm.ListsUiState
 import app.ftbtv.core.ui.vm.SettingsUiState
 import app.ftbtv.core.ui.vm.UpdateCheck
 import app.ftbtv.desktop.Screenshots
@@ -95,6 +96,28 @@ class SettingsScreenTest {
     private val connected = ServerSetupUiState(address = "media.example.com", current = "https://media.example.com")
 
     // ------------------------------------------------------------------ callbacks
+
+    private val lists = runBlocking { FakeFtbtvApi(latencyMs = 0).searchLists("").items }.let { all ->
+        ListsUiState(loading = false, mine = all.take(2), found = all.mapIndexed { i, l -> l.copy(added = i < 2) })
+    }
+
+    @Test fun lists_callTheActions() = runDesktopComposeUiTest(1280, 1400) {
+        val calls = mutableListOf<String>()
+        var state by mutableStateOf(lists)
+        val actions = SettingsActions(lists = ListActions(
+            onQuery = { state = state.copy(query = it) }, onAdd = { calls += "add:${it.id}" }, onAddLink = { calls += "link" },
+            onRemove = { calls += "remove:${it.id}" }, onMove = { l, by -> calls += "move:${l.id}:$by" },
+        ))
+        setContent { FtTheme { SettingsContent(sample(), desktop, SettingsSection.Lists, actions, lists = state) } }
+        val (a, b, c) = lists.found
+        onNodeWithTag(SettingsTags.listUp(a.id)).assertIsNotEnabled()
+        onNodeWithTag(SettingsTags.listUp(b.id)).performClick()
+        onNodeWithTag(SettingsTags.listRemove(a.id)).performClick()
+        onNodeWithTag(SettingsTags.listAdd(c.id)).performClick()
+        onNodeWithTag(SettingsTags.LIST_FIELD).performTextInput("https://mdblist.com/lists/sam/best-of")
+        onNodeWithTag(SettingsTags.LIST_ADD_LINK).performClick()
+        assertEquals(listOf("move:${b.id}:-1", "remove:${a.id}", "add:${c.id}", "link"), calls)
+    }
 
     @Test fun playbackToggles_callTheActions() = runDesktopComposeUiTest(1280, 900) {
         val calls = mutableListOf<String>()
@@ -230,7 +253,7 @@ class SettingsScreenTest {
                 SettingsSection.Updates -> s
                 else -> s.copy(invite = if (section == SettingsSection.Account) s.invite else null)
             }
-            Screenshots.capture("settings_${section.name.lowercase()}", height = 900) { SettingsContent(state, desktop, section, SettingsActions.None, connected) }
+            Screenshots.capture("settings_${section.name.lowercase()}", height = 900) { SettingsContent(state, desktop, section, SettingsActions.None, connected, lists) }
         }
         Screenshots.capture("settings_updates_ready_to_install", height = 900) {
             SettingsContent(sample(install = UpdateProgress.Idle), desktop.copy(useMpvControls = true), SettingsSection.Updates, SettingsActions.None)

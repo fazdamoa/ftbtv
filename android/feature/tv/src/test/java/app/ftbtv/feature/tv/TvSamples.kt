@@ -67,6 +67,8 @@ object TvSamples {
 
     val home: HomeUiState = runBlocking { api.home().let { HomeUiState(loading = false, hero = it.hero, rows = it.rows) } }
 
+    val lists = runBlocking { api.searchLists("").items }
+
     val browse: BrowseUiState = runBlocking {
         val p1 = api.browse(MediaType.Movie, BrowseSort.Popular, null, 1)
         val p2 = api.browse(MediaType.Movie, BrowseSort.Popular, null, 2)

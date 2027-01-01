@@ -21,6 +21,7 @@ import app.ftbtv.core.model.ItemIds
 import app.ftbtv.core.model.RowIds
 import app.ftbtv.core.ui.vm.LoginMode
 import app.ftbtv.core.ui.vm.LoginViewModel
+import app.ftbtv.core.ui.vm.ListsViewModel
 import app.ftbtv.core.ui.vm.SearchViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -95,6 +96,49 @@ class ViewModelsTest {
         advanceUntilIdle()
         assertEquals(2, vm.state.value.selectedSeason)
         assertTrue(vm.state.value.currentSeason!!.episodes.isNotEmpty())
+    }
+
+    @Test fun lists_searchAddMoveRemove() = runTest(dispatcher) {
+        val vm = ListsViewModel(catalog)
+        advanceUntilIdle()
+        val first = vm.state.value.mine.single()
+        assertTrue(vm.state.value.found.size > 1) // popular lists before you type
+        vm.onQuery("lat"); vm.onQuery("latest")
+        advanceUntilIdle()
+        val latest = vm.state.value.found.single()
+        vm.add(latest); vm.add(latest) // a second press does nothing
+        advanceUntilIdle()
+        assertEquals(listOf(first.id, latest.id), vm.state.value.mine.map { it.id })
+        assertTrue(vm.state.value.found.single().added && vm.state.value.busy.isEmpty())
+        assertTrue(catalog.home().rows.any { it.id == "mdblist:${latest.id}" && it.browse != null })
+
+        vm.move(latest, -1); vm.move(latest, -1)
+        assertEquals(listOf(latest.id, first.id), vm.state.value.mine.map { it.id }) // at once
+        advanceUntilIdle()
+        assertEquals(listOf(latest.id, first.id), catalog.lists().lists.map { it.id })
+        vm.remove(latest)
+        advanceUntilIdle()
+        assertEquals(listOf(first.id), catalog.lists().lists.map { it.id })
+        assertFalse(vm.state.value.found.single().added)
+    }
+
+    @Test fun lists_pastedAddress() = runTest(dispatcher) {
+        val vm = ListsViewModel(catalog)
+        advanceUntilIdle()
+        vm.onQuery("https://mdblist.com/lists/goldie/oscar-winners")
+        advanceUntilIdle()
+        assertTrue(vm.state.value.isLink && vm.state.value.found.isEmpty())
+        vm.addLink()
+        advanceUntilIdle()
+        assertEquals("Oscar winners", vm.state.value.mine.last().name)
+        assertEquals("", vm.state.value.query)
+        vm.onQuery("https://mdblist.com/lists/nobody/nothing"); vm.addLink()
+        advanceUntilIdle()
+        assertEquals(2, vm.state.value.mine.size)
+        assertTrue(vm.state.value.message != null)
+        listOf("horror" to false, "1999" to false, "300" to false, "2194" to true, "mdblist.com/lists/a/b" to true).forEach { (q, link) ->
+            assertEquals(q, link, ListsViewModel.isLink(q))
+        }
     }
 
     @Test fun search_debounces() = runTest(dispatcher) {

@@ -8,6 +8,8 @@ import app.ftbtv.core.model.HomeResponse
 import app.ftbtv.core.model.ItemDetail
 import app.ftbtv.core.model.PersonDetail
 import app.ftbtv.core.model.LibrarySort
+import app.ftbtv.core.model.ListsResponse
+import app.ftbtv.core.model.MdbList
 import app.ftbtv.core.model.MediaType
 import app.ftbtv.core.model.Paged
 import app.ftbtv.core.model.SeasonResponse
@@ -32,6 +34,18 @@ class CatalogRepository(
     suspend fun season(showId: String, number: Int): SeasonResponse = api.season(showId, number)
     suspend fun watchlist(page: Int): Paged<Card> = api.watchlist(page)
     suspend fun follows(): List<Card> = api.follows()
+
+    suspend fun lists(): ListsResponse = api.lists()
+    suspend fun searchLists(query: String): List<MdbList> = api.searchLists(query).items
+    suspend fun addList(list: String): MdbList = api.addList(list).also { changes.emit(DataChange.Lists) }
+    suspend fun removeList(id: Long) {
+        api.removeList(id)
+        changes.emit(DataChange.Lists)
+    }
+    suspend fun orderLists(ids: List<Long>) {
+        api.orderLists(ids)
+        changes.emit(DataChange.Lists)
+    }
 
     /** Cached for the process lifetime (genres don't change). */
     suspend fun genres(): GenresResponse = genresCache ?: genresLock.withLock {

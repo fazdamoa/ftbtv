@@ -37,6 +37,11 @@ import app.ftbtv.core.model.SourcesRequest
 import app.ftbtv.core.model.SourcesResponse
 import app.ftbtv.core.model.SubtitleFetchRequest
 import app.ftbtv.core.model.SubtitleFile
+import app.ftbtv.core.model.AddListRequest
+import app.ftbtv.core.model.ListOrderRequest
+import app.ftbtv.core.model.ListSearchResponse
+import app.ftbtv.core.model.ListsResponse
+import app.ftbtv.core.model.MdbList
 import app.ftbtv.core.model.SubtitleSearchRequest
 import app.ftbtv.core.model.SubtitleSearchResponse
 import app.ftbtv.core.model.SubtitleStatus
@@ -97,6 +102,12 @@ internal interface FtbtvService {
     @DELETE("v1/follows/{id}") suspend fun unfollow(@Path("id") id: String): Response<Unit>
     @GET("v1/follows") suspend fun follows(): List<Card>
     @GET suspend fun pagedCards(@Url url: String, @Query("page") page: Int): Paged<Card>
+
+    @GET("v1/lists") suspend fun lists(): ListsResponse
+    @GET("v1/lists/search") suspend fun searchLists(@Query("q") q: String): ListSearchResponse
+    @POST("v1/lists") suspend fun addList(@Body body: AddListRequest): MdbList
+    @DELETE("v1/lists/{id}") suspend fun removeList(@Path("id") id: Long): Response<Unit>
+    @PUT("v1/lists/order") suspend fun orderLists(@Body body: ListOrderRequest): Response<Unit>
 
     @POST("v1/play") suspend fun play(@Body body: PlayRequest): Response<ResponseBody>
     @POST("v1/prepare") suspend fun prepare(@Body body: PlayRequest): Response<Unit>
@@ -170,6 +181,12 @@ class RetrofitFtbtvApi(client: OkHttpClient) : FtbtvApi {
         }
         return call { service.pagedCards(path.trimStart('/'), page) }
     }
+
+    override suspend fun lists() = call { service.lists() }
+    override suspend fun searchLists(query: String) = call { service.searchLists(query) }
+    override suspend fun addList(list: String) = call { service.addList(AddListRequest(list)) }
+    override suspend fun removeList(id: Long) = unit { service.removeList(id) }
+    override suspend fun orderLists(ids: List<Long>) = unit { service.orderLists(ListOrderRequest(ids)) }
 
     override suspend fun play(body: PlayRequest): PlayResult = call {
         val response = service.play(body)

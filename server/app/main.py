@@ -117,11 +117,12 @@ def create_app() -> FastAPI:
     from app.catalog.routes import router as catalog
     from app.client_log import router as client_log
     from app.install_page import router as install_page
+    from app.lists.routes import router as lists
     from app.playback.routes import router as playback
     from app.subtitles.routes import router as subtitles
     from app.webapp import router as webapp
 
-    for r in (auth, catalog, playback, acquisition, subtitles, client_log, install_page, admin_portal, webapp):
+    for r in (auth, catalog, lists, playback, acquisition, subtitles, client_log, install_page, admin_portal, webapp):
         app.include_router(r)
 
     @app.get("/healthz")

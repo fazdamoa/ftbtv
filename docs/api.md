@@ -14,7 +14,7 @@ changes this file in the same commit. Base URL: your server's address, e.g. `htt
 - Errors: `application/problem+json` `{ "type": "<slug>", "title": "...", "status": 400, "detail": "..." }`.
   Error slugs used below: `unauthorized`, `forbidden`, `not_found`, `validation`, `rate_limited`, `invalid_credentials`,
   `invite_invalid`, `token_reused`, `authorization_pending`, `slow_down`, `expired_token`, `access_denied`,
-  `no_source`, `source_gone`, `subtitles_unavailable`, `upstream_error` (502: TorBox or TMDB failing; `detail` says what to do and is
+  `no_source`, `source_gone`, `subtitles_unavailable`, `lists_unavailable`, `upstream_error` (502: TorBox, TMDB or MDBList failing; `detail` says what to do and is
   meant to be shown). A 429 `rate_limited` has a `detail` for people ("Too many wrong passwords. Try again in
   15 minutes.") and, when the server knows it, `Retry-After` in seconds.
 - Pagination: query `page` (1-based). Response `{ "items": [...], "page": 1, "totalPages": 7 }`.
@@ -174,6 +174,27 @@ random string, stored hashed (SHA-256), 90-day sliding expiry. A revoked or disa
 | `GET /v1/people/{personId}` | `PersonDetail` (`p<tmdbId>`, from a cast `Person.id`). 404 `not_found` for unknown ids. |
 | `GET /v1/watchlist?page=` · `PUT /v1/watchlist/{id}` · `DELETE /v1/watchlist/{id}` | paged `Card` · 204 · 204 |
 | `PUT /v1/follows/{showId}` · `DELETE /v1/follows/{showId}` · `GET /v1/follows` | 204 · 204 · `[Card]`. Following = new episodes are fetched automatically when they air. |
+
+## Lists (MDBList)
+Public lists from [mdblist.com](https://mdblist.com), added per account. Each is a row on `GET /v1/home`: `id`
+`mdblist:<id>`, `title` its name, `style` `poster`, `browse` `/v1/lists/<id>/items`, after `upcoming`, in the account's order.
+Watched titles stay in. Needs `MDBLIST_API_KEY`.
+
+```jsonc
+MdbList { "id": int, "name": str, "owner": str?, "items": int, "mediaType": "movie" | "show" | null /*both*/,
+          "url": str?, "added": bool /*on this account's Home*/ }
+```
+
+| Method & path | Response |
+|---|---|
+| `GET /v1/lists` | `{ "available": bool, "max": 10, "lists": [MdbList] }`, in order. `available: false`: the server has no MDBList key; say so instead of offering a search. |
+| `GET /v1/lists/search?q=` | `{ "items": [MdbList] }` (≤ 30), popular lists without `q`. 40 in 10 minutes per user. |
+| `POST /v1/lists` | `{ "list": "<id>" or "https://mdblist.com/lists/<user>/<list>" }` → `MdbList`, also when it's there already. Takes up to some seconds (artwork of the first titles). 400 `validation` not an id or address, 404 `not_found` unknown, private or empty, 409 `validation` at the maximum. 30 an hour per user. |
+| `PUT /v1/lists/order` | `{ "ids": [int] }` → 204. Lists left out follow in their old order. |
+| `DELETE /v1/lists/{id}` | 204 |
+| `GET /v1/lists/{id}/items?page=` | paged `Card` in the list's order (the first 500 titles), only for lists the account has. Titles TMDB doesn't know are left out, so pages may be shorter. |
+
+Without a key, or when the day's MDBList requests are used up, these return 503 `lists_unavailable` with a `detail` to show.
 
 ## Playback
 | Method & path | Body → Response |

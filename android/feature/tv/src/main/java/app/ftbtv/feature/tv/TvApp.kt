@@ -58,6 +58,7 @@ import app.ftbtv.core.ui.di.myListViewModel
 import app.ftbtv.core.ui.di.loginViewModel
 import app.ftbtv.core.ui.di.mediaTypeOf
 import app.ftbtv.core.ui.di.personViewModel
+import app.ftbtv.core.ui.di.listsViewModel
 import app.ftbtv.core.ui.di.playerViewModel
 import app.ftbtv.feature.tv.detail.TvPersonContent
 import app.ftbtv.core.ui.di.requestsViewModel
@@ -71,6 +72,8 @@ import app.ftbtv.core.ui.components.FtLogo
 import app.ftbtv.core.ui.components.FtLogoSize
 import app.ftbtv.core.ui.theme.FtColors
 import app.ftbtv.core.ui.vm.AppViewModel
+import app.ftbtv.feature.tv.account.ListsActions
+import app.ftbtv.feature.tv.account.ListsContent
 import app.ftbtv.feature.tv.account.JobTitlesViewModel
 import app.ftbtv.feature.tv.account.RequestsContent
 import app.ftbtv.feature.tv.account.SettingsActions
@@ -320,6 +323,14 @@ private fun TvMain() {
                     val s by vm.state.collectAsStateWithLifecycle()
                     SubtitleAppearanceContent(s.settings.subtitleStyle, vm::setSubtitleStyle)
                 }
+                composable<Route.Lists> {
+                    val vm = ftViewModel { listsViewModel() }
+                    val s by vm.state.collectAsStateWithLifecycle()
+                    ListsContent(
+                        s, ListsActions(vm::onQuery, vm::add, vm::addLink, vm::remove, vm::move, vm::retry, vm::retrySearch, vm::messageShown),
+                        onVoice = rememberVoiceSearch("Search lists", vm::onQuery),
+                    )
+                }
                 composable<Route.Licence> { LicenceContent(rememberLicence()) }
                 composable<Route.ServerAddress> { ServerRoute(signedIn = true, onDone = { nav.popBackStack() }) }
                 composable<Route.Settings> {
@@ -334,6 +345,7 @@ private fun TvMain() {
                             onAudioLanguage = vm::setPreferredAudioLanguage, onSubtitleLanguage = vm::setPreferredSubtitleLanguage,
                             onSubtitleAppearance = { nav.navigate(Route.SubtitleAppearance) },
                             onAutoDownloadSubtitles = vm::setAutoDownloadSubtitles,
+                            onLists = { nav.navigate(Route.Lists) },
                             onServer = { nav.navigate(Route.ServerAddress) }, onLicence = { nav.navigate(Route.Licence) }, onDemoMode = vm::setDemoMode, onRevokeSession = vm::revokeSession,
                             onSignOut = vm::signOut, onCheckUpdate = vm::checkForUpdate,
                             onInstallUpdate = vm::installUpdate,

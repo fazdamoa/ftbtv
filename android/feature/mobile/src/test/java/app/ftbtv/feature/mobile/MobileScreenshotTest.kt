@@ -543,6 +543,22 @@ class MobileScreenshotTest {
         )
     }
 
+    private val lists = runBlocking { api.searchLists("").items }.let { all ->
+        app.ftbtv.core.ui.vm.ListsUiState(loading = false, mine = all.take(2).map { it.copy(added = true) }, found = all.mapIndexed { i, l -> l.copy(added = i < 2) })
+    }
+
+    @Test fun lists() = shot("mobile_lists") { app.ftbtv.feature.mobile.account.ListsContent(lists, app.ftbtv.feature.mobile.account.ListsActions(onVoice = {})) }
+
+    @Test fun lists_pastedLink() = shot("mobile_lists_link") {
+        app.ftbtv.feature.mobile.account.ListsContent(
+            lists.copy(mine = emptyList(), query = "https://mdblist.com/lists/sam/best-of", found = emptyList()), app.ftbtv.feature.mobile.account.ListsActions(),
+        )
+    }
+
+    @Test fun lists_withoutAKey() = shot("mobile_lists_unavailable") {
+        app.ftbtv.feature.mobile.account.ListsContent(app.ftbtv.core.ui.vm.ListsUiState(loading = false, available = false), app.ftbtv.feature.mobile.account.ListsActions())
+    }
+
     @Test fun settings() = shot("mobile_settings") {
         val sessions = runBlocking { api.sessions() } + app.ftbtv.core.model.Session("me", "Pixel 9 Pro", app.ftbtv.core.model.DeviceKind.Phone, current = true)
         SettingsContent(

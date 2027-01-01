@@ -11,6 +11,7 @@ import app.ftbtv.core.ui.vm.DownloadsViewModel
 import app.ftbtv.core.ui.vm.ItemDownloadViewModel
 import app.ftbtv.core.ui.vm.HomeViewModel
 import app.ftbtv.core.ui.vm.LibraryViewModel
+import app.ftbtv.core.ui.vm.ListsViewModel
 import app.ftbtv.core.ui.vm.LoginViewModel
 import app.ftbtv.core.ui.vm.PersonViewModel
 import app.ftbtv.core.ui.vm.PlayerViewModel
@@ -45,6 +46,7 @@ fun AppContainer.libraryViewModel(type: MediaType? = null) = LibraryViewModel(da
 /** [season]: select this season instead of the next-up episode's. */
 fun AppContainer.detailViewModel(itemId: String, season: Int? = null) =
     DetailViewModel(itemId, data.catalogRepository, data.playbackRepository, data.changes, initialSeason = season)
+fun AppContainer.listsViewModel() = ListsViewModel(data.catalogRepository)
 fun AppContainer.personViewModel(personId: String) = PersonViewModel(personId, data.catalogRepository)
 fun AppContainer.sourcesViewModel(itemId: String, purpose: PlayPurpose = PlayPurpose.Local) =
     SourcesViewModel(itemId, data.playbackRepository, player::deviceProfile, purpose)

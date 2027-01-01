@@ -57,6 +57,9 @@ import app.ftbtv.core.model.SubtitleSearchRequest
 import app.ftbtv.core.model.SubtitleSearchResponse
 import app.ftbtv.core.model.SubtitleStatus
 import app.ftbtv.core.model.Tokens
+import app.ftbtv.core.model.ListSearchResponse
+import app.ftbtv.core.model.ListsResponse
+import app.ftbtv.core.model.MdbList
 import app.ftbtv.core.model.User
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -95,6 +98,7 @@ class FakeFtbtvApi(
     private val follows = linkedSetOf("s95396", "s100088", "s82856")
     private val progress = mutableMapOf<String, Progress>()
     private val dismissed = mutableSetOf<String>()
+    private val myListIds = mutableListOf(14L)
     private val jobs = linkedMapOf<String, FakeJob>()
     private val sessions = mutableListOf(
         Session("sess_tv", "Living room TV", DeviceKind.Tv, iso(-30L * DAY), iso(-2 * HOUR), current = false),
@@ -211,6 +215,7 @@ class FakeFtbtvApi(
             Row(RowIds.RECENTLY_ADDED, "Recently Added", RowStyle.Poster, recentlyAdded, "/v1/library?sort=added"),
             Row(RowIds.WATCHLIST, "My Watchlist", RowStyle.Poster, watchlist.toList().mapNotNull { cardOf(it) }, "/v1/watchlist"),
             Row(RowIds.UPCOMING, "Coming soon", RowStyle.Landscape, upcoming),
+            *myLists().map { l -> Row("mdblist:${l.id}", l.name, RowStyle.Poster, listCards(l.id), "/v1/lists/${l.id}/items") }.toTypedArray(),
             Row(RowIds.TRENDING_MOVIES, "Trending Movies", RowStyle.Poster, movies.sortedByDescending { it.trending }.map(::card), "/v1/browse/movie?sort=trending"),
             Row(RowIds.TRENDING_SHOWS, "Trending Shows", RowStyle.Poster, shows.sortedByDescending { it.trending }.map(::card), "/v1/browse/show?sort=trending"),
             Row(RowIds.POPULAR_MOVIES, "Popular Movies", RowStyle.Poster, movies.sortedByDescending { it.popularity }.map(::card), "/v1/browse/movie?sort=popular"),
@@ -324,8 +329,28 @@ class FakeFtbtvApi(
             base == "v1/watchlist" -> watchlist(page)
             base == "v1/library" -> library(MediaType.entries.firstOrNull { it.wire == query["kind"] },
                 LibrarySort.entries.firstOrNull { it.wire == query["sort"] } ?: LibrarySort.Added, page)
+            FAKE_LIST_PATH.matches(base) -> op { page(listCards(base.split('/')[2].toLong()), page) }
             else -> op { notFound(path) }
         }
+    }
+
+    // ---------------------------------------------------------------- Lists (MDBList)
+
+    private fun listCards(id: Long): List<Card> = FakeData.byId.values.filterIndexed { i, _ -> i % 3 == (id % 3).toInt() }.map(::card)
+    private fun myLists() = myListIds.mapNotNull { id -> FAKE_LISTS.firstOrNull { it.id == id }?.copy(added = true) }
+
+    override suspend fun lists() = op { ListsResponse(available = true, lists = myLists()) }
+    override suspend fun searchLists(query: String) = op {
+        ListSearchResponse(FAKE_LISTS.filter { it.name.contains(query.trim(), ignoreCase = true) }.map { it.copy(added = it.id in myListIds) })
+    }
+    override suspend fun addList(list: String) = op {
+        val found = FAKE_LISTS.firstOrNull { it.id.toString() == list.trim() || it.url == list.trim() } ?: notFound(list)
+        if (found.id !in myListIds) myListIds += found.id
+        found.copy(added = true)
+    }
+    override suspend fun removeList(id: Long) = op { myListIds.remove(id); Unit }
+    override suspend fun orderLists(ids: List<Long>) = op {
+        myListIds.sortBy { id -> ids.indexOf(id).let { if (it < 0) Int.MAX_VALUE else it } }
     }
 
     // ---------------------------------------------------------------- Playback
@@ -653,3 +678,16 @@ class FakeFtbtvApi(
         private const val DAY = 24 * HOUR
     }
 }
+
+private val FAKE_LIST_PATH = Regex("v1/lists/[0-9]+/items")
+
+private fun fakeList(id: Long, name: String, owner: String, slug: String, items: Int, type: String?) =
+    MdbList(id, name, owner, items, type, "https://mdblist.com/lists/$owner/$slug")
+
+private val FAKE_LISTS = listOf(
+    fakeList(14, "Top Watched Movies of The Week", "sam", "top-watched-movies-of-the-week", 71, "movie"),
+    fakeList(15, "Latest TV Shows", "garden", "latest-tv-shows", 300, "show"),
+    fakeList(16, "Horror, 1960 to today", "nightowl", "horror-1960-to-today", 909, "movie"),
+    fakeList(17, "Best of everything", "sam", "best-of-everything", 1234, null),
+    fakeList(18, "Oscar winners", "goldie", "oscar-winners", 98, "movie"),
+)

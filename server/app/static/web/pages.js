@@ -504,6 +504,7 @@ export function settings(ctx) {
       h("div.field", h("span", "Subtitle language"), langSel("subLang")),
       toggle("subAuto", "Turn subtitles on automatically"),
       toggle("autoplayNext", "Play the next episode automatically")),
+    listsPanel(ctx),
     h("section.panel", h("h2", "Sign in a TV"), h("p.muted", "Open ftbtv on the TV and type the code it shows."),
       h("form.inline", { onsubmit: async (e) => {
         e.preventDefault();
@@ -519,6 +520,87 @@ export function settings(ctx) {
     h("section.panel", h("h2", "Help"), h("p.muted", `If a video misbehaves, send the player's log to ${serverOwner()}.`),
       h("div.btnrow", h("button.btn", { type: "button", onclick: sendLog }, "Send player log"))),
     h("p.muted.small", "This product uses the TMDB API but is not endorsed or certified by TMDB.")));
+}
+
+// ── Lists from MDBList (rows on Home) ───────────────────────────────────────
+const listSummary = (l) => [{ movie: "Movies", show: "Shows" }[l.mediaType] || "Movies and shows", plural(l.items, "title"), l.owner && `by ${l.owner}`].filter(Boolean).join(" · ");
+const isListLink = (q) => /mdblist\.com\//i.test(q) || (/^[1-9]\d{3,9}$/.test(q) && !/^(19|20)\d\d$/.test(q));
+
+function listsPanel(ctx) {
+  const mine = h("div.sessions", spinner());
+  const found = h("div.sessions");
+  const input = h("input", { id: "list-search", type: "search", placeholder: "Search, or paste a list's address", autocomplete: "off", "aria-label": "Search lists", maxlength: 400 });
+  const addButton = h("button.btn.primary", { type: "submit" }, "Search");
+  const form = h("form.inline", input, addButton);
+  const body = h("div", mine, h("p.muted.small", "Add a list"), form, found);
+  let lists = [], max = 10, turn = 0;
+
+  const item = (l, ...buttons) => h("div.session", h("div", h("div.t", l.name), h("div.s", listSummary(l))), h("div.btnrow", buttons));
+  const small = (label, name, onclick, disabled) => h("button.btn.small", { type: "button", "aria-label": label, title: label, disabled: !!disabled, onclick }, name ? icon(name) : label);
+  const act = async (e, work) => { // one press, one request
+    e.currentTarget.disabled = true;
+    try { await work(); } catch (x) { toast(x.message); }
+    await reload();
+  };
+  const move = (i, by) => (e) => act(e, () => {
+    const ids = lists.map((l) => l.id);
+    ids.splice(i + by, 0, ids.splice(i, 1)[0]);
+    return api("/v1/lists/order", { method: "PUT", body: { ids } });
+  });
+  const paint = () => mine.replaceChildren(...(lists.length ? lists.map((l, i) => item(l,
+    lists.length > 1 && small(`Move ${l.name} up`, "up", move(i, -1), i === 0),
+    lists.length > 1 && small(`Move ${l.name} down`, "down", move(i, 1), i === lists.length - 1),
+    small(`Remove ${l.name}`, "close", (e) => act(e, async () => { await del(`/v1/lists/${l.id}`); await search(); }))))
+    : [h("p.muted", "None yet. Add one below.")]));
+  const reload = async () => {
+    try {
+      const d = await api("/v1/lists");
+      if (!ctx.alive()) return;
+      if (!d.available) return body.replaceChildren(h("p.muted", "Lists aren't set up on this server. They need a free MDBList key (MDBLIST_API_KEY)."));
+      ({ lists, max } = d);
+      paint();
+      return true;
+    } catch (e) { mine.replaceChildren(errorBox(e, reload)); }
+  };
+  const add = (ref) => async () => {
+    const l = await post("/v1/lists", { list: ref });
+    toast(`${l.name} is on your Home`);
+    await search();
+  };
+  const search = async () => {
+    const q = input.value.trim(), mineTurn = ++turn;
+    if (isListLink(q)) return found.replaceChildren();
+    try {
+      const d = await api(`/v1/lists/search?q=${encodeURIComponent(q.slice(0, 100))}`);
+      if (mineTurn !== turn || !ctx.alive()) return;
+      found.replaceChildren(h("p.muted.small", q ? (d.items.length ? "Results" : `No lists found for “${q}”`) : "Popular lists"),
+        ...d.items.slice(0, q ? 30 : 8).map((l) => item(l, l.added ? h("span.muted", "Added")
+          : h("button.btn.small", { type: "button", disabled: lists.length >= max, onclick: (e) => act(e, add(String(l.id))) }, "Add"))));
+    } catch (e) { if (mineTurn === turn) found.replaceChildren(errorBox(e, search)); }
+  };
+  input.addEventListener("input", () => {
+    const link = isListLink(input.value.trim());
+    addButton.textContent = link ? "Add" : "Search";
+    if (link || !input.value) search();
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!isListLink(q)) return search();
+    addButton.disabled = true;
+    try {
+      const l = await post("/v1/lists", { list: q });
+      toast(`${l.name} is on your Home`);
+      input.value = "";
+      addButton.textContent = "Search";
+      await reload();
+      await search();
+    } catch (x) { toast(x.message); }
+    addButton.disabled = false;
+  });
+  reload().then((ok) => ok && search());
+  return h("section.panel.lists", h("h2", "Lists on your Home"),
+    h("p.muted", "Public lists from ", h("a.link", { href: "https://mdblist.com", target: "_blank", rel: "noopener noreferrer", "data-ext": "" }, "mdblist.com"), ", as rows."), body);
 }
 
 function passwordSheet(user, onDone) {

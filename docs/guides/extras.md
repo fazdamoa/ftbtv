@@ -40,6 +40,9 @@ score is shown.
 Another source belongs in a client of its own in `server/app/clients/` and in `map_mdblist()`'s place in `ratings.py`.
 If it fills the existing fields of [`Ratings`](../api.md#types), the apps need no change.
 
+The same key lets people put [MDBList lists on their Home](home-screen.md#add-a-list-from-mdblist). A free key allows 1,000
+requests a day; ftbtv stops at 900 and lists leave 300 of those for ratings (`server/app/clients/mdblist.py`).
+
 ## Subtitles
 
 Without an account, subtitles come from a public Stremio add-on and are matched by name. With the three

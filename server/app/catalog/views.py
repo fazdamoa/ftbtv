@@ -649,6 +649,21 @@ async def _hero(db: AsyncSession, personal: list[Card], trending: list[list[Card
     return hero
 
 
+async def _list_rows(db: AsyncSession, user_id: int) -> list[Row]:
+    """The MDBList lists this user added (app/lists), in their order."""
+    from app.lists import service as lists
+
+    try:
+        found = await lists.home_rows(db, user_id)
+    except Exception as e:  # noqa: BLE001  (never break Home over a list)
+        log.warning("list rows failed: %s", type(e).__name__)
+        return []
+    return [
+        Row(id=f"mdblist:{i}", title=name, style="poster", items=cards, browse=f"/v1/lists/{i}/items")
+        for i, name, cards in found
+    ]
+
+
 async def build_home(db: AsyncSession, user: User) -> HomeOut:
     tasks = {rid: asyncio.create_task(_row_list(kind, sort, genre)) for rid, _, kind, sort, genre, _ in TMDB_ROWS}
     try:
@@ -685,6 +700,7 @@ async def build_home(db: AsyncSession, user: User) -> HomeOut:
         Row(id="watchlist", title="Watchlist", style="poster", items=pick(wl_ids), browse="/v1/watchlist"),
         Row(id="upcoming", title="Coming soon", style="landscape", items=pick(soon_ids)),
     ]
+    rows += await _list_rows(db, user.id)
     tmdb_rows: dict[str, list[Card]] = {}
     fetched: dict[str, list[Card]] = {}
     for rid, *_ in TMDB_ROWS:

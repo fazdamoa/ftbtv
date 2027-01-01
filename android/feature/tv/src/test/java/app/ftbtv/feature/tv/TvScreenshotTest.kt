@@ -350,6 +350,21 @@ class TvScreenshotTest {
         }
     }
 
+    private val lists = app.ftbtv.core.ui.vm.ListsUiState(
+        loading = false, mine = listOf(TvSamples.lists[1], TvSamples.lists[2]).map { it.copy(added = true) },
+        found = TvSamples.lists.mapIndexed { i, l -> l.copy(added = i in 1..2) },
+    )
+
+    @Test fun lists() = shot("tv_30_lists") { app.ftbtv.feature.tv.account.ListsContent(lists, app.ftbtv.feature.tv.account.ListsActions(), onVoice = {}) }
+
+    @Test fun lists_options() = shot("tv_30b_lists_options") {
+        app.ftbtv.feature.tv.account.ListsContent(lists, app.ftbtv.feature.tv.account.ListsActions(), initialOptions = lists.mine[1].id)
+    }
+
+    @Test fun lists_withoutAKey() = shot("tv_30c_lists_unavailable") {
+        app.ftbtv.feature.tv.account.ListsContent(app.ftbtv.core.ui.vm.ListsUiState(loading = false, available = false), app.ftbtv.feature.tv.account.ListsActions())
+    }
+
     @Test fun licence() = shot("tv_21e_licence") {
         app.ftbtv.feature.tv.account.LicenceContent(app.ftbtv.core.ui.components.About.paragraphs(File("../../../LICENSE").readText()))
     }

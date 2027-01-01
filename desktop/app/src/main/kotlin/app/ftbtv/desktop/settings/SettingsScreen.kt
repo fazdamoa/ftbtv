@@ -46,16 +46,19 @@ import app.ftbtv.core.model.AppRelease
 import app.ftbtv.core.model.Quality
 import app.ftbtv.core.ui.di.LocalAppContainer
 import app.ftbtv.core.ui.di.ftViewModel
+import app.ftbtv.core.ui.di.listsViewModel
 import app.ftbtv.core.ui.di.serverSetupViewModel
 import app.ftbtv.core.ui.di.settingsViewModel
 import app.ftbtv.core.ui.theme.FtColors
 import app.ftbtv.core.ui.theme.FtShapes
 import app.ftbtv.core.ui.theme.FtSpacing
 import app.ftbtv.core.ui.theme.FtType
+import app.ftbtv.core.ui.vm.ListsUiState
 import app.ftbtv.core.ui.vm.ServerSetupUiState
 import app.ftbtv.core.ui.vm.ServerSetupViewModel
 import app.ftbtv.core.ui.vm.SettingsUiState
 import app.ftbtv.core.ui.vm.SettingsViewModel
+import app.ftbtv.desktop.components.FtIcons
 import app.ftbtv.desktop.player.PlayerIcons
 import app.ftbtv.desktop.server.ServerSetupActions
 import app.ftbtv.desktop.window.LocalDesktopServices
@@ -84,6 +87,12 @@ object SettingsTags {
     const val DEMO = "settings.demo"
     const val SUBTITLE_PREVIEW = "settings.subtitlePreview"
     const val SUBTITLE_OPTION = "settings.subtitleOption"
+    const val LIST_FIELD = "lists.field"
+    const val LIST_ADD_LINK = "lists.addLink"
+    fun listAdd(id: Long) = "lists.add.$id"
+    fun listRemove(id: Long) = "lists.remove.$id"
+    fun listUp(id: Long) = "lists.up.$id"
+    fun listDown(id: Long) = "lists.down.$id"
     const val APPROVE_CODE = "approve.code"
     const val APPROVE_SUBMIT = "approve.submit"
     const val APPROVE_DONE = "approve.done"
@@ -95,6 +104,7 @@ enum class SettingsSection(val label: String, val icon: ImageVector) {
     Devices("Devices", PlayerIcons.Tv),
     Playback("Playback", Icons.Filled.PlayArrow),
     Subtitles("Subtitles", PlayerIcons.Subtitles),
+    Lists("Lists", FtIcons.Library),
     Updates("Updates", PlayerIcons.SystemUpdate),
     Server("Server", PlayerIcons.Dns),
     About("About", Icons.Filled.Info),
@@ -134,6 +144,7 @@ data class SettingsActions(
     val onCheckForUpdate: () -> Unit = {},
     val onInstallUpdate: (AppRelease) -> Unit = {},
     val server: ServerSetupActions = ServerSetupActions.None,
+    val lists: ListActions = ListActions(),
     val onDemoMode: (Boolean) -> Unit = {},
     val onMessageShown: () -> Unit = {},
 ) {
@@ -165,11 +176,12 @@ fun SettingsScreen(onSubtitleAppearance: () -> Unit, onApproveDevice: () -> Unit
         installsUpdates = LocalAppContainer.current.data.updateVerifier.canVerify,
         licencesDir = DesktopPaths.home?.resolve("licenses")?.takeIf { it.isDirectory }?.path,
     )
-    SettingsContent(
-        state, desktop, section,
-        settingsActions(vm, serverVm, services.prefs::setUseMpvControls, { section = it }, onSubtitleAppearance, onApproveDevice),
-        server,
-    )
+    val actions = settingsActions(vm, serverVm, services.prefs::setUseMpvControls, { section = it }, onSubtitleAppearance, onApproveDevice)
+    if (section == SettingsSection.Lists) {
+        val listsVm = ftViewModel { listsViewModel() }
+        val lists by listsVm.state.collectAsStateWithLifecycle()
+        SettingsContent(state, desktop, section, actions.copy(lists = ListActions.of(listsVm)), server, lists)
+    } else SettingsContent(state, desktop, section, actions, server)
 }
 
 internal fun settingsActions(
@@ -211,6 +223,7 @@ fun SettingsContent(
     section: SettingsSection,
     actions: SettingsActions,
     server: ServerSetupUiState = ServerSetupUiState(),
+    lists: ListsUiState = ListsUiState(),
 ) {
     Row(Modifier.fillMaxSize().background(FtColors.Background).testTag(SettingsTags.ROOT)) {
         Column(Modifier.width(232.dp).fillMaxHeight().padding(vertical = FtSpacing.xl, horizontal = FtSpacing.m)) {
@@ -245,6 +258,7 @@ fun SettingsContent(
                         SettingsSection.Devices -> DevicesSection(state, actions)
                         SettingsSection.Playback -> PlaybackSection(state, desktop, actions)
                         SettingsSection.Subtitles -> SubtitlesSection(state, actions)
+                        SettingsSection.Lists -> ListsSection(lists, actions.lists)
                         SettingsSection.Updates -> UpdatesSection(state, desktop, actions)
                         SettingsSection.Server -> ServerSection(server, actions.server)
                         SettingsSection.About -> AboutSection(state, desktop, actions)
@@ -257,7 +271,7 @@ fun SettingsContent(
 }
 
 @Composable
-private fun MessageBanner(message: String, onDismiss: () -> Unit) {
+internal fun MessageBanner(message: String, onDismiss: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(FtShapes.card).background(FtColors.SurfaceRaised).padding(start = FtSpacing.l, end = FtSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,

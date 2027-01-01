@@ -12,6 +12,8 @@ sealed interface DataChange {
     data class Watched(val itemId: String, val watched: Boolean) : DataChange
     data class Dismissed(val itemId: String, val dismissed: Boolean) : DataChange
     data class ProgressSaved(val itemId: String) : DataChange
+    /** A list from MDBList was added, removed or moved: Home's rows change. */
+    data object Lists : DataChange
     data class RequestCreated(val itemId: String) : DataChange
 }
 

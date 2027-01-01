@@ -27,6 +27,7 @@ People can also tidy up themselves: "Stop watching" takes a title off Continue w
 | `recommended` | Recommended for you | `recommended()` in `catalog/recs.py` |
 | `watchlist` | Watchlist | your watchlist |
 | `upcoming` | Coming soon | next episodes of shows you follow or watch (`_upcoming_ids`) |
+| `mdblist:<id>` | the list's name | lists people added themselves (`app/lists`) |
 | the rest | Trending, Popular, Kids, Top rated | the list `TMDB_ROWS`; "Recommended for the kids" goes before `kidsMovies` |
 
 The big banner on top (`_hero`) shows up to four titles from your first two rows, then trending ones.
@@ -37,6 +38,15 @@ Some titles are left out on purpose:
 - films and shows from this year or last without a decent release yet (`acquisition/availability.py`)
 - news, reality, soaps and talk shows (`TV_NOISE_GENRES`)
 - anime films in the rows for grown-ups; see below
+
+## Add a list from MDBList
+
+No code needed. With `MDBLIST_API_KEY` set, everybody can add up to 10 public lists from
+[mdblist.com](https://mdblist.com) to their own Home: **Settings → Lists** in every app. Search by name, or paste the
+list's address. Watched titles stay in these rows, marked as watched, because somebody chose the list.
+
+A list's contents are fetched twice a day at most and shared by everybody who added it. The limits are at the top of
+`server/app/lists/service.py`.
 
 ## Add a row from TMDB
 

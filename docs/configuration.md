@@ -38,7 +38,7 @@ can get around it.
 
 | Setting | What it does |
 |---|---|
-| `MDBLIST_API_KEY` | Rotten Tomatoes, IMDb and Metacritic scores. Free key from [mdblist.com](https://mdblist.com). Without it: TMDB's score. |
+| `MDBLIST_API_KEY` | Rotten Tomatoes, IMDb and Metacritic scores, and lists from MDBList on Home. Free key from [mdblist.com](https://mdblist.com). Without it: TMDB's score, and no [lists](guides/home-screen.md#add-a-list-from-mdblist). |
 | `OPENSUBTITLES_API_KEY`, `OPENSUBTITLES_USERNAME`, `OPENSUBTITLES_PASSWORD` | Subtitles matched to the exact file, with your account's daily limit. All three, from [opensubtitles.com](https://www.opensubtitles.com). Without them, a public Stremio add-on is used, which matches by name only. |
 | `STREMIO_SUBTITLES_URL` | Address of that add-on. Empty: no online subtitles without an OpenSubtitles account. |
 | `TORRENTIO_URL` | Second search source next to Comet; finds whole-season packs that Comet leaves out. Default `https://torrentio.strem.fun`. Empty: off. |
