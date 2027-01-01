@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Schedule
@@ -228,6 +229,8 @@ private fun JobSkeleton() {
 // ------------------------------------------------------------------ Settings
 
 class SettingsActions(
+    /** Open Settings → Lists. */
+    val onLists: () -> Unit = {},
     val onQuality: (Quality?) -> Unit = {},
     val onAutoplay: (Boolean) -> Unit = {},
     val onSubtitles: (Boolean) -> Unit = {},
@@ -382,6 +385,9 @@ fun SettingsContent(state: SettingsUiState, castState: CastState, actions: Setti
                 if (state.onlineSubtitles == false) "Needs OpenSubtitles on the server" else "From OpenSubtitles when a title has none in your language",
                 s.autoDownloadSubtitles, actions.onAutoDownloadSubtitles,
             )
+
+            SectionTitle("Home")
+            SettingRow(Icons.AutoMirrored.Rounded.PlaylistAdd, "Lists from MDBList", "Add public lists of movies and shows as rows", onClick = actions.onLists)
 
             SectionTitle("Downloads")
             SettingRow(Icons.Rounded.DownloadForOffline, "My downloads", "Watch without a connection", onClick = actions.onDownloads)

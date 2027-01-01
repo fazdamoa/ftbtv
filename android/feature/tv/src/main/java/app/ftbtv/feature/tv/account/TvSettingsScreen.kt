@@ -66,6 +66,8 @@ class SettingsActions(
     /** Open Settings → Subtitle appearance. */
     val onSubtitleAppearance: () -> Unit = {},
     val onAutoDownloadSubtitles: (Boolean) -> Unit = {},
+    /** Open Settings → Lists. */
+    val onLists: () -> Unit = {},
     /** Open the "Change server" screen. */
     val onServer: () -> Unit = {},
     val onLicence: () -> Unit = {},
@@ -152,6 +154,11 @@ fun SettingsContent(
                 )
             }
             state.deviceProfile?.let { p -> item(key = "device") { InfoRow("This TV", deviceSummary(p)) } }
+
+            section("Home")
+            item(key = "lists") {
+                SettingRow("Lists from MDBList", null, actions.onLists, Modifier.restorableFocus(restorer, "lists"), subtitle = "Add public lists of movies and shows as rows on your Home")
+            }
 
             section("Account")
             item(key = "user") { InfoRow("Signed in as", state.user?.let { it.username + if (it.isAdmin) "  ·  admin" else "" } ?: "—") }

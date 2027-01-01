@@ -23,6 +23,7 @@ import app.ftbtv.core.model.MediaType
 import app.ftbtv.core.ui.di.LocalAppContainer
 import app.ftbtv.core.ui.di.approveDeviceViewModel
 import app.ftbtv.core.ui.di.browseViewModel
+import app.ftbtv.core.ui.di.listsViewModel
 import app.ftbtv.core.ui.di.detailViewModel
 import app.ftbtv.core.ui.di.downloadsViewModel
 import app.ftbtv.core.ui.di.itemDownloadViewModel
@@ -49,6 +50,9 @@ import app.ftbtv.feature.mobile.CastUi
 import app.ftbtv.feature.mobile.LocalSnackbar
 import app.ftbtv.feature.mobile.account.RequestsActions
 import app.ftbtv.feature.mobile.account.RequestsContent
+import app.ftbtv.feature.mobile.account.ListsActions
+import app.ftbtv.feature.mobile.ui.rememberVoiceSearch
+import app.ftbtv.feature.mobile.account.ListsContent
 import app.ftbtv.feature.mobile.account.SettingsActions
 import app.ftbtv.feature.mobile.account.SettingsContent
 import app.ftbtv.feature.mobile.account.LicenceContent
@@ -286,6 +290,7 @@ object MobileRoutes {
             SettingsContent(
                 s, cast.state,
                 SettingsActions(
+                    onLists = { nav.navigate(Route.Lists) },
                     onQuality = vm::setQuality, onAutoplay = vm::setAutoplayNext, onSubtitles = vm::setSubtitlesEnabled,
                     onAudioLanguage = vm::setPreferredAudioLanguage, onSubtitleLanguage = vm::setPreferredSubtitleLanguage,
                     onSubtitleAppearance = { nav.navigate(Route.SubtitleAppearance) },
@@ -299,6 +304,20 @@ object MobileRoutes {
                     onDownloadHeight = vm::setDownloadMaxHeight, onDownloadSize = vm::setDownloadMaxSizeGb,
                     onDownloadWifiOnly = vm::setDownloadWifiOnly,
                     onDemoMode = vm::setDemoMode, onSignOut = { cast.controller?.stopCasting(); vm.signOut() }, onCast = cast.onButton,
+                ),
+            )
+        }
+
+        composable<Route.Lists> {
+            val vm = ftViewModel { listsViewModel() }
+            val s by vm.state.collectAsStateWithLifecycle()
+            val snackbar = LocalSnackbar.current
+            LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.messageShown() } }
+            ListsContent(
+                s,
+                ListsActions(
+                    onBack = { nav.popBackStack() }, onQuery = vm::onQuery, onAdd = vm::add, onAddLink = vm::addLink, onRemove = vm::remove,
+                    onMove = vm::move, onRetry = vm::retry, onRetrySearch = vm::retrySearch, onVoice = rememberVoiceSearch("Search lists", vm::onQuery),
                 ),
             )
         }

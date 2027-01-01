@@ -34,6 +34,9 @@ sealed interface Route {
     @Serializable data object Downloads : Route
     @Serializable data object Settings : Route
 
+    /** Lists from MDBList that become rows on Home (from Settings). */
+    @Serializable data object Lists : Route
+
     /** Change the server address (from Settings). The first-run screen is shown by the root, not navigated to. */
     @Serializable data object ServerAddress : Route
 

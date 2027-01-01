@@ -27,6 +27,9 @@ import app.ftbtv.core.model.SourcesRequest
 import app.ftbtv.core.model.SourcesResponse
 import app.ftbtv.core.model.SubtitleFetchRequest
 import app.ftbtv.core.model.SubtitleFile
+import app.ftbtv.core.model.ListSearchResponse
+import app.ftbtv.core.model.ListsResponse
+import app.ftbtv.core.model.MdbList
 import app.ftbtv.core.model.SubtitleSearchRequest
 import app.ftbtv.core.model.SubtitleSearchResponse
 import app.ftbtv.core.model.SubtitleStatus
@@ -75,6 +78,14 @@ interface FtbtvApi {
 
     /** Fetches a home-row "see all" path (e.g. `/v1/browse/movie?sort=trending`) as a paged card list. */
     suspend fun browsePath(path: String, page: Int = 1): Paged<Card>
+
+    // ---- Lists (MDBList) ----
+    suspend fun lists(): ListsResponse
+    /** Popular lists for an empty [query]. */
+    suspend fun searchLists(query: String): ListSearchResponse
+    suspend fun addList(list: String): MdbList
+    suspend fun removeList(id: Long)
+    suspend fun orderLists(ids: List<Long>)
 
     // ---- Playback ----
     suspend fun play(body: PlayRequest): PlayResult

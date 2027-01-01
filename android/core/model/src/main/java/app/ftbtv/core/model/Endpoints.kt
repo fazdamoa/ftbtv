@@ -309,3 +309,32 @@ data class AppRelease(
 
 @Serializable
 data class AppUpdateResponse(val latest: AppRelease? = null)
+
+// ---- Lists (MDBList) ----
+
+/** A public list on mdblist.com. [added]: it's a row on this account's Home. */
+@Serializable
+data class MdbList(
+    val id: Long,
+    val name: String,
+    val owner: String? = null,
+    val items: Int = 0,
+    /** "movie", "show", or null for both. */
+    val mediaType: String? = null,
+    val url: String? = null,
+    val added: Boolean = false,
+)
+
+/** `GET /v1/lists`. [available] false: the server has no MDBList key. */
+@Serializable
+data class ListsResponse(val available: Boolean = false, val max: Int = 10, val lists: List<MdbList> = emptyList())
+
+@Serializable
+data class ListSearchResponse(val items: List<MdbList> = emptyList())
+
+/** [list]: a list's id, or its address on mdblist.com. */
+@Serializable
+data class AddListRequest(val list: String)
+
+@Serializable
+data class ListOrderRequest(val ids: List<Long>)

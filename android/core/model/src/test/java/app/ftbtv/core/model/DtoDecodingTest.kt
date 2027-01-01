@@ -155,6 +155,13 @@ class DtoDecodingTest {
         assertEquals(1 to 3, ItemIds.seasonEpisodeOf("s1399:1:3"))
     }
 
+    @Test fun lists() {
+        val r = decode<ListsResponse>("lists.json")
+        assertTrue(r.available); assertEquals(10, r.max)
+        assertEquals(MdbList(2194, "Latest TV Shows", "sam", 300, "show", "https://mdblist.com/lists/sam/latest-tv-shows", true), r.lists[0])
+        assertNull(r.lists[1].mediaType); assertNull(r.lists[1].url)
+    }
+
     @Test fun itemDetail_ratingsAndReviews() {
         val d = decode<ItemDetail>("item_movie_ratings.json")
         val r = d.ratings!!
