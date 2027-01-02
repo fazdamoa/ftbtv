@@ -259,6 +259,19 @@ async def test_429_stops_for_the_day(with_key, mock):
     assert get_mdblist().budget_left() == 0
 
 
+async def test_busy_is_tried_again(with_key, mock, monkeypatch):
+    from app.clients.mdblist import MdblistError, get_mdblist
+
+    monkeypatch.setattr("app.clients.mdblist.BUSY_WAITS", (0, 0))
+    mock.mdb.mock(side_effect=[httpx.Response(503), httpx.Response(200, json=MDB_603)])
+    out, new = await ratings.lookup(await get_title(await make_title()))
+    assert out.tomatometer == 83 and new and mock.mdb.call_count == 2
+    mock.mdb.mock(side_effect=None, return_value=httpx.Response(503))
+    with pytest.raises(MdblistError):
+        await get_mdblist().get_title("movie", 603)
+    assert mock.mdb.call_count == 5  # gives up
+
+
 async def test_timeout_serves_cache_then_persists(with_key, mock):
     async def slow(request):
         await asyncio.sleep(0.3)

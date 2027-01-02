@@ -43,7 +43,7 @@ ROW_MAX = 20
 STARTED_MS = 5 * 60_000  # the same five minutes as recs.seen_titles
 RATINGS_TIMEOUT = 15.0  # nobody is waiting for an import
 SEARCH_TTL = timedelta(days=1)
-TMDB_AT_ONCE, RATINGS_AT_ONCE = 8, 4
+TMDB_AT_ONCE, RATINGS_AT_ONCE = 8, 2
 
 # id → what the button says and the agent is told, in the order apps show them
 MOODS = {

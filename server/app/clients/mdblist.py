@@ -4,6 +4,7 @@
 "value": 8.7, "score": 87, "votes": …}, {"source": "tomatoes", …}, {"source": "popcorn", …}, …]}`.
 The API key travels as a query parameter: never log request URLs or exceptions that carry them."""
 
+import asyncio
 import logging
 import re
 from datetime import UTC, datetime
@@ -14,6 +15,7 @@ from app.clients.capped import capped_request
 from app.config import get_settings
 
 BASE = "https://api.mdblist.com"
+BUSY_WAITS = (1.0, 2.0, 4.0)  # MDBList answers 503 to a burst of requests, and is fine a moment later
 DAILY_CAP = 900  # stop well before the 1,000/day free limit
 LISTS_RESERVE = 300  # lists and list searches leave this much of it for ratings
 
@@ -82,7 +84,15 @@ class MdblistClient:
 
     async def get_title(self, kind: str, tmdb_id: int) -> dict | None:
         """Raw MDBList body, or None when MDBList doesn't know the title. Raises MdblistError (incl. budget)."""
-        body = await self._get(f"/tmdb/{'movie' if kind == 'movie' else 'show'}/{tmdb_id}")
+        path = f"/tmdb/{'movie' if kind == 'movie' else 'show'}/{tmdb_id}"
+        for wait in (*BUSY_WAITS, None):
+            try:
+                body = await self._get(path)
+                break
+            except MdblistError as e:
+                if e.status != 503 or wait is None:
+                    raise
+                await asyncio.sleep(wait)
         if not isinstance(body, dict) or (body.get("response") is False and not body.get("ratings")):
             return None  # {"response": false, "error": "…not found"}
         return body
