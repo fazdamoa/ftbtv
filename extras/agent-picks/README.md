@@ -1,40 +1,93 @@
-# Picks by Claude (optional)
+# Let Claude pick what to watch next
 
 Once a week, Claude looks at what you've watched and fills rows at the top of your Home: "Picked for you", "Picked for
-the family", and one for the time of year. Opening a title in the web app shows why it was picked.
+the family", and one for the time of year. Every app shows them. Opening a title says why it was picked
+(in the web app, and in the other apps from version 1.3.0).
 
-It runs outside ftbtv and uses your own [Claude Code](https://claude.com/claude-code) login. To use another agent, see
-[docs/guides/agent-picks.md](../../docs/guides/agent-picks.md).
+It's optional, and off until you do the steps below. ftbtv itself never contacts Claude: a small script on your server
+does, with your own Claude account.
 
-**What leaves your server:** the titles you've watched with the date, your watchlist and your notes go to Anthropic. No names, keys or
-links do.
+**What you need:** ftbtv 1.3.0 or newer, a Claude plan that includes [Claude Code](https://claude.com/claude-code), and
+python3. Each run uses a little of your plan's limit.
+
+**What leaves your server:** the titles you've watched with the date, your watchlist and your notes go to Anthropic. No
+names, keys or links do.
 
 ## Set it up
 
-You need python3 and Claude Code (`claude`, signed in) on a machine that can reach ftbtv's container.
+Do this on the machine ftbtv runs on, as the user who runs `docker compose`.
 
-1. Create `agent-picks.conf` next to the script:
+**1. Install Claude Code and sign in.** Follow [its instructions](https://code.claude.com/docs/en/setup), then run
+`claude` once and sign in. On a server without a screen it shows a link to open on another device. Check it:
 
-   ```bash
-   FTBTV_USER=alex        # whose Home
+```bash
+claude -p "Say hello"
+```
 
-   #COUNTRY="the UK"      # for holidays and what's available
-   #MIN_RATING=65         # lowest Rotten Tomatoes score, in %. Most useful with MDBLIST_API_KEY on the server
+**2. Get the script.** In the folder with your `docker-compose.yml` (skip this if you cloned the repository):
 
-   # Only if ftbtv runs on another machine. That user must be able to log in with an ssh key and to use docker.
-   #FTBTV_EXEC="ssh alex@media.example.com docker compose --project-directory /home/alex/ftbtv exec -T api"
-   ```
-2. See what Claude would pick: `./agent_picks.py --dry-run`. It takes a few minutes.
-3. Run it every Monday evening (`crontab -e`; `PATH` must include the folder `claude` is in):
+```bash
+mkdir -p extras/agent-picks
+curl -fsSL https://raw.githubusercontent.com/fazdamoa/ftbtv/main/extras/agent-picks/agent_picks.py -o extras/agent-picks/agent_picks.py
+chmod +x extras/agent-picks/agent_picks.py
+```
 
-   ```
-   0 20 * * 1 PATH=$HOME/.local/bin:/usr/bin:/bin /path/to/ftbtv/extras/agent-picks/agent_picks.py >> "$HOME/ftbtv-agent-picks.log" 2>&1
-   ```
+**3. Say whose Home it's for.** Create `extras/agent-picks/agent-picks.conf`:
 
-Tell it more in `~/.local/state/ftbtv-agent-picks/notes-alex.txt`, in your own words: "Saw Paddington 2 at the cinema,
-loved it. No horror." The same folder remembers what was suggested, so nothing comes back within 12 weeks.
+```bash
+FTBTV_USER=alex        # your ftbtv username
+COUNTRY="the UK"       # for holidays and what's available
+#MIN_RATING=65         # lowest Rotten Tomatoes score, in %
+```
 
-For several people, run it once per person: `FTBTV_USER=sam ./agent_picks.py`.
+With `MDBLIST_API_KEY` in ftbtv's `.env`, titles are checked against Rotten Tomatoes; without it, against TMDB's score.
 
-To stop, remove the crontab line. The rows go away after 30 days, or at once with
-`echo '{"rows": []}' | docker compose exec -T api ftbtv import-picks /dev/stdin --user alex`.
+**4. Try it.** The first command only prints Claude's ideas. The second puts them on your Home; refresh the app to see
+them. Each takes a minute or two.
+
+```bash
+./extras/agent-picks/agent_picks.py --dry-run
+./extras/agent-picks/agent_picks.py
+```
+
+**5. Run it every week.** Type `crontab -e` and add this line with your own folder, for Mondays at 20:00. `PATH` must
+include the folder that `command -v claude` shows:
+
+```
+0 20 * * 1 PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /home/alex/ftbtv/extras/agent-picks/agent_picks.py >> $HOME/ftbtv-agent-picks.log 2>&1
+```
+
+## Tell it what you like
+
+Write it in your own words in `~/.local/state/ftbtv-agent-picks/notes-alex.txt` (with your username):
+
+```
+Saw Paddington 2 at the cinema, loved it.
+No horror. More comedies, please.
+```
+
+Claude reads it every time. The same folder remembers what was suggested, so nothing comes back within 12 weeks.
+
+The rows, how many titles they have and what Claude is asked are at the top of the script and in `build_prompt()`.
+
+## More
+
+- **Several people:** run it once for each: `FTBTV_USER=sam ./extras/agent-picks/agent_picks.py`. Ask them first, since
+  what they watch goes to Anthropic.
+- **Claude Code on another machine:** put the script there, and in `agent-picks.conf` how to reach ftbtv. That user must
+  be able to log in with an ssh key and to use docker:
+  `FTBTV_EXEC="ssh alex@media.example.com docker compose --project-directory /home/alex/ftbtv exec -T api"`
+- **You also watch in Plex:** [plex-sync](../plex-sync/README.md) brings that history in, so Claude knows about it.
+- **Stop:** remove the crontab line. The rows go away after 30 days, or at once with
+  `echo '{"rows": []}' | docker compose exec -T api ftbtv import-picks /dev/stdin --user alex`.
+- **Another AI, or your own script:** the format is in [docs/guides/agent-picks.md](../../docs/guides/agent-picks.md).
+
+## If it doesn't work
+
+| Message | What to do |
+|---|---|
+| `invalid choice: 'export-viewing'` | ftbtv is older than 1.3.0: `docker compose pull && docker compose up -d` |
+| `No such file or directory: 'claude'` | add the folder from `command -v claude` to `PATH`, in the crontab too |
+| `claude failed` | run `claude` and sign in again, or your plan's limit is used up: try later |
+| `No such user` | `FTBTV_USER` must be your ftbtv username |
+| `Nothing watched yet` | watch something first, or bring in your Plex history |

@@ -159,6 +159,8 @@ data class ItemDetail(
     val ratings: Ratings? = null,
     /** Movie/show only, max 10, newest first. */
     val reviews: List<Review> = emptyList(),
+    /** Why it's in one of this account's picks rows; null when it isn't, and from servers before 1.3.0. */
+    val pickReason: String? = null,
 ) : CardFields {
     fun toCard(): Card = Card(id, kind, title, subtitle, year, overview, rating, images, progress, inLibrary, onWatchlist)
 }

@@ -573,6 +573,7 @@ class FakeFtbtvApi(
             similar = similar,
             ratings = FakeExtras.ratings[t.id],
             reviews = FakeExtras.reviews[t.id].orEmpty(),
+            pickReason = FakeExtras.pickReasons[t.id],
         )
     }
 

@@ -3,8 +3,10 @@
 **What you get:** rows on someone's Home, chosen by an AI agent or a script of yours.
 
 ftbtv's own "Recommended for you" follows TMDB. This is for anything smarter: the agent runs outside ftbtv, on your
-schedule, and only hands over a list. A ready-made one that uses Claude is in
-[extras/agent-picks](../../extras/agent-picks/README.md). Every app shows the rows without an update.
+schedule, and only hands over a list. Every app shows the rows without an update. It's off unless you set it up.
+
+**Want Claude to do it?** Follow [extras/agent-picks](../../extras/agent-picks/README.md), no programming needed. This
+page is for connecting something else.
 
 ## How it works
 

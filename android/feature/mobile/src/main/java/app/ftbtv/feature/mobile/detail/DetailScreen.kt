@@ -274,6 +274,7 @@ private fun Info(
         }
         RequestBanner(state, item, actions)
         ActionBar(item, state, castState, actions, downloads)
+        item.pickReason?.let { Text(it, style = FtType.body.copy(color = FtColors.Accent)) }
         item.tagline?.takeIf { it.isNotBlank() }?.let { Text(it, style = FtType.bodyStrong.copy(color = FtColors.TextPrimary)) }
         item.overview?.takeIf { it.isNotBlank() }?.let { Overview(it, overviewExpandedInitially) }
     }

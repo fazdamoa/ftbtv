@@ -60,6 +60,12 @@ internal object FakeExtras {
     )
 
 
+    /** Titles in a picks row (chosen by an agent), with the reason. */
+    val pickReasons: Map<String, String> = mapOf(
+        "m603" to "Mind-bending science fiction with great action, for anyone who enjoyed Inception.",
+        "m693134" to "Epic science fiction on a huge scale, a natural next step after Interstellar and Blade Runner 2049.",
+    )
+
     val reviews: Map<String, List<Review>> = mapOf(
         "m603" to listOf(
             Review("Brent Holloway", null, 9.0,

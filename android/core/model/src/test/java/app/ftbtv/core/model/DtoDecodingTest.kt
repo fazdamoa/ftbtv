@@ -164,6 +164,8 @@ class DtoDecodingTest {
 
     @Test fun itemDetail_ratingsAndReviews() {
         val d = decode<ItemDetail>("item_movie_ratings.json")
+        assertEquals("Because you liked Dark City.", d.pickReason)
+        assertNull(decode<ItemDetail>("item_show.json").pickReason)  // a server without picks
         val r = d.ratings!!
         assertEquals(83, r.tomatometer); assertEquals(TomatometerState.Fresh, r.tomatometerState)
         assertEquals(85, r.audienceScore); assertEquals(AudienceState.Upright, r.audienceState)

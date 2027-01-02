@@ -1,7 +1,7 @@
 {
   "id": "m603", "kind": "movie", "title": "The Matrix", "year": 1999, "rating": 8.2,
   "images": {"poster": null, "backdrop": null, "logo": null, "still": null},
-  "inLibrary": true, "onWatchlist": false, "genres": ["Action"], "cast": [], "similar": [],
+  "inLibrary": true, "onWatchlist": false, "genres": ["Action"], "pickReason": "Because you liked Dark City.", "cast": [], "similar": [],
   "ratings": {
     "tomatometer": 83, "tomatometerState": "fresh", "audienceScore": 85, "audienceState": "upright",
     "imdb": 8.7, "metacritic": 73, "tmdb": 8.2, "criticCount": 150, "audienceCount": 250000, "letterboxd": 4.2

@@ -106,6 +106,7 @@ docker compose pull && docker compose up -d
 | [Reverse proxy](docs/reverse-proxy.md) | Caddy, Nginx, Traefik, Tailscale |
 | [Settings](docs/configuration.md) | everything you can put in `.env` |
 | [Troubleshooting](docs/troubleshooting.md) | when something doesn't work |
+| [Picks by Claude](extras/agent-picks/README.md) | optional: Claude suggests what to watch next, on your Home, every week |
 | [Customising](docs/customising.md) | home rows, which releases it picks, search sources, branding, your own features |
 | [How it works](docs/architecture.md) | and the [API](docs/api.md) |
 | [Building the apps](docs/building-apps.md) | only if you want to change them |

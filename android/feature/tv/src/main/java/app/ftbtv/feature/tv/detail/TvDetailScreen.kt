@@ -307,9 +307,12 @@ private fun Header(
             height = 20.dp, textStyle = TvType.meta.copy(color = FtColors.TextPrimary, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
             spacing = FtSpacing.l,
         )
+        item.pickReason?.let {
+            Text(it, Modifier.width(500.dp), style = TvType.body.copy(color = FtColors.Accent), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
         Text(
             item.overview.orEmpty(), Modifier.width(500.dp),
-            style = TvType.body, maxLines = 4, overflow = TextOverflow.Ellipsis,
+            style = TvType.body, maxLines = if (item.pickReason == null) 4 else 3, overflow = TextOverflow.Ellipsis,
         )
         state.requestJob?.let { job ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FtSpacing.s)) {

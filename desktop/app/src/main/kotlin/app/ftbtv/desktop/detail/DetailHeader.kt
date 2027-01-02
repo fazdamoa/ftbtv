@@ -83,6 +83,9 @@ internal fun DetailHeader(state: DetailUiState, item: ItemDetail, actions: Detai
         if (item.genres.isNotEmpty()) {
             Text(item.genres.joinToString("  ·  "), style = FtType.label.copy(fontSize = 13.sp, color = FtColors.TextSecondary))
         }
+        item.pickReason?.let {
+            Text(it, style = FtType.body.copy(fontSize = 15.sp, lineHeight = 23.sp, color = FtColors.Accent), modifier = Modifier.widthIn(max = 760.dp).testTag("detail.pickReason"))
+        }
         item.tagline?.takeIf { it.isNotBlank() }?.let {
             Text(it, style = FtType.bodyStrong.copy(fontSize = 16.sp, fontStyle = FontStyle.Italic, color = FtColors.TextPrimary.copy(alpha = 0.9f)))
         }

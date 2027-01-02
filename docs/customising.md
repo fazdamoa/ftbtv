@@ -7,7 +7,7 @@ setting and what isn't, names the files, shows how to check your change, and end
 |---|---|
 | [Name, logo and colours](guides/branding.md) | your own name, logo, accent colour, app id |
 | [The home screen](guides/home-screen.md) | add, remove or reorder rows; kids' rows; anime; languages |
-| [Picks by an agent](guides/agent-picks.md) | rows an AI fills from what you've watched |
+| [Picks by Claude](../extras/agent-picks/README.md) | rows Claude fills every week from what you've watched; [other AIs](guides/agent-picks.md) |
 | [Choosing versions](guides/choosing-versions.md) | smaller files, no 4K on one TV, preferred languages, release groups |
 | [Search sources](guides/search-sources.md) | Prowlarr or Jackett, switching a source off, writing a new one |
 | [Access and hardening](guides/access-and-hardening.md) | who can reach the server, countries, sign-in limits, accounts |
