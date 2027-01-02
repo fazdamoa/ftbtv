@@ -66,7 +66,7 @@ Saw Paddington 2 at the cinema, loved it.
 No horror. More comedies, please.
 ```
 
-Claude reads it every time. The same folder remembers what was suggested, so nothing comes back within 12 weeks.
+Claude reads it every time. The same folder remembers what was suggested, so nothing comes back within 6 weeks.
 
 The rows, how many titles they have and what Claude is asked are at the top of the script and in `build_prompt()`.
 

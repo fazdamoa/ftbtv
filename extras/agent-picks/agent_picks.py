@@ -22,9 +22,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPEAT_WEEKS = 12  # don't suggest the same title again within this time
-ROWS = {"for-you": 12, "family": 8, "seasonal": 6}  # titles per row
-SPARES = 6  # extra titles per row, for the ones that get dropped
+REPEAT_WEEKS = 6  # don't suggest the same title again within this time
+ROWS = {"for-you": 20, "family": 15, "seasonal": 12}  # titles per row, at most 20
+SPARES = 8  # extra titles per row, for the ones that get dropped
 CLAUDE_TIMEOUT = 1200
 
 SCHEMA = {
