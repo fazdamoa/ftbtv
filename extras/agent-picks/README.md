@@ -37,12 +37,13 @@ chmod +x extras/agent-picks/agent_picks.py
 ```bash
 FTBTV_USER=alex        # your ftbtv username
 COUNTRY="the UK"       # for holidays and what's available
-#MIN_RATING=65         # lowest Rotten Tomatoes score, in %
+#MIN_RATING=65         # check scores too: the lowest Rotten Tomatoes score, in %
 #EVERYONE=1            # show the rows to every account; the reasons then don't say what you've watched
 #MODEL=sonnet          # which Claude; opus is slower and uses more of your plan
 ```
 
-With `MDBLIST_API_KEY` in ftbtv's `.env`, titles are checked against Rotten Tomatoes; without it, against TMDB's score.
+Claude judges for itself what's good. With `MIN_RATING`, ftbtv also checks each title: against Rotten Tomatoes if
+`MDBLIST_API_KEY` is in its `.env`, otherwise against TMDB's score.
 
 **4. Try it.** The first command only prints Claude's ideas. The second puts them on your Home; refresh the app to see
 them. Each takes a minute or two.

@@ -257,6 +257,8 @@ def test_the_script_writes_what_the_server_reads():
     assert script.SHARED_REASON in script.build_prompt(viewing, [], "", 65, "", everyone=True)
     prompt = script.build_prompt(viewing, [], "No clowns.", 65, "", moods=picks.MOODS)
     assert "- sci-fi: Science fiction" in prompt and "{" not in prompt and script.SHARED_REASON in prompt
+    assert "65%" in prompt and "%" not in script.build_prompt(viewing, [], "", None, "")
+    assert picks.PicksIn.model_validate(script.picks_file(answer, None)).min_rating is None
     answer["picks"].append({**pick, "row": "horror"})
     parsed = picks.MoodsIn.model_validate(script.picks_file(answer, 65, picks.MOODS))
     assert [(r.id, r.limit) for r in parsed.rows] == [("horror", script.MOOD_ROW)]

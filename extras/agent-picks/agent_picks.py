@@ -6,7 +6,7 @@
 1. `ftbtv export-viewing` says what they've watched.
 2. `claude -p` (Claude Code, with your own login) picks titles in three rows: for you, family, and one for the time of
    year when there's something to celebrate.
-3. `ftbtv import-picks` checks them (they exist, aren't watched, are rated well enough) and shows them on Home.
+3. `ftbtv import-picks` checks them (they exist and aren't watched) and shows them on Home.
 
 With --moods it fills "What do you feel like watching?" instead: a row for each mood, for everyone on the server.
 
@@ -31,8 +31,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPEAT_WEEKS = 6  # don't suggest the same title again within this time
 ROWS = {"for-you": 20, "family": 15, "seasonal": 12}  # titles per row, at most 20
-SPARES = 8  # extra titles per row, for the ones that get dropped
-MOOD_ROW, MOOD_SPARES = 12, 5
+SPARES = 4  # extra titles per row, for the ones that get dropped
+MOOD_ROW, MOOD_SPARES = 12, 3
 MOOD_REPEAT_DAYS = 4
 MODEL = "sonnet"  # quick, and good enough for this
 CLAUDE_TIMEOUT = 1200
@@ -110,7 +110,7 @@ def build_prompt(
     viewing: dict,
     suggested: list[str],
     notes: str,
-    min_rating: int,
+    min_rating: int | None,
     country: str,
     *,
     moods: dict[str, str] | None = None,
@@ -121,6 +121,11 @@ def build_prompt(
 
     wanted = {m: MOOD_ROW + MOOD_SPARES for m in moods} if moods else {r: n + SPARES for r, n in ROWS.items()}
     about = MOODS.format(moods="\n".join(f"- {i}: {name}" for i, name in moods.items())) if moods else WEEKLY
+    quality = (
+        "- Only titles that are well liked by critics and viewers alike. Use your own judgement; nothing checks it."
+    )
+    if min_rating:
+        quality = f"- Every Rotten Tomatoes score (critics and audience) must be {min_rating}% or more; lower ones are dropped."
     return f"""You are choosing films and TV series for one household's streaming app. Today is \
 {dt.date.today():%A %d %B %Y}.{f" They live in {country}." if country else ""}
 
@@ -137,7 +142,7 @@ Rules:
 - At most three titles in a row may be from the last twelve months. If you can search the web, use it to find ones that
   fit, not to chase what's popular. Take the rest from the full range of their taste. Nothing older than 1990 unless it
   stands out.
-- Every Rotten Tomatoes score (critics and audience) must be {min_rating}% or more; lower ones are dropped.
+{quality}
 - Each line under WATCHED is one title, newest first. Treat them alike. STOPPED WATCHING means they gave up on it.
 - Mix well-known and less obvious titles, films and series. No sequels to things they haven't watched.
 - reason: one short sentence for the viewer, {SHARED_REASON if everyone or moods else OPEN_REASON}. Don't spoil
@@ -170,7 +175,7 @@ def ask_claude(prompt: str, rows: list[str], web: bool, model: str, state: Path)
     return out.get("structured_output") or json.loads(out["result"])
 
 
-def picks_file(answer: dict, min_rating: int, moods: dict[str, str] | None = None) -> dict:
+def picks_file(answer: dict, min_rating: int | None, moods: dict[str, str] | None = None) -> dict:
     titles = moods or {
         "for-you": "Picked for you",
         "family": "Picked for the family",
@@ -237,7 +242,7 @@ def main() -> None:
 
 def refresh(conf: dict[str, str], args: argparse.Namespace, user: str, state: Path) -> None:
     """Asks Claude once and puts the answer on Home."""
-    min_rating = int(conf.get("MIN_RATING") or 65)
+    min_rating = int(conf.get("MIN_RATING") or 0) or None
     everyone = is_on(conf.get("EVERYONE"))
     print(f"--- {dt.datetime.now():%F %T} {user}{' moods' if args.moods else ''}", flush=True)
 
@@ -271,7 +276,8 @@ def refresh(conf: dict[str, str], args: argparse.Namespace, user: str, state: Pa
     how = ["--moods"] if moods else ["--everyone"] if everyone else []
     result = ftbtv(conf, "import-picks", "/dev/stdin", "--user", user, *how, stdin=json.dumps(picks))
     for p in result["kept"]:
-        print(f"{p['row']}: {p['title']} ({p['year']}, {p.get('score')}): {p['reason']}")
+        score = f", {p['score']}" if p.get("score") else ""
+        print(f"{p['row']}: {p['title']} ({p['year']}{score}): {p['reason']}")
     for p in result["dropped"]:
         print(f"dropped: {p['title']} ({p['year']}): {p['why']}")
     with history.open("a", encoding="utf-8") as f:
