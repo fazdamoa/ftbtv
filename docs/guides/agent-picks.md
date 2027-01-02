@@ -58,9 +58,37 @@ year is the safer choice.
 
 The code is in `server/app/picks/`.
 
+## Buttons: new picks, and "What do you feel like watching?"
+
+Optional: with an agent listening, Home in the web app has a **New picks** button next to the first
+of these rows, and a choice of moods (Action, Comedy, Horror, …). (The Android and
+Windows apps don't have them yet, but they do show the rows.) ftbtv never contacts the agent. The agent asks for work, so it needs no open port:
+
+```bash
+docker compose exec -T api ftbtv agent-next refresh-picks mood-picks --user alex --wait 300
+```
+
+This waits up to 300 seconds. When a button is pressed it prints `{"id": 12, "action": "mood-picks", "mood": "Horror"}`
+within two seconds (`mood` is null for `refresh-picks`); otherwise it prints `null`, and you run it again. Then make the picks as above, and say that it's finished:
+
+```bash
+docker compose exec -T api ftbtv agent-done 12 --user alex
+docker compose exec -T api ftbtv agent-done 12 --user alex --error "A sentence for the person who asked."
+```
+
+- Name only the actions your agent can do. Each shows its own buttons.
+- For a mood, hand in one row with the id `mood`, using `import-picks --add`: that keeps the other rows and puts this one
+  above them. A full import replaces it.
+- The buttons show while an agent is listening or working, and go away 3 minutes after it was last heard from.
+- Each account can ask for new picks 5 times a day and for a mood 10 times.
+- The moods are `MOODS` in `server/app/agent/service.py`.
+- For another kind of request, add its name to `Action` in `server/app/agent/service.py` and to
+  [api.md](../api.md#agent), a button that asks for it, and a branch in your script. Requests carry fixed names and no text, so
+  nothing typed in an app ends up in an agent's prompt.
+
 ## Check it
 
-`cd server && uv run pytest tests/test_picks.py`, then open Home. A new import shows at once.
+`cd server && uv run pytest tests/test_picks.py tests/test_agent.py`, then open Home. A new import shows at once.
 
 ## Prompt for a coding agent
 

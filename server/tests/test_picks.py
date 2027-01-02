@@ -119,6 +119,30 @@ async def test_an_import_replaces_and_a_useless_one_doesnt(client, user, tmdb):
     assert not [i for i in await home(client, user) if i.startswith("picks:")]
 
 
+async def test_a_row_can_be_added(client, user, tmdb):
+    async def add_row(*items):
+        data = {"rows": [{"id": "mood", "title": "In the mood for: Horror", "items": list(items)}]}
+        async with sessionmaker()() as db:
+            return await picks.import_picks(db, user.id, picks.PicksIn.model_validate(data), add=True)
+
+    await give(user, rows(MATRIX))
+    week_ago = utcnow() - timedelta(days=7)
+    async with sessionmaker()() as db:
+        (await db.get(Picks, user.id)).updated_at = week_ago
+        await db.commit()
+    result = await add_row(MATRIX, {"itemId": "s9001"})
+    assert [d["why"] for d in result["dropped"]] == ["already picked"]
+    assert [i for i in await home(client, user) if i.startswith("picks:")] == ["picks:mood", "picks:for-you"]
+    assert [k["itemId"] for k in (await add_row({"itemId": "s9001"}))["kept"]] == ["s9001"]  # its own old row is free
+    async with sessionmaker()() as db:
+        stored = await db.get(Picks, user.id)
+        assert stored.updated_at == week_ago and len(stored.rows) == 2  # the others don't stay longer for it
+        stored.updated_at = utcnow() - picks.MAX_AGE - timedelta(hours=1)
+        await db.commit()
+    await add_row({"itemId": "s9001"})
+    assert [i for i in await home(client, user) if i.startswith("picks:")] == ["picks:mood"]  # not the expired ones
+
+
 async def test_watched_picks_leave_and_old_ones_expire(client, user, tmdb):
     await give(user, rows(MATRIX, {"itemId": "s9001"}))
     await add(Progress(user_id=user.id, item_id="m603", watched=True))
@@ -211,3 +235,9 @@ def test_the_script_writes_what_the_server_reads():
     }
     prompt = script.build_prompt(viewing, [], "No clowns.", 65, "")
     assert "Nosferatu (1922; movie, unrated, last watched 2026-10-01; STOPPED WATCHING)" in prompt
+    assert "seasonal: only if" in prompt and "{" not in prompt
+    mood = script.build_prompt(viewing, [], "No clowns.", 65, "", "Horror")
+    assert "and chose: Horror." in mood and "seasonal" not in mood and "{" not in mood
+    answer["picks"].append({**pick, "row": "mood"})
+    parsed = picks.PicksIn.model_validate(script.picks_file(answer, 65, "Horror"))
+    assert [(r.id, r.title) for r in parsed.rows] == [("mood", "In the mood for: Horror")]

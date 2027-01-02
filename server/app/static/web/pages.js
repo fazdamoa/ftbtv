@@ -23,7 +23,8 @@ const kindLabel = { movie: "Film", show: "Show", episode: "Episode" };
 // ── Home ────────────────────────────────────────────────────────────────────
 export function home(ctx) {
   return load(ctx, async () => {
-    const d = await cached("/v1/home", 30_000);
+    // Without the agent's answer Home only misses a button
+    const [d, agent] = await Promise.all([cached("/v1/home", 30_000), api("/v1/agent").catch(() => null)]);
     if (!ctx.alive()) return;
     if (!d.rows.length && !d.hero?.length) return ctx.main.replaceChildren(h("div.page", brand(), h("div.errorbox",
       h("p", "Nothing to show: the server can't get titles from TMDB."),
@@ -32,13 +33,95 @@ export function home(ctx) {
     ctx.main.replaceChildren(h("div.home" + (d.hero?.length ? "" : ".nohero"),
       h("header.homebrand", brand(), h("a.iconbtn", { href: "/search", "aria-label": "Search" }, icon("search"))),
       d.hero?.length ? hero(d.hero, ctx) : null,
-      h("div.rows", d.rows.map(personalRow))));
+      h("div.rows", homeRows(d.rows, agent, ctx))));
   });
 }
 
 // Continue watching, Next up and Coming soon: each card has a menu to take it off the row.
 const TIDY_ROWS = ["continue", "nextUp", "upcoming"];
-const personalRow = (r) => row(r, { playDirect: r.id === "continue", menu: TIDY_ROWS.includes(r.id) ? cardMenu : undefined });
+const personalRow = (r, action) => row(r, { playDirect: r.id === "continue", menu: TIDY_ROWS.includes(r.id) ? cardMenu : undefined, action });
+
+// What an agent outside ftbtv can do for this account (docs/api.md §Agent), only while it's listening: new picks, from
+// a button on their first row, and "What do you feel like watching?" above them.
+function homeRows(rows, agent, ctx) {
+  const can = (action) => agent?.actions.includes(action);
+  const button = can("refresh-picks") ? picksButton(agent, ctx) : null;
+  const first = rows.findIndex((r) => r.id.startsWith("picks:") && r.id !== "picks:mood");
+  const els = rows.map((r, i) => personalRow(r, i === first ? button : null));
+  const top = rows.filter((r) => r.id === "continue" || r.id === "nextUp").length;
+  if (button && first < 0) {
+    const mood = rows.some((r) => r.id === "picks:mood") ? 1 : 0;
+    els.splice(top + mood, 0, h("section.row", h("div.rowhead", h("h2", "Picked for you"), button)));
+  }
+  if (can("mood-picks")) els.splice(top, 0, moodButtons(agent, ctx));
+  return els;
+}
+
+const latest = (agent, action) => agent.requests.find((r) => r.action === action);
+const unfinished = (r) => r?.status === "queued" || r?.status === "running";
+
+/** Waits for the request to finish, then shows the new Home. `idle` runs when it failed. `el`: stop once it's gone. */
+async function follow(action, el, ctx, idle) {
+  for (;;) {
+    await new Promise((done) => setTimeout(done, 5000));
+    if (!ctx.alive() || !el.isConnected) return;
+    if (document.hidden) continue;
+    const agent = await api("/v1/agent").catch(() => null);
+    if (!ctx.alive() || !el.isConnected) return;
+    const r = agent && latest(agent, action);
+    if (!agent || unfinished(r)) continue;
+    if (r?.status !== "done") {
+      idle();
+      return toast(r?.message || "That didn't work. Try again later.");
+    }
+    API.invalidate();
+    toast("New picks are here");
+    return navigate("/", { replace: true });
+  }
+}
+
+function picksButton(agent, ctx) {
+  const b = h("button.seeall", { type: "button" });
+  const idle = () => { b.disabled = false; b.textContent = "New picks"; };
+  const wait = () => { b.disabled = true; b.textContent = "Choosing…"; follow("refresh-picks", b, ctx, idle); };
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      await post("/v1/agent/requests", { action: "refresh-picks" });
+      toast("Choosing new titles. This takes a few minutes.");
+      wait();
+    } catch (e) {
+      idle();
+      toast(e.message);
+    }
+  });
+  if (unfinished(latest(agent, "refresh-picks"))) wait();
+  else idle();
+  return b;
+}
+
+function moodButtons(agent, ctx) {
+  const note = h("span.muted", { role: "status" });
+  const chips = agent.moods.map((m) => h("button.chip", { type: "button", onclick: () => choose(m.id) }, m.name));
+  const mark = (id) => chips.forEach((c, i) => { c.disabled = id != null; c.classList.toggle("on", agent.moods[i].id === id); });
+  const idle = () => { mark(null); note.textContent = ""; };
+  const el = h("section.row.moods", h("div.rowhead", h("h2", "What do you feel like watching?"), note), h("div.chips", chips));
+  const wait = (id) => { mark(id); note.textContent = "Choosing…"; follow("mood-picks", el, ctx, idle); };
+  const choose = async (mood) => {
+    mark(mood);
+    try {
+      const r = await post("/v1/agent/requests", { action: "mood-picks", mood });
+      toast("Choosing something for you. This takes a minute or two.");
+      wait(r.mood); // another one, if that was still being worked on
+    } catch (e) {
+      idle();
+      toast(e.message);
+    }
+  };
+  const now = latest(agent, "mood-picks");
+  if (unfinished(now)) wait(now.mood);
+  return el;
+}
 
 function cardMenu(r, c) {
   const episode = c.kind === "episode";
@@ -215,7 +298,7 @@ export function mylist(ctx) {
   return load(ctx, async () => {
     const [d, jobs] = await Promise.all([api("/v1/mylist"), api("/v1/requests").catch(() => [])]);
     if (!ctx.alive()) return;
-    const rows = d.rows.map(personalRow);
+    const rows = d.rows.map((r) => personalRow(r));
     ctx.main.replaceChildren(h("div.page.flush", h("div.pagehead.padded", h("h1", "My list")),
       rows.length ? h("div.rows", rows) : h("p.muted.center", "Add films and shows with the + button and they'll show up here."),
       requestsSection(jobs.slice(0, 8), ctx)));

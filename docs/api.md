@@ -176,6 +176,22 @@ random string, stored hashed (SHA-256), 90-day sliding expiry. A revoked or disa
 | `GET /v1/watchlist?page=` · `PUT /v1/watchlist/{id}` · `DELETE /v1/watchlist/{id}` | paged `Card` · 204 · 204 |
 | `PUT /v1/follows/{showId}` · `DELETE /v1/follows/{showId}` · `GET /v1/follows` | 204 · 204 · `[Card]`. Following = new episodes are fetched automatically when they air. |
 
+## Agent
+Asking an agent outside ftbtv for something, e.g. new `picks:<id>` rows ([agent-picks.md](guides/agent-picks.md)). Off
+unless the server's owner runs one. The server only keeps the request; the agent comes to collect it with
+`ftbtv agent-next`.
+
+```jsonc
+AgentRequest { "id": int, "action": "refresh-picks" | "mood-picks" /*more may come: ignore unknown ones*/,
+               "mood": str? /*mood-picks: the chosen one's id*/,
+               "status": "queued" | "running" | "done" | "failed", "message": str? /*why it failed, to show*/ }
+```
+
+| Method & path | Response |
+|---|---|
+| `GET /v1/agent` | `{ "actions": [str], "moods": [{ "id": str, "name": str }], "requests": [AgentRequest] }`. `actions`: what an agent is listening for on this account's behalf; offer a button only for these. `moods`: the answers to "What do you feel like watching?", in order, for `mood-picks`; empty without it. `requests`: the latest one per action. While one is `queued` or `running`, ask again every 5 s or so; once `done`, fetch what it changed (both: `GET /v1/home`; a mood fills the row `picks:mood`, above the other picks). Unfinished ones become `failed` after 30 min waiting or 45 min running. |
+| `POST /v1/agent/requests` | `{ "action": str, "mood": str? /*required for mood-picks*/ }` → **202** `AgentRequest`; the unfinished one if there is one. 409 `agent_offline` nothing is listening, 429 after 5 `refresh-picks` or 10 `mood-picks` a day per account, 400 unknown action or mood. |
+
 ## Lists (MDBList)
 Public lists from [mdblist.com](https://mdblist.com), added per account. Each is a row on `GET /v1/home`: `id`
 `mdblist:<id>`, `title` its name, `style` `poster`, `browse` `/v1/lists/<id>/items`, after `upcoming`, in the account's order.

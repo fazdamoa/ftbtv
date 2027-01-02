@@ -112,14 +112,16 @@ def rating_ok(r: Ratings | None, minimum: int) -> tuple[bool, str]:
     return False, "no rating"
 
 
-async def import_picks(db: AsyncSession, user_id: int, data: PicksIn) -> dict:
+async def import_picks(db: AsyncSession, user_id: int, data: PicksIn, *, add: bool = False) -> dict:
     """Checks and stores picks, and returns {"kept": [...], "dropped": [...]} for the agent's own records. Commits after
     each title, so the running server never waits for the database while this waits for the internet. If nothing
-    passes, the picks from last time stay; a file without items clears them."""
+    passes, the picks from last time stay; a file without items clears them. With `add`, rows with other ids stay too,
+    below the new ones and for as long as they would have."""
     seen = await recs.seen_titles(db, user_id)
     q = select(WatchlistEntry.item_id).where(WatchlistEntry.user_id == user_id)
     watchlist = set((await db.execute(q)).scalars())
-    used: set[str] = set()
+    replaced = {r.id for r in data.rows}
+    used = {i["itemId"] for r in await current(db, user_id) if add and r["id"] not in replaced for i in r["items"]}
     kept: list[dict] = []
     dropped: list[dict] = []
     rows: list[dict] = []
@@ -169,11 +171,13 @@ async def import_picks(db: AsyncSession, user_id: int, data: PicksIn) -> dict:
         if items:
             rows.append({"id": row.id, "title": row.title, "items": items})
     if rows or not any(r.items for r in data.rows):
-        stored = await db.get(Picks, user_id)
+        stored = await db.get(Picks, user_id, populate_existing=True)
+        others = [r for r in await current(db, user_id) if r["id"] not in replaced] if add else []
+        rows = (rows + others)[:MAX_ROWS]
         if stored is None:
             db.add(Picks(user_id=user_id, rows=rows, updated_at=utcnow()))
         else:
-            stored.rows, stored.updated_at = rows, utcnow()
+            stored.rows, stored.updated_at = rows, stored.updated_at if others else utcnow()
         await db.commit()
     return {"kept": kept, "dropped": dropped}
 

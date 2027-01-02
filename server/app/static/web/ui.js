@@ -147,11 +147,12 @@ export function card(c, { style = "poster", go, playDirect = false, menu } = {})
     h("div.meta", h("div.t", c.title), sub && h("div.s", sub)));
 }
 
-export function row(r, { go, playDirect = false, menu } = {}) {
+/** `action`: a button for the right of the heading. */
+export function row(r, { go, playDirect = false, menu, action } = {}) {
   const track = h("div.track", r.items.map((c) => card(c, { style: r.style, go, playDirect, menu: menu && ((x) => menu(r, x)) })));
   const scroll = (dir) => track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: "smooth" });
   return h("section.row",
-    h("div.rowhead", h("h2", r.title),
+    h("div.rowhead", h("h2", r.title), action,
       r.browse && h("a.seeall", { href: `/list?path=${encodeURIComponent(r.browse)}&title=${encodeURIComponent(r.title)}`, onclick: go }, "See all")),
     h("div.trackwrap", track,
       h("button.arrow.l", { type: "button", "aria-label": "Scroll left", onclick: () => scroll(-1) }, icon("chevronLeft")),

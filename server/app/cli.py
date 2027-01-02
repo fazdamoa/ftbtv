@@ -6,7 +6,9 @@ ftbtv reset-password <username> [--password-stdin]
 ftbtv import-taste <history.jsonl> --user <username> [--source plex]
 ftbtv import-plex <watch-state.jsonl> --user <username>
 ftbtv export-viewing --user <username>
-ftbtv import-picks <picks.json> --user <username>
+ftbtv import-picks <picks.json> --user <username> [--add]
+ftbtv agent-next <action>… --user <username> [--wait 300]
+ftbtv agent-done <request id> --user <username> [--error "what to tell them"]
 """
 
 import argparse
@@ -14,6 +16,7 @@ import asyncio
 import getpass
 import sys
 
+from app.agent.service import ACTIONS
 from app.auth import service
 from app.config import get_settings
 from app.db import init_db, reset_engine, sessionmaker
@@ -147,7 +150,7 @@ async def _export_viewing(username: str) -> None:
         print(json.dumps(await picks.export_viewing(db, user.id), ensure_ascii=False))
 
 
-async def _import_picks(path: str, username: str) -> None:
+async def _import_picks(path: str, username: str, add: bool = False) -> None:
     """Picks from an agent (format: app/picks/service.py) → rows on this user's Home. Prints what was kept as JSON."""
     import json
     from pathlib import Path
@@ -164,10 +167,38 @@ async def _import_picks(path: str, username: str) -> None:
         user = await service.find_user(db, username)
         if user is None:
             raise SystemExit(f"No such user: {username}")
-        result = await picks.import_picks(db, user.id, data)
+        result = await picks.import_picks(db, user.id, data, add=add)
     print(json.dumps(result, ensure_ascii=False))
     if result["dropped"] and not result["kept"]:
         raise SystemExit("None of the picks could be used; Home still has the previous ones.")
+
+
+async def _agent_next(username: str, actions: list[str], wait: float) -> None:
+    """Waits for something this user asks an agent for. Prints {"id", "action", "mood"}, or null when nothing came."""
+    import json
+
+    from app.agent import service as agent
+
+    async with sessionmaker()() as db:
+        user = await service.find_user(db, username)
+    if user is None:
+        raise SystemExit(f"No such user: {username}")
+    r = await agent.next_request(user.id, actions, wait)
+    print(json.dumps({"id": r.id, "action": r.action, "mood": agent.MOODS.get(r.mood)} if r else None))
+
+
+async def _agent_done(username: str, request_id: int, error: str | None) -> None:
+    import json
+
+    from app.agent import service as agent
+
+    async with sessionmaker()() as db:
+        user = await service.find_user(db, username)
+        if user is None:
+            raise SystemExit(f"No such user: {username}")
+        if not await agent.finish(db, user.id, request_id, error):
+            raise SystemExit("That request isn't running.")
+    print(json.dumps({"ok": True}))
 
 
 async def _run(args: argparse.Namespace) -> None:
@@ -186,7 +217,11 @@ async def _run(args: argparse.Namespace) -> None:
         elif args.cmd == "export-viewing":
             await _export_viewing(args.user)
         elif args.cmd == "import-picks":
-            await _import_picks(args.path, args.user)
+            await _import_picks(args.path, args.user, args.add)
+        elif args.cmd == "agent-next":
+            await _agent_next(args.user, args.actions, args.wait)
+        elif args.cmd == "agent-done":
+            await _agent_done(args.user, args.id, args.error)
     except ProblemError as e:
         raise SystemExit(f"{e.title}: {e.detail}" if e.detail else e.title) from None
     finally:
@@ -216,6 +251,15 @@ def build_parser() -> argparse.ArgumentParser:
     k = sub.add_parser("import-picks", help="replace the picks on somebody's Home (see docs/guides/agent-picks.md)")
     k.add_argument("path")
     k.add_argument("--user", required=True)
+    k.add_argument("--add", action="store_true", help="keep the other rows; these go above them")
+    n = sub.add_parser("agent-next", help="wait for a request to an agent (see docs/guides/agent-picks.md)")
+    n.add_argument("actions", nargs="+", choices=ACTIONS)
+    n.add_argument("--user", required=True)
+    n.add_argument("--wait", type=int, default=300, help="seconds, at most 600")
+    d = sub.add_parser("agent-done", help="say that such a request is finished")
+    d.add_argument("id", type=int)
+    d.add_argument("--user", required=True)
+    d.add_argument("--error", help="it failed: a sentence for the person who asked")
     return p
 
 
