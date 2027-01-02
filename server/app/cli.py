@@ -6,7 +6,7 @@ ftbtv reset-password <username> [--password-stdin]
 ftbtv import-taste <history.jsonl> --user <username> [--source plex]
 ftbtv import-plex <watch-state.jsonl> --user <username>
 ftbtv export-viewing --user <username>
-ftbtv import-picks <picks.json> --user <username> [--everyone | --moods]
+ftbtv import-picks <picks.json> --user <username> [--everyone] [--next] | [--moods]
 ftbtv agent-next <action>… --user <username> [--everyone] [--wait 300]
 ftbtv agent-done <request id> --user <username> [--error "what to tell them"]
 """
@@ -16,7 +16,7 @@ import asyncio
 import getpass
 import sys
 
-from app.agent.service import ACTIONS
+from app.agent.service import AGENT_ACTIONS
 from app.auth import service
 from app.config import get_settings
 from app.db import init_db, reset_engine, sessionmaker
@@ -150,7 +150,9 @@ async def _export_viewing(username: str) -> None:
         print(json.dumps(await picks.export_viewing(db, user.id), ensure_ascii=False))
 
 
-async def _import_picks(path: str, username: str, everyone: bool = False, moods: bool = False) -> None:
+async def _import_picks(
+    path: str, username: str, everyone: bool = False, moods: bool = False, later: bool = False
+) -> None:
     """Picks from an agent (format: app/picks/service.py) → rows on this user's Home. Prints what was kept as JSON."""
     import json
     from pathlib import Path
@@ -171,7 +173,7 @@ async def _import_picks(path: str, username: str, everyone: bool = False, moods:
         if moods:
             result = await picks.import_moods(db, user.id, data)
         else:
-            result = await picks.import_picks(db, user.id, data, everyone=everyone)
+            result = await picks.import_picks(db, user.id, data, everyone=everyone, later=later)
     print(json.dumps(result, ensure_ascii=False))
     if result["dropped"] and not result["kept"]:
         raise SystemExit("None of the picks could be used; Home still has the previous ones.")
@@ -221,7 +223,7 @@ async def _run(args: argparse.Namespace) -> None:
         elif args.cmd == "export-viewing":
             await _export_viewing(args.user)
         elif args.cmd == "import-picks":
-            await _import_picks(args.path, args.user, args.everyone, args.moods)
+            await _import_picks(args.path, args.user, args.everyone, args.moods, args.next)
         elif args.cmd == "agent-next":
             await _agent_next(args.user, args.actions, args.wait, args.everyone)
         elif args.cmd == "agent-done":
@@ -258,8 +260,9 @@ def build_parser() -> argparse.ArgumentParser:
     whose = k.add_mutually_exclusive_group()
     whose.add_argument("--everyone", action="store_true", help="show them to every account")
     whose.add_argument("--moods", action="store_true", help='these are for "What do you feel like watching?"')
+    k.add_argument("--next", action="store_true", help="keep them ready for when somebody asks for new picks")
     n = sub.add_parser("agent-next", help="wait for a request to an agent (see docs/guides/agent-picks.md)")
-    n.add_argument("actions", nargs="+", choices=ACTIONS)
+    n.add_argument("actions", nargs="+", choices=AGENT_ACTIONS)
     n.add_argument("--user", required=True)
     n.add_argument("--everyone", action="store_true", help="take requests from every account")
     n.add_argument("--wait", type=int, default=300, help="seconds, at most 600")

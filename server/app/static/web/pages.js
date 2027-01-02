@@ -71,10 +71,14 @@ async function follow(action, el, ctx, idle) {
       idle();
       return toast(r?.message || "That didn't work. Try again later.");
     }
-    API.invalidate();
-    toast("New picks are here");
-    return navigate("/", { replace: true });
+    return showNew();
   }
+}
+
+function showNew() {
+  API.invalidate();
+  toast("New picks are here");
+  navigate("/", { replace: true });
 }
 
 function picksButton(agent, ctx) {
@@ -84,7 +88,8 @@ function picksButton(agent, ctx) {
   b.addEventListener("click", async () => {
     b.disabled = true;
     try {
-      await post("/v1/agent/requests", { action: "refresh-picks" });
+      const r = await post("/v1/agent/requests", { action: "refresh-picks" });
+      if (r.status === "done") return showNew(); // a set was ready
       toast("Choosing new titles. This takes about a minute.");
       wait();
     } catch (e) {

@@ -197,8 +197,8 @@ AgentRequest { "id": int, "action": "refresh-picks" /*more may come: ignore unkn
 
 | Method & path | Response |
 |---|---|
-| `GET /v1/agent` | `{ "actions": [str], "requests": [AgentRequest] }`. `actions`: what an agent is listening for on this account's behalf; offer a button only for these. `requests`: the latest one per action; with an agent that serves everyone, whoever asked. While one is `queued` or `running`, ask again every few seconds; once `done`, fetch what it changed (`refresh-picks`: `GET /v1/home`). Unfinished ones become `failed` after 30 min waiting or 45 min running. |
-| `POST /v1/agent/requests` | `{ "action": str }` → **202** `AgentRequest`; the unfinished one if there is one. 409 `agent_offline` nothing is listening, 429 after 5 a day per account (or for all together, with an agent that serves everyone), 400 unknown action. |
+| `GET /v1/agent` | `{ "actions": [str], "requests": [AgentRequest] }`. `actions`: what an agent is listening for on this account's behalf; offer a button only for these (also while new picks are ready without it). `requests`: the latest one per action; with an agent that serves everyone, whoever asked. While one is `queued` or `running`, ask again every few seconds; once `done`, fetch what it changed (`refresh-picks`: `GET /v1/home`). Unfinished ones become `failed` after 30 min waiting or 45 min running. |
+| `POST /v1/agent/requests` | `{ "action": str }` → **202** `AgentRequest`; the unfinished one if there is one. `done` straight away when new picks were ready: fetch Home. 409 `agent_offline` nothing is listening, 429 after 5 a day per account (or for all together, with an agent that serves everyone), 400 unknown action. |
 
 ## Lists (MDBList)
 Public lists from [mdblist.com](https://mdblist.com), added per account. Each is a row on `GET /v1/home`: `id`

@@ -16,6 +16,8 @@ from app.agent import service as agent
 from app.agent.models import AgentListener, AgentRequest
 from app.db import sessionmaker
 from app.models import utcnow
+from app.picks import service as picks
+from app.picks.models import NextPicks
 from tests.test_catalog_support import H
 
 ASK = {"action": "refresh-picks"}
@@ -127,6 +129,54 @@ async def test_one_agent_for_everyone(client, user, admin):
     assert (await state(client, admin))["actions"] == []
 
 
+async def test_a_set_that_is_ready_shows_at_once(client, user, admin):
+    both = ["refresh-picks", "prepare-picks"]
+
+    async def work():
+        r = await agent.next_request(user.id, both, 0, everyone=True)
+        return r and (r.id, r.action)
+
+    async def keep_ready(name):
+        async with sessionmaker()() as db:
+            await db.merge(NextPicks(user_id=user.id, rows=[{"id": name, "title": name, "items": []}], everyone=True))
+            await db.commit()
+
+    async def shown(who):
+        async with sessionmaker()() as db:
+            return [r["id"] for r in await picks.current(db, who.id)]
+
+    first = await work()
+    assert first[1] == "prepare-picks"  # nothing ready yet: that comes first
+    assert await finish(user, first[0], "No luck.") and await work() is None  # not again right away
+    await age(AgentRequest, "updated_at", agent.PREPARE_RETRY)
+    again = await work()
+    assert again[1] == "prepare-picks"
+    await keep_ready("one")
+    assert await finish(user, again[0])
+    assert (await state(client, admin))["requests"] == []  # apps don't see any of this
+    await age(AgentListener, "seen_at", timedelta(days=1))
+    assert (await state(client, admin))["actions"] == ["refresh-picks"]  # works once without the agent
+    await work()
+
+    assert (await ask(client, admin)).json()["status"] == "done"
+    assert await shown(admin) == await shown(user) == ["one"]
+    preparing = await work()
+    assert preparing[1] == "prepare-picks"
+    r = (await ask(client, user)).json()  # pressed again before the next set is there
+    assert r["status"] == "queued"
+    await keep_ready("two")
+    assert await finish(user, preparing[0])
+    assert await work() is None  # answered with that set
+    assert (await state(client, user))["requests"][0]["status"] == "done" and await shown(user) == ["two"]
+    assert (await work())[1] == "prepare-picks"
+
+    await keep_ready("old")
+    await age(NextPicks, "updated_at", picks.NEXT_MAX_AGE)
+    assert (await ask(client, user)).json()["status"] == "queued"
+    bad = await client.post("/v1/agent/requests", json={"action": "prepare-picks"}, headers=H(user))
+    assert bad.status_code == 400
+
+
 async def test_cli(client, user, capsys):
     await cli._agent_next(user.username, ["refresh-picks"], 0)
     assert json.loads(capsys.readouterr().out) is None
@@ -157,7 +207,8 @@ def test_the_script_answers_every_request(tmp_path, monkeypatch, error):
         now[0] = script.LISTEN_FOR + 1
         return {"ok": True}
 
-    def refresh(*args):
+    def refresh(*args, later):
+        assert not later
         if error:
             raise error
 

@@ -94,6 +94,9 @@ docker compose exec -T api ftbtv agent-done 12 --user alex
 docker compose exec -T api ftbtv agent-done 12 --user alex --error "A sentence for the person who asked."
 ```
 
+- To make the button instant, listen for both: `agent-next refresh-picks prepare-picks`. ftbtv then asks for `prepare-picks`
+  whenever no set is ready. Make one as usual and hand it in with `import-picks --next`: it waits, for at most 7 days, until
+  somebody presses the button.
 - `agent-next … --everyone` gives every account the button. Use it together with `import-picks --everyone`.
 - The button shows while an agent is listening or working, and goes away 3 minutes after it was last heard from.
 - It works 5 times a day for each account, or for all of them together with `--everyone`.

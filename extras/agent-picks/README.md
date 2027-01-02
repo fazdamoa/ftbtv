@@ -73,14 +73,14 @@ Everyone on the server sees them. They're chosen from `FTBTV_USER`'s history, bu
 
 ## New picks at the press of a button
 
-Optional, and needs ftbtv 1.5.0 or newer. Add this line too:
+Optional, and needs ftbtv 1.6.0 or newer. Add this line too:
 
 ```
 * * * * * PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /home/alex/ftbtv/extras/agent-picks/agent_picks.py --listen >> $HOME/ftbtv-agent-picks.log 2>&1
 ```
 
-Home in the web app then has a **New picks** button next to "Picked for you". Pressing it chooses new rows in about a minute,
-at most 5 times a day. The script keeps one connection to ftbtv open and waits there, so nothing has to be reachable from
+Home in the web app then has a **New picks** button next to "Picked for you". Pressing it shows new rows at once, at most 5
+times a day: Claude always has the next set ready, and starts on another when it's used. The script keeps one connection to ftbtv open and waits there, so nothing has to be reachable from
 outside. Cron only starts it again when it has ended.
 
 ## Tell it what you like
@@ -113,7 +113,7 @@ the moods without changing anything: `./extras/agent-picks/agent_picks.py --dry-
 
 | Message | What to do |
 |---|---|
-| `invalid choice: 'agent-next'`, `unrecognized arguments` | `--listen`, `--moods` and `EVERYONE` need ftbtv 1.5.0: update as below |
+| `invalid choice: 'agent-next'`, `unrecognized arguments` | `--listen` needs ftbtv 1.6.0, `--moods` and `EVERYONE` 1.5.0: update as below |
 | No **New picks** button | the `--listen` line isn't running: look in the log. It can take a minute to appear |
 | `invalid choice: 'export-viewing'` | ftbtv is older than 1.3.0: `docker compose pull && docker compose up -d` |
 | `No such file or directory: 'claude'` | add the folder from `command -v claude` to `PATH`, in the crontab too |

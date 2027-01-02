@@ -33,10 +33,11 @@ from app.clients.tmdb import get_tmdb
 from app.deps import ProblemError
 from app.ids import ItemId, parse_item_id
 from app.models import Dismissal, Progress, TasteSeed, Title, WatchlistEntry, utcnow
-from app.picks.models import Picks, SharedPicks
+from app.picks.models import NextPicks, Picks, SharedPicks
 from app.schemas import Card, Ratings
 
 MAX_AGE = timedelta(days=30)
+NEXT_MAX_AGE = timedelta(days=7)  # a set made for another season or an older taste isn't "new picks"
 MAX_ROWS = 5
 MAX_ITEMS = 40  # per row in the file; at most ROW_MAX are kept
 ROW_MAX = 20
@@ -247,19 +248,45 @@ async def _check(db: AsyncSession, user_id: int, data: PicksIn, *, repeats: bool
     return rows, kept, dropped
 
 
-async def import_picks(db: AsyncSession, user_id: int, data: PicksIn, *, everyone: bool = False) -> dict:
+async def import_picks(
+    db: AsyncSession, user_id: int, data: PicksIn, *, everyone: bool = False, later: bool = False
+) -> dict:
     """Checks and stores picks, and returns {"kept": [...], "dropped": [...]} for the agent's own records. If nothing
     passes, the picks from last time stay; a file without items clears them. With `everyone` they're shown to all
-    accounts, chosen and checked against what this one has watched."""
+    accounts, chosen and checked against what this one has watched. With `later` they wait until somebody asks for new
+    picks (`use_next`)."""
     rows, kept, dropped = await _check(db, user_id, data)
     if rows or not any(r.items for r in data.rows):
-        if everyone:
-            await db.merge(SharedPicks(section="home", rows=rows, updated_at=utcnow()))
-            await db.execute(delete(Picks).where(Picks.user_id == user_id))  # its own would hide the shared ones
+        if later:
+            await db.merge(NextPicks(user_id=user_id, rows=rows, everyone=everyone, updated_at=utcnow()))
         else:
-            await db.merge(Picks(user_id=user_id, rows=rows, updated_at=utcnow()))
+            await _show(db, user_id, rows, everyone)
         await db.commit()
     return {"kept": kept, "dropped": dropped}
+
+
+async def _show(db: AsyncSession, user_id: int, rows: list[dict], everyone: bool) -> None:
+    if everyone:
+        await db.merge(SharedPicks(section="home", rows=rows, updated_at=utcnow()))
+        await db.execute(delete(Picks).where(Picks.user_id == user_id))  # its own would hide the shared ones
+    else:
+        await db.merge(Picks(user_id=user_id, rows=rows, updated_at=utcnow()))
+
+
+async def has_next(db: AsyncSession, user_id: int) -> bool:
+    q = select(NextPicks.rows).where(NextPicks.user_id == user_id, NextPicks.updated_at > utcnow() - NEXT_MAX_AGE)
+    return bool((await db.execute(q)).scalar_one_or_none())
+
+
+async def use_next(db: AsyncSession, user_id: int) -> bool:
+    """Shows the set that was ready. False when there is none. Doesn't commit."""
+    if not await has_next(db, user_id):
+        return False
+    ready = await db.get(NextPicks, user_id, populate_existing=True)
+    await _show(db, user_id, ready.rows, ready.everyone)
+    await db.delete(ready)
+    await db.flush()
+    return True
 
 
 async def import_moods(db: AsyncSession, user_id: int, data: MoodsIn) -> dict:

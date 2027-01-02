@@ -5,7 +5,10 @@ An app offers an action only while an agent is listening for it, so there's neve
 carries no text from the person, only one of ACTIONS: nothing typed in an app reaches the agent.
 
 An agent listens for one account, or for everyone: then any account's request is kept as one of the agent's account
-(`_owner`), so all of them see the same one and share the daily limit."""
+(`_owner`), so all of them see the same one and share the daily limit.
+
+New picks are there at once when a set is ready (picks.use_next). The agent is then told to make the next one, with an
+action of its own that apps never see: PREPARE."""
 
 import asyncio
 import time
@@ -22,14 +25,18 @@ from app.agent.models import AgentListener, AgentRequest, AgentShared
 from app.db import sessionmaker
 from app.deps import ProblemError
 from app.models import utcnow
+from app.picks import service as picks
 
 # A new one: add it here, in docs/api.md and in the agent's script
 Action = Literal["refresh-picks"]
 ACTIONS: tuple[str, ...] = get_args(Action)
+PREPARE = "prepare-picks"
+AGENT_ACTIONS = (*ACTIONS, PREPARE)
 ACTIVE = ("queued", "running")
 
 ASKS_PER_DAY = 5  # per account and action, or for everyone together: each one may cost the owner something
 LISTENING = timedelta(minutes=3)  # an agent counts as listening this long after it last asked for work
+PREPARE_RETRY = timedelta(hours=1)  # when it failed, or the set got too old
 HEARTBEAT = 30.0
 POLL = 2.0
 MAX_WAIT = 600
@@ -73,14 +80,35 @@ async def _owner(db: AsyncSession, user_id: int, action: str) -> int:
     return shared.user_id if shared is not None else user_id
 
 
+async def _prepare(db: AsyncSession, user_id: int, *, retry: bool = False) -> None:
+    """Asks the agent for the next set, if it does that. `retry`: only when none is ready and it hasn't just tried.
+    Commits."""
+    if PREPARE not in await _listening(db, user_id) or await _active(db, user_id, PREPARE):
+        return
+    if retry:
+        q = select(AgentRequest.id).where(AgentRequest.user_id == user_id, AgentRequest.action == PREPARE)
+        tried = await db.execute(q.where(AgentRequest.updated_at > utcnow() - PREPARE_RETRY).limit(1))
+        if tried.scalar_one_or_none() or await picks.has_next(db, user_id):
+            return
+    db.add(AgentRequest(user_id=user_id, action=PREPARE, status="queued"))
+    try:
+        await db.commit()
+    except IntegrityError:  # somebody else just did
+        await db.rollback()
+
+
 # ── for the apps ─────────────────────────────────────────────────────────────
+async def _ready(db: AsyncSession, owner: int, action: str) -> bool:
+    return action == "refresh-picks" and await picks.has_next(db, owner)
+
+
 async def state(db: AsyncSession, user_id: int) -> tuple[list[str], list[AgentRequest]]:
     """(actions this account can use now, the latest request for each action)."""
     usable, requests = [], []
     for action in ACTIONS:
         owner = await _owner(db, user_id, action)
         await _expire(db, owner)
-        if action in await _listening(db, owner):
+        if action in await _listening(db, owner) or await _ready(db, owner, action):
             usable.append(action)
         q = select(AgentRequest).where(AgentRequest.user_id == owner, AgentRequest.action == action)
         if r := (await db.execute(q.order_by(AgentRequest.id.desc()).limit(1))).scalar_one_or_none():
@@ -89,16 +117,18 @@ async def state(db: AsyncSession, user_id: int) -> tuple[list[str], list[AgentRe
 
 
 async def ask(db: AsyncSession, user_id: int, action: str) -> AgentRequest:
-    """Queues a request, or returns the unfinished one. Commits."""
+    """Queues a request, or returns the unfinished one. What's ready is used right away: then it's `done`. Commits."""
     user_id = await _owner(db, user_id, action)
     await _expire(db, user_id)
     if found := await _active(db, user_id, action):
         return found
-    if action not in await _listening(db, user_id):
+    ready = await _ready(db, user_id, action)
+    if not ready and action not in await _listening(db, user_id):
         raise ProblemError(409, "agent_offline", "Not available right now", "Nothing is listening for this. Try later.")
     key = f"{user_id}:{action}"
     ratelimit.check("agent-ask", key, limit=ASKS_PER_DAY, window=86400, what=f"That's {ASKS_PER_DAY} times in a day.")
-    request = AgentRequest(user_id=user_id, action=action, status="queued")
+    used = ready and await picks.use_next(db, user_id)
+    request = AgentRequest(user_id=user_id, action=action, status="done" if used else "queued")
     db.add(request)
     try:
         await db.commit()
@@ -108,6 +138,8 @@ async def ask(db: AsyncSession, user_id: int, action: str) -> AgentRequest:
             return found
         raise
     ratelimit.record("agent-ask", key)
+    if used:
+        await _prepare(db, user_id)
     return request
 
 
@@ -130,9 +162,14 @@ async def _claim(db: AsyncSession, user_id: int, actions: list[str]) -> AgentReq
     found = (await db.execute(q)).scalar_one_or_none()
     if found is None:
         return None
+    # Asked while the next set was being made: now it's ready
+    used = found.action == "refresh-picks" and await picks.use_next(db, user_id)
     take = update(AgentRequest).where(AgentRequest.id == found.id, AgentRequest.status == "queued")
-    taken = (await db.execute(take.values(status="running", updated_at=utcnow()))).rowcount
+    taken = (await db.execute(take.values(status="done" if used else "running", updated_at=utcnow()))).rowcount
     await db.commit()
+    if used:
+        await _prepare(db, user_id)
+        return None
     return found if taken else None
 
 
@@ -147,6 +184,7 @@ async def next_request(user_id: int, actions: list[str], wait: float, everyone: 
                 beat = time.monotonic()
                 await _expire(db, user_id)
                 await _heard(db, user_id, actions, everyone)
+                await _prepare(db, user_id, retry=True)
             if found := await _claim(db, user_id, actions):
                 return found
         left = end - time.monotonic()

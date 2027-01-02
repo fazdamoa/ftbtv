@@ -134,6 +134,18 @@ async def test_picks_for_everyone(client, user, admin, tmdb):
     assert "picks:family" not in await home(client, admin) and "picks:family" in await home(client, user)
 
 
+async def test_picks_for_later(client, user, tmdb):
+    await give(user, rows(MATRIX))
+    async with sessionmaker()() as db:
+        data = picks.PicksIn.model_validate(rows({"itemId": "s9001"}))
+        await picks.import_picks(db, user.id, data, later=True)
+    assert [c["id"] for c in (await home(client, user))["picks:for-you"]["items"]] == ["m603"]
+    async with sessionmaker()() as db:
+        assert await picks.use_next(db, user.id) and not await picks.use_next(db, user.id)
+        await db.commit()
+    assert [c["id"] for c in (await home(client, user))["picks:for-you"]["items"]] == ["s9001"]
+
+
 async def test_moods(client, user, admin, tmdb):
     async def give_moods(**moods):
         data = {"rows": [{"id": m.replace("_", "-"), "items": items} for m, items in moods.items()]}

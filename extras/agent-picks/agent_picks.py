@@ -10,7 +10,8 @@
 
 With --moods it fills "What do you feel like watching?" instead: a row for each mood, for everyone on the server.
 
-With --listen it does 1 to 3 whenever somebody presses "New picks" in an app. It waits for up to an hour and then ends,
+With --listen it does 1 to 3 for the "New picks" button in the apps: ftbtv keeps one set ready, so a press shows it at
+once, and asks for another. It waits for up to an hour and then ends,
 so cron starts it again with the current version. Only one runs at a time.
 
 Settings: environment variables, or a file agent-picks.conf next to this script with NAME=value lines. See README.md.
@@ -207,12 +208,14 @@ def listen(conf: dict[str, str], args: argparse.Namespace, user: str, state: Pat
             return  # the one cron started earlier is still at it
         end = time.monotonic() + LISTEN_FOR
         while time.monotonic() < end:
-            asked = ftbtv(conf, "agent-next", "refresh-picks", "--user", user, *everyone, "--wait", "300")
+            asked = ftbtv(
+                conf, "agent-next", "refresh-picks", "prepare-picks", "--user", user, *everyone, "--wait", "300"
+            )
             if not asked:
                 continue
             done = ["agent-done", str(asked["id"]), "--user", user]
             try:
-                refresh(conf, args, user, state)
+                refresh(conf, args, user, state, later=asked["action"] == "prepare-picks")
             except (Exception, SystemExit) as e:  # the details are for the log, not for the app
                 print(f"failed: {type(e).__name__}: {str(e)[:2000]}", flush=True)
                 done += ["--error", "Claude couldn't choose anything this time. Try again later."]
@@ -240,11 +243,11 @@ def main() -> None:
         refresh(conf, args, user, state)
 
 
-def refresh(conf: dict[str, str], args: argparse.Namespace, user: str, state: Path) -> None:
-    """Asks Claude once and puts the answer on Home."""
+def refresh(conf: dict[str, str], args: argparse.Namespace, user: str, state: Path, later: bool = False) -> None:
+    """Asks Claude once and puts the answer on Home, or keeps it ready for `later`."""
     min_rating = int(conf.get("MIN_RATING") or 0) or None
     everyone = is_on(conf.get("EVERYONE"))
-    print(f"--- {dt.datetime.now():%F %T} {user}{' moods' if args.moods else ''}", flush=True)
+    print(f"--- {dt.datetime.now():%F %T} {user}{' moods' if args.moods else ' next' if later else ''}", flush=True)
 
     viewing = ftbtv(conf, "export-viewing", "--user", user)
     if not viewing["watched"]:
@@ -274,6 +277,8 @@ def refresh(conf: dict[str, str], args: argparse.Namespace, user: str, state: Pa
     if not picks["rows"]:
         sys.exit("Claude returned no picks; Home still has the previous ones.")
     how = ["--moods"] if moods else ["--everyone"] if everyone else []
+    if later:
+        how.append("--next")
     result = ftbtv(conf, "import-picks", "/dev/stdin", "--user", user, *how, stdin=json.dumps(picks))
     for p in result["kept"]:
         score = f", {p['score']}" if p.get("score") else ""
