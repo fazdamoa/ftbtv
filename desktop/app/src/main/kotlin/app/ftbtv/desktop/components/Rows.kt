@@ -135,9 +135,11 @@ fun MediaRow(
     playOverlay: Boolean = false,
     menuFor: (Card) -> List<CardMenuItem> = { emptyList() },
     tag: String = "row",
+    /** On the right of the heading. */
+    trailing: @Composable () -> Unit = {},
 ) {
     Column(modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(FtSpacing.xxs)) {
-        SectionHeader(title, Modifier.padding(horizontal = horizontalPadding), onSeeAll, seeAllTag = "$tag.seeAll")
+        SectionHeader(title, Modifier.padding(horizontal = horizontalPadding), onSeeAll, seeAllTag = "$tag.seeAll", trailing = trailing)
         ScrollRow(horizontalPadding = horizontalPadding) {
             items(cards, key = { it.id }) { card ->
                 MediaCard(card, style, { onClick(card) }, Modifier.width(sizes.of(style)), playOverlay = playOverlay, menu = menuFor(card))

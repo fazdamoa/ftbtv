@@ -85,8 +85,8 @@ class LoginActions(
     val onDemo: () -> Unit = {},
 )
 
-/** The soft pink light in the corner of the signed-out screens. */
-internal fun loginGlow() = Brush.radialGradient(listOf(Color(0x33FF4D7E), Color.Transparent), radius = 900f, center = Offset(0f, 0f))
+/** The soft coral light in the corner of the signed-out screens. */
+internal fun loginGlow() = Brush.radialGradient(listOf(Color(0x33FF7059), Color.Transparent), radius = 900f, center = Offset(0f, 0f))
 
 /** Password sign-in / register with invite code, the server it's for, demo mode (debug). */
 @Composable

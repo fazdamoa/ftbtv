@@ -7,5 +7,5 @@
         <item name="android:colorAccent">@color/ft_accent</item>
     </style>
     <color name="ft_background">#FF0A0A0F</color>
-    <color name="ft_accent">#FFFF4D7E</color>
+    <color name="ft_accent">#FFFF7059</color>
 </resources>

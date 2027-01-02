@@ -61,7 +61,9 @@ fun TextStyle.inherit(): TextStyle = copy(color = Color.Unspecified)
 private val ButtonShape = RoundedCornerShape(8.dp)
 
 /**
- * The one button style of the TV UI: translucent "glass" at rest, solid pink with dark text when focused (the focus
+ * Things with text on them don't grow when focused: enlarged letters look soft on a TV, and the fill already shows it.
+ *
+ * The one button style of the TV UI: translucent "glass" at rest, solid coral with dark text when focused (the focus
  * position must be obvious from across the room). [primary] gives a brighter resting state.
  */
 @Composable
@@ -89,7 +91,7 @@ fun TvButton(
             disabledContainerColor = TvColors.Glass.copy(alpha = 0.08f),
             disabledContentColor = FtColors.TextTertiary,
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
     ) {
         Row(
             Modifier.padding(
@@ -124,7 +126,7 @@ fun TvIconButton(icon: ImageVector, contentDescription: String, onClick: () -> U
     }
 }
 
-/** Filter/sort chip. Selected: light fill; focused: solid pink. */
+/** Filter/sort chip. Selected: light fill; focused: solid coral. */
 @Composable
 fun TvChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
@@ -137,7 +139,7 @@ fun TvChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modif
             focusedContainerColor = TvColors.FocusFill,
             focusedContentColor = TvColors.OnFocus,
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
     ) {
         Text(text, Modifier.padding(horizontal = FtSpacing.l, vertical = FtSpacing.xs + FtSpacing.xxs), style = TvType.label.inherit(), maxLines = 1)
     }
@@ -245,7 +247,7 @@ fun SidePanel(title: String, modifier: Modifier = Modifier, subtitle: String? = 
     }
 }
 
-/** A focusable row in side panels and settings. Focus = pink fill. */
+/** A focusable row in side panels and settings. Focus = coral fill. */
 @Composable
 fun PanelRow(
     onClick: () -> Unit,
@@ -265,7 +267,7 @@ fun PanelRow(
             focusedContainerColor = if (enabled) TvColors.FocusFill else FtColors.SurfaceHighlight,
             focusedContentColor = if (enabled) TvColors.OnFocus else FtColors.TextSecondary,
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
     ) { Box(Modifier.padding(contentPadding), content = content) }
 }
 

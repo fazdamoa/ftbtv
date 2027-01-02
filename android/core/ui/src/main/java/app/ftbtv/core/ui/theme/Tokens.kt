@@ -5,7 +5,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -25,10 +24,10 @@ object FtColors {
     val SurfaceHighlight = Color(0xFF262633)
     val Outline = Color(0xFF34343F)
 
-    /** Pink accent (the logo's pink end): focus rings, primary buttons, progress. */
-    val Accent = Color(0xFFFF4D7E)
-    val AccentDim = Color(0xFFC2365E)
-    val OnAccent = Color(0xFF1F0710)
+    /** Coral accent (the middle of the logo's orange to pink): focus rings, primary buttons, progress. */
+    val Accent = Color(0xFFFF7059)
+    val AccentDim = Color(0xFFBF4630)
+    val OnAccent = Color(0xFF240A05)
 
     /** Secondary accent (badges like "In library", HDR chips). */
     val Teal = Color(0xFF4FD1C5)
@@ -37,7 +36,7 @@ object FtColors {
     val TextSecondary = Color(0xFFA6A6B4)
     val TextTertiary = Color(0xFF6E6E7C)
 
-    val Error = Color(0xFFFF6B6B)
+    val Error = Color(0xFFFF5468)
     val Success = Color(0xFF5BD68A)
     val Warning = Color(0xFFFFB454)
 
@@ -87,13 +86,13 @@ object FtShapes {
 }
 
 /**
- * Type scale. System sans-serif (no bundled fonts to keep the APK small); hierarchy comes from weight and size.
+ * Type scale. [FtFont] everywhere (one 60 KB file with all weights); hierarchy comes from weight and size.
  * The TV theme has its own scale for these styles (`TvType`).
  */
 @Immutable
 object FtType {
-    private val base = TextStyle(fontFamily = FontFamily.SansSerif, color = FtColors.TextPrimary)
-    val heroTitle = base.copy(fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.Black, letterSpacing = (-0.5).sp)
+    private val base = TextStyle(fontFamily = FtFont, color = FtColors.TextPrimary)
+    val heroTitle = base.copy(fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp)
     val display = base.copy(fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
     val headline = base.copy(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
     val title = base.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)

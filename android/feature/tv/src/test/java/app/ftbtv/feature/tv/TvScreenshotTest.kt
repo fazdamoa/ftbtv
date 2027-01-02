@@ -164,6 +164,17 @@ class TvScreenshotTest {
         DetailContent(TvSamples.show.copy(item = item.copy(cast = cast)), DetailActions())
     }
 
+    @Test fun home_moods() = shot("tv_03i_home_moods", settleMs = 2_000) { MoodsShot(null, "horror") }
+
+    @Test fun home_moodOpen() = shot("tv_03j_home_mood_open", settleMs = 2_000) { MoodsShot("horror", "horror") }
+
+    @Test fun home_newPicks() = shot("tv_03k_home_new_picks", settleMs = 2_000) { MoodsShot(null, "new-picks") }
+
+    @androidx.compose.runtime.Composable
+    private fun MoodsShot(open: String?, focus: String) = WithRail(TopDest.Home) {
+        HomeContent(TvSamples.homeWithMoods(open), {}, {}, {}, {}, initialFocusKey = FocusKeys.card("moods", focus))
+    }
+
     @Test fun home_cardFocused() = shot("tv_03_home_card_focused") {
         val row = TvSamples.home.rows.first { it.items.size >= 4 && it.style == app.ftbtv.core.model.RowStyle.Poster }
         WithRail(TopDest.Home) { HomeContent(TvSamples.home, {}, {}, {}, {}, initialFocusKey = FocusKeys.card(row.id, row.items[2].id)) }

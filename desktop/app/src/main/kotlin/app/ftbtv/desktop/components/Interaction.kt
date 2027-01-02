@@ -89,7 +89,7 @@ fun rememberHoverFocus(source: MutableInteractionSource): HoverFocus {
     return HoverFocus(hovered, focused)
 }
 
-/** The pink keyboard-focus ring (Tab navigation). */
+/** The coral keyboard-focus ring (Tab navigation). */
 fun Modifier.focusRing(focused: Boolean, shape: Shape, width: androidx.compose.ui.unit.Dp = 2.dp): Modifier =
     if (focused) border(width, FtColors.Accent, shape) else this
 

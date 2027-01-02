@@ -23,10 +23,10 @@ router = APIRouter()
 CSRF_COOKIE = "ftbtv_join_csrf"
 
 _CSS = """
-:root{color-scheme:dark;--bg:#0a0a0f;--fg:#ececf1;--muted:#a0a0ab;--card:#16161e;--line:#2a2a34;--accent:#ff4d7e;
---accent-fg:#1f0710;--err:#f97066;--ok:#47cd89}
+:root{color-scheme:dark;--bg:#0a0a0f;--fg:#ececf1;--muted:#a0a0ab;--card:#16161e;--line:#2a2a34;--accent:#ff7059;
+--accent-fg:#240a05;--err:#ff5468;--ok:#47cd89}
 @media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6f6f8;--fg:#16161a;--muted:#5d5d66;--card:#fff;
---line:#dcdce3;--accent:#c2365e;--accent-fg:#fff;--err:#b42318;--ok:#067647}}
+--line:#dcdce3;--accent:#bf4630;--accent-fg:#fff;--err:#b42318;--ok:#067647}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:440px;margin:0 auto;padding:28px 16px 40px}

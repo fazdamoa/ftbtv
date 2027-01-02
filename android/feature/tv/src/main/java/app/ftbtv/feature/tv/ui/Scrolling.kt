@@ -66,16 +66,18 @@ suspend fun LazyListState.restSection(index: Int, bottomMarginPx: Float) {
     animateScrollBy(item.offset + item.size - (layoutInfo.viewportEndOffset - bottomMarginPx))
 }
 
-/** Scrolls so that the row with item [key] starts [topPx] below the top of the screen. */
-suspend fun LazyGridState.restRow(key: Any, topPx: Float) {
-    repeat(FIND_FRAMES) {
-        val item = layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }
-        if (item != null) {
-            animateScrollBy(item.offset.y - topPx)
-            return
-        }
-        withFrameNanos { }
+/** Scrolls so that the row with grid item [index] starts [topPx] below the top of the screen. */
+suspend fun LazyGridState.restRow(index: Int, topPx: Float) {
+    for (frame in 1..FIND_FRAMES) if (layoutInfo.visibleItemsInfo.isEmpty()) withFrameNanos { } // not laid out yet
+    fun find() = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+    if (find() == null) {
+        // Focus can land on a row that's still off screen: bring it in first (three quarters down, clear of the
+        // grid's padding).
+        val below = index > (layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0)
+        scrollToItem(index, if (below) -layoutInfo.viewportSize.height * 3 / 4 else 0)
     }
+    val item = find() ?: return
+    animateScrollBy(item.offset.y - topPx)
 }
 
 /** Back to the top of the grid; if item [key] doesn't fit on the screen from there, just far enough down to show it. */

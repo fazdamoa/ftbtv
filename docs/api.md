@@ -182,7 +182,7 @@ random string, stored hashed (SHA-256), 90-day sliding expiry. A revoked or disa
 
 | Method & path | Response |
 |---|---|
-| `GET /v1/moods` | `{ "moods": [{ "id": str, "name": str }] }`, those with titles, in order. Show the question above the `picks:<id>` rows; nothing when empty. |
+| `GET /v1/moods` | `{ "moods": [{ "id": str, "name": str }] }`, those with titles, in order. Show the question above the first `picks:<id>` row; nothing when empty. |
 | `GET /v1/moods/{id}` | `{ "id": str, "name": str, "items": [Card] }`, minus what this account has watched, so `items` can be empty. Answers from what's stored. 404 `not_found` nothing prepared. |
 
 ## Agent

@@ -1,0 +1,2 @@
+{ "actions": ["refresh-picks", "something-new"],
+  "requests": [{ "id": 12, "action": "refresh-picks", "status": "failed", "message": "Try again later." }] }

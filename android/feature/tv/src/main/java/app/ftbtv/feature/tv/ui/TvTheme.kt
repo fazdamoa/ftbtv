@@ -14,22 +14,22 @@ import app.ftbtv.core.ui.theme.FtColors
 import app.ftbtv.core.ui.theme.FtType
 
 /**
- * 10-ft type scale for the 960x540 dp TV viewport. Body copy 13 sp, nothing
- * under 10 sp. Secondary text uses solid greys, not alpha: translucent text over a backdrop looks soft on a TV.
+ * 10-ft type scale for the 960x540 dp TV viewport. Body copy 14 sp, nothing
+ * under 11 sp. Android TV draws the interface at 1080p and a 4K TV stretches it, so small or thin text looks soft. Secondary text uses solid greys, not alpha: translucent text over a backdrop looks soft on a TV.
  */
 @Immutable
 object TvType {
     val hero = FtType.heroTitle.copy(fontSize = 34.sp, lineHeight = 38.sp)
     val display = FtType.display.copy(fontSize = 26.sp, lineHeight = 30.sp)
     val headline = FtType.headline.copy(fontSize = 20.sp, lineHeight = 26.sp)
-    val title = FtType.title.copy(fontSize = 16.sp, lineHeight = 21.sp)
-    val rowTitle = FtType.rowTitle.copy(fontSize = 15.sp, lineHeight = 20.sp)
-    val body = FtType.body.copy(fontSize = 13.sp, lineHeight = 19.sp, color = TvColors.TextBody)
-    val bodyStrong = FtType.bodyStrong.copy(fontSize = 13.sp, lineHeight = 18.sp)
-    val label = FtType.label.copy(fontSize = 12.sp, lineHeight = 16.sp)
-    val caption = FtType.caption.copy(fontSize = 11.sp, lineHeight = 15.sp)
-    val badge = FtType.badge.copy(fontSize = 10.sp, lineHeight = 13.sp)
-    val meta = FtType.label.copy(fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium, color = TvColors.TextMeta)
+    val title = FtType.title.copy(fontSize = 17.sp, lineHeight = 22.sp)
+    val rowTitle = FtType.rowTitle.copy(fontSize = 17.sp, lineHeight = 22.sp)
+    val body = FtType.body.copy(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = TvColors.TextBody)
+    val bodyStrong = FtType.bodyStrong.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+    val label = FtType.label.copy(fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp)
+    val caption = FtType.caption.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium)
+    val badge = FtType.badge.copy(fontSize = 11.sp, lineHeight = 14.sp)
+    val meta = FtType.label.copy(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp, color = TvColors.TextMeta)
 }
 
 /** TV-only dimensions on top of the shared tokens. */

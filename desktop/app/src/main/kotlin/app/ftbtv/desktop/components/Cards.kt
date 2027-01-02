@@ -85,7 +85,7 @@ fun cardTexts(card: Card): Pair<String, String?> {
 }
 
 /**
- * Poster (2:3) or landscape (16:9) card. Hover/focus: lifts, scales and gets the pink outline; [playOverlay] adds a
+ * Poster (2:3) or landscape (16:9) card. Hover/focus: lifts, scales and gets the coral outline; [playOverlay] adds a
  * play button on hover. [menu] items appear on right-click and behind a "⋮" button on hover. The caller sets the
  * width through [modifier] (rows: `width(sizes.poster)`, grids: `fillMaxWidth()`).
  */
@@ -173,7 +173,7 @@ fun CardFlag(card: Card, modifier: Modifier = Modifier) {
     }
 }
 
-/** The pink round play button used on hover overlays and the hero. */
+/** The coral round play button used on hover overlays and the hero. */
 @Composable
 fun PlayCircle(modifier: Modifier = Modifier, size: Dp = 52.dp) {
     Box(modifier.size(size).shadow(10.dp, CircleShape).clip(CircleShape).background(FtColors.Accent), contentAlignment = Alignment.Center) {

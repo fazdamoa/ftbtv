@@ -191,6 +191,20 @@ class MobileScreenshotTest {
         HomeContent(HomeUiState(loading = false, hero = emptyList(), rows = home.rows.filter { it.id in ids }), CastState.DevicesAvailable, HomeActions())
     }
 
+    @Test fun home_moods() = shot("phone_02m_home_moods") {
+        val api = app.ftbtv.core.data.fake.FakeFtbtvApi(latencyMs = 0)
+        val state = kotlinx.coroutines.runBlocking {
+            val rows = api.home().rows.filter { it.id.startsWith("picks:") || it.id == "watchlist" }
+            val m = api.mood("horror")
+            HomeUiState(
+                loading = false,
+                rows = listOf(app.ftbtv.core.model.Row("moods", "What do you feel like watching?"), app.ftbtv.core.model.Row("mood:horror", m.name, items = m.items)) + rows,
+                moods = api.moods().moods, openMood = "horror", canRefreshPicks = true,
+            )
+        }
+        HomeContent(state, CastState.DevicesAvailable, HomeActions())
+    }
+
     @Test fun home_loading() = shot("mobile_home_loading") {
         HomeContent(HomeUiState(loading = true), CastState.NoDevices, HomeActions())
     }

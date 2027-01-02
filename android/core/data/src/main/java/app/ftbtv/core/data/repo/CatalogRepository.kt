@@ -9,6 +9,10 @@ import app.ftbtv.core.model.ItemDetail
 import app.ftbtv.core.model.PersonDetail
 import app.ftbtv.core.model.LibrarySort
 import app.ftbtv.core.model.ListsResponse
+import app.ftbtv.core.model.AgentRequest
+import app.ftbtv.core.model.AgentResponse
+import app.ftbtv.core.model.Mood
+import app.ftbtv.core.model.MoodResponse
 import app.ftbtv.core.model.MdbList
 import app.ftbtv.core.model.MediaType
 import app.ftbtv.core.model.Paged
@@ -34,6 +38,11 @@ class CatalogRepository(
     suspend fun season(showId: String, number: Int): SeasonResponse = api.season(showId, number)
     suspend fun watchlist(page: Int): Paged<Card> = api.watchlist(page)
     suspend fun follows(): List<Card> = api.follows()
+
+    suspend fun moods(): List<Mood> = api.moods().moods
+    suspend fun mood(id: String): MoodResponse = api.mood(id)
+    suspend fun agent(): AgentResponse = api.agent()
+    suspend fun askAgent(action: String): AgentRequest = api.askAgent(action)
 
     suspend fun lists(): ListsResponse = api.lists()
     suspend fun searchLists(query: String): List<MdbList> = api.searchLists(query).items

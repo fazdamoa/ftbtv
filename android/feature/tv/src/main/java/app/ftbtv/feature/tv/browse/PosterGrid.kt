@@ -80,7 +80,12 @@ fun PosterGrid(
         when {
             focusedRow == NO_FOCUS -> Unit
             focusedRow <= 0 -> gridState.restTop(key, with(density) { FtSpacing.s.toPx() })
-            key != null -> gridState.restRow(key, with(density) { RowTop.toPx() })
+            key != null -> {
+                // Items come after the header's, and how many those are only the grid knows.
+                val headers = gridState.layoutInfo.visibleItemsInfo
+                    .firstNotNullOfOrNull { v -> items.indexOfFirst { it.id == v.key }.takeIf { it >= 0 }?.let { v.index - it } } ?: 0
+                gridState.restRow(headers + focusedIndex, with(density) { RowTop.toPx() })
+            }
         }
     }
     CompositionLocalProvider(LocalHeaderFocused provides { focusedIndex = HEADER }) { PageScroll { LazyVerticalGrid(

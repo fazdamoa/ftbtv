@@ -23,7 +23,12 @@ from app.deps import ProblemError
 router = APIRouter()
 
 WEB_DIR = Path(__file__).parent / "static" / "web"
-_TYPES = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".txt": "text/plain"}
+_TYPES = {
+    ".js": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".txt": "text/plain",
+    ".ttf": "font/ttf",
+}
 
 
 def _scan() -> tuple[str, dict[str, Path]]:

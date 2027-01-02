@@ -274,7 +274,7 @@ private fun ToggleRow(title: String, subtitle: String?, on: Boolean, onClick: ()
     }
 }
 
-/** Thin bar in the row's content colour (stays visible on the pink focus fill). */
+/** Thin bar in the row's content colour (stays visible on the coral focus fill). */
 @Composable
 private fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     val c = contentColor()
@@ -306,7 +306,7 @@ internal fun updateRow(u: UpdateCheck, i: UpdateProgress): UpdateRowUi = when (i
     }
 }
 
-/** Pill switch drawn with the row's content color so it stays visible on the pink focus fill. */
+/** Pill switch drawn with the row's content color so it stays visible on the coral focus fill. */
 @Composable
 internal fun Toggle(on: Boolean) {
     val c = contentColor()

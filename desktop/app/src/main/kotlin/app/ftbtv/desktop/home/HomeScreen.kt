@@ -50,7 +50,11 @@ import app.ftbtv.desktop.components.CardMenuItem
 import app.ftbtv.desktop.components.CardSizes
 import app.ftbtv.desktop.components.CardStyle
 import app.ftbtv.desktop.components.ContentWidth
+import app.ftbtv.desktop.components.FtChip
 import app.ftbtv.desktop.components.FtIconButton
+import app.ftbtv.desktop.components.FtTextLink
+import app.ftbtv.desktop.components.ScrollRow
+import app.ftbtv.desktop.components.SectionHeader
 import app.ftbtv.desktop.components.FtScrollbarStyle
 import app.ftbtv.desktop.components.Gutter
 import app.ftbtv.desktop.components.MaxContentWidth
@@ -71,6 +75,9 @@ class HomeCardActions(
     /** The movie or whole show leaves Continue watching / Next up until it's watched again. */
     val onStopWatching: (Card) -> Unit = {},
     val onMessageShown: () -> Unit = {},
+    /** "What do you feel like watching?": opens or closes one. */
+    val onMood: (String) -> Unit = {},
+    val onNewPicks: () -> Unit = {},
 )
 
 @Composable
@@ -87,7 +94,7 @@ fun HomeScreen(onOpen: (Card) -> Unit, onPlay: (Card) -> Unit = {}, onSeeAll: (R
         onRefresh = vm::refresh,
         details = details,
         onNeedDetail = vm::loadDetail,
-        cardActions = HomeCardActions(vm::markWatched, vm::stopWatching, vm::messageShown),
+        cardActions = HomeCardActions(vm::markWatched, vm::stopWatching, vm::messageShown, vm::toggleMood, vm::newPicks),
         title = if (myList) "My list" else null,
         emptyTitle = if (myList) "Your list is empty" else "Nothing here yet",
         emptyMessage = if (myList) "Add titles to your watchlist or follow a show. What you watch shows up here too."
@@ -151,7 +158,11 @@ fun HomeContent(
                     }
                     items(state.rows, key = { it.id }) { row ->
                         ContentWidth {
-                            HomeRow(row, sizes, onOpen, onPlay, onSeeAll, cardActions)
+                            if (row.id == RowIds.MOODS) MoodButtons(row.title, state, cardActions.onMood)
+                            else HomeRow(
+                                row, sizes, onOpen, onPlay, onSeeAll, cardActions,
+                                newPicks = state.canRefreshPicks && row.id == state.firstPicksRow, choosing = state.choosingPicks,
+                            )
                         }
                     }
                 }
@@ -172,7 +183,20 @@ fun HomeContent(
 }
 
 @Composable
-private fun HomeRow(row: Row, sizes: CardSizes, onOpen: (Card) -> Unit, onPlay: (Card) -> Unit, onSeeAll: (Row) -> Unit, actions: HomeCardActions) {
+private fun MoodButtons(title: String, state: HomeUiState, onMood: (String) -> Unit) {
+    Column(Modifier.testTag("row:moods"), verticalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
+        SectionHeader(title, Modifier.padding(horizontal = Gutter))
+        ScrollRow(horizontalPadding = Gutter, spacing = FtSpacing.s) {
+            items(state.moods, key = { it.id }) { m -> FtChip(m.name, m.id == state.openMood, { onMood(m.id) }) }
+        }
+    }
+}
+
+@Composable
+private fun HomeRow(
+    row: Row, sizes: CardSizes, onOpen: (Card) -> Unit, onPlay: (Card) -> Unit, onSeeAll: (Row) -> Unit, actions: HomeCardActions,
+    newPicks: Boolean, choosing: Boolean,
+) {
     val direct = playsDirectly(row.id)
     MediaRow(
         title = row.title,
@@ -185,6 +209,10 @@ private fun HomeRow(row: Row, sizes: CardSizes, onOpen: (Card) -> Unit, onPlay: 
         playOverlay = direct,
         menuFor = { card -> cardMenu(row, card, onOpen, onPlay, actions) },
         tag = "row:${row.id}",
+        trailing = {
+            if (newPicks && choosing) Text("Choosing…", style = FtType.label.copy(color = FtColors.TextSecondary))
+            else if (newPicks) FtTextLink("New picks", actions.onNewPicks)
+        },
     )
 }
 

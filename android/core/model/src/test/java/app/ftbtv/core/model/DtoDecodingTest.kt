@@ -155,6 +155,14 @@ class DtoDecodingTest {
         assertEquals(1 to 3, ItemIds.seasonEpisodeOf("s1399:1:3"))
     }
 
+    @Test fun moodsAndAgent() {
+        assertEquals(Mood("sci-fi", "Science fiction"), decode<MoodsResponse>("moods.json").moods[1])
+        assertEquals("Horror", decode<MoodResponse>("mood.json").name)
+        val a = decode<AgentResponse>("agent.json")
+        assertEquals(AgentRequest(12, AgentRequest.REFRESH_PICKS, "failed", "Try again later."), a.requests[0])
+        assertFalse(a.requests[0].unfinished || a.requests[0].done)
+    }
+
     @Test fun lists() {
         val r = decode<ListsResponse>("lists.json")
         assertTrue(r.available); assertEquals(10, r.max)

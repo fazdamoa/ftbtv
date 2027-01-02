@@ -16,10 +16,17 @@ import app.ftbtv.core.model.Genre
 import app.ftbtv.core.model.LibrarySort
 import app.ftbtv.core.model.MediaType
 import app.ftbtv.core.model.Row
+import app.ftbtv.core.model.AgentRequest
+import app.ftbtv.core.model.AgentResponse
+import app.ftbtv.core.model.Mood
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -48,7 +55,26 @@ data class HomeUiState(
     val refreshing: Boolean = false,
     /** One-shot message (e.g. a card action failed). */
     val message: String? = null,
-)
+    /** The buttons of the [RowIds.MOODS] row; the open one's titles are the row below it. */
+    val moods: List<Mood> = emptyList(),
+    val openMood: String? = null,
+    /** New titles for the picks rows can be asked for. */
+    val canRefreshPicks: Boolean = false,
+    /** They were asked for and aren't there yet. */
+    val choosingPicks: Boolean = false,
+) {
+    /** The row that gets the "New picks" button. */
+    val firstPicksRow: String? get() = rows.firstOrNull { it.id.startsWith(RowIds.PICKS_PREFIX) }?.id
+}
+
+/** Puts the moods (and the open one's titles) above the first picks row, or else below Continue watching and Next up. */
+internal fun withMoods(rows: List<Row>, show: Boolean, open: Row?): List<Row> {
+    val plain = rows.filterNot { it.id == RowIds.MOODS || it.id.startsWith(RowIds.MOOD_PREFIX) }
+    if (!show) return plain
+    val picks = plain.indexOfFirst { it.id.startsWith(RowIds.PICKS_PREFIX) }
+    val at = if (picks >= 0) picks else plain.count { it.id == RowIds.CONTINUE || it.id == RowIds.NEXT_UP }
+    return plain.take(at) + listOfNotNull(Row(RowIds.MOODS, "What do you feel like watching?"), open) + plain.drop(at)
+}
 
 /** Rows you can take titles off ("Stop watching" / "Remove"): hold OK, long-press or right-click. */
 fun Row.hasCardActions(): Boolean = id == RowIds.CONTINUE || id == RowIds.NEXT_UP || id == RowIds.UPCOMING
@@ -71,6 +97,8 @@ fun Row.removeLabel(card: Card): String = when {
 class HomeViewModel(
     private val catalog: CatalogRepository,
     changes: DataChanges,
+    /** Home itself, with the moods and New picks; false for My list. */
+    private val isHome: Boolean = true,
     private val source: suspend () -> app.ftbtv.core.model.HomeResponse = { catalog.home() },
 ) : ViewModel() {
     private val _state = MutableStateFlow(HomeUiState())
@@ -107,14 +135,120 @@ class HomeViewModel(
         _state.update { if (quiet && it.rows.isNotEmpty()) it.copy(refreshing = true) else it.copy(loading = true, error = null) }
         job = viewModelScope.launch {
             try {
+                val extras = if (isHome) async { extras() } else null
                 val home = source()
-                _state.value = HomeUiState(loading = false, hero = home.hero, rows = home.rows)
+                val x = extras?.await()
+                _state.update { s ->
+                    val open = x?.openRow
+                    s.copy(
+                        loading = false, refreshing = false, error = null, hero = home.hero,
+                        rows = withMoods(home.rows, x?.moods?.isNotEmpty() == true, open),
+                        moods = x?.moods.orEmpty(), openMood = open?.id?.removePrefix(RowIds.MOOD_PREFIX),
+                        canRefreshPicks = x?.agent?.actions?.contains(AgentRequest.REFRESH_PICKS) == true,
+                    )
+                }
+                if (x?.agent?.picks?.unfinished == true) followPicks()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
                 _state.update { it.copy(loading = false, refreshing = false, error = if (it.rows.isEmpty()) e.apiError.userMessage else null) }
             }
         }
+    }
+
+    private class Extras(val moods: List<Mood>, val openRow: Row?, val agent: AgentResponse?)
+
+    /** What Home can do without: an older server doesn't have it, and a slow answer mustn't hold up the rows. */
+    private suspend fun extras(): Extras = coroutineScope {
+        val moods = async { orNull { catalog.moods() } }
+        val agent = async { orNull { catalog.agent() } }
+        val open = _state.value.openMood?.let { id -> async { orNull { moodRow(id) } } }
+        Extras(moods.await().orEmpty(), open?.await(), agent.await())
+    }
+
+    private suspend fun <T> orNull(block: suspend () -> T): T? = try {
+        withTimeoutOrNull(EXTRAS_TIMEOUT_MS) { block() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Throwable) {
+        null
+    }
+
+    private suspend fun moodRow(id: String): Row? =
+        catalog.mood(id).let { m -> Row(RowIds.MOOD_PREFIX + m.id, m.name, items = m.items) }.takeIf { it.items.isNotEmpty() }
+
+    private var moodJob: Job? = null
+
+    /** Shows a mood's titles below the buttons; the open one again closes it. */
+    fun toggleMood(id: String) {
+        moodJob?.cancel()
+        val open = if (_state.value.openMood == id) null else id
+        _state.update { it.copy(openMood = open, rows = if (open == null) withMoods(it.rows, true, null) else it.rows) }
+        if (open == null) return
+        moodJob = viewModelScope.launch {
+            try {
+                val row = moodRow(id)
+                _state.update {
+                    it.copy(
+                        rows = withMoods(it.rows, true, row), openMood = id.takeIf { row != null },
+                        message = if (row == null) "You've seen all of these. There are new ones tomorrow." else it.message,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                _state.update { it.copy(openMood = null, rows = withMoods(it.rows, true, null), message = e.apiError.userMessage) }
+            }
+        }
+    }
+
+    private var picksJob: Job? = null
+
+    /** "New picks": usually a set is ready and Home shows it at once; otherwise this waits for it. */
+    fun newPicks() {
+        if (_state.value.choosingPicks) return
+        _state.update { it.copy(choosingPicks = true) }
+        viewModelScope.launch {
+            try {
+                if (catalog.askAgent(AgentRequest.REFRESH_PICKS).done) picksArrived()
+                else {
+                    _state.update { it.copy(message = "Choosing new titles. This takes about a minute.") }
+                    followPicks()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                _state.update { it.copy(choosingPicks = false, message = e.apiError.userMessage) }
+            }
+        }
+    }
+
+    private fun followPicks() {
+        if (picksJob?.isActive == true) return
+        _state.update { it.copy(choosingPicks = true) }
+        picksJob = viewModelScope.launch {
+            while (true) {
+                delay(PICKS_POLL_MS)
+                val agent = orNull { catalog.agent() } ?: continue // offline for a moment
+                val r = agent.picks
+                if (r?.unfinished == true) continue
+                if (r?.done == true) picksArrived()
+                else _state.update { it.copy(choosingPicks = false, message = r?.message ?: "That didn't work. Try again later.") }
+                return@launch
+            }
+        }
+    }
+
+    private fun picksArrived() {
+        _state.update { it.copy(choosingPicks = false, message = "New picks are here") }
+        refresh()
+    }
+
+    private val AgentResponse.picks get() = requests.firstOrNull { it.action == AgentRequest.REFRESH_PICKS }
+
+    private companion object {
+        const val EXTRAS_TIMEOUT_MS = 4_000L
+        const val PICKS_POLL_MS = 3_000L
     }
 
     /** Long-press on a Continue watching / Next up card: mark that episode or movie watched (Next up moves on). */
@@ -131,7 +265,7 @@ class HomeViewModel(
         val gone: (Card) -> Boolean = if (wholeTitle) { c -> titleOf(c.id) == titleOf(card.id) } else { c -> c.id == card.id }
         val before = _state.value
         _state.update { s ->
-            s.copy(rows = s.rows.map { r -> if (r.hasCardActions()) r.copy(items = r.items.filterNot(gone)) else r }.filter { it.items.isNotEmpty() })
+            s.copy(rows = s.rows.map { r -> if (r.hasCardActions()) r.copy(items = r.items.filterNot(gone)) else r }.filter { it.items.isNotEmpty() || it.id == RowIds.MOODS })
         }
         viewModelScope.launch {
             try {

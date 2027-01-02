@@ -60,6 +60,71 @@ class ViewModelsTest {
         assertTrue(vm.state.value.rows.size >= 8)
     }
 
+    @Test fun home_moodsOpenAndClose() = runTest(dispatcher) {
+        val vm = HomeViewModel(catalog, changes)
+        advanceUntilIdle()
+        fun ids() = vm.state.value.rows.map { it.id }
+        val at = ids().indexOf(RowIds.MOODS)
+        assertEquals("picks:for-you", ids()[at + 1])
+        vm.toggleMood("horror"); advanceUntilIdle()
+        assertEquals("mood:horror", ids()[at + 1])
+        vm.toggleMood("comedy"); advanceUntilIdle()
+        assertEquals("mood:comedy", ids()[at + 1])
+        assertEquals("picks:for-you", ids()[at + 2])
+        vm.refresh(); advanceUntilIdle()
+        assertEquals("mood:comedy", ids()[at + 1]) // still open
+        assertEquals("comedy", vm.state.value.openMood)
+        vm.toggleMood("comedy"); advanceUntilIdle()
+        assertEquals("picks:for-you", ids()[at + 1])
+        assertTrue(HomeViewModel(catalog, changes, isHome = false) { catalog.myList() }.also { advanceUntilIdle() }.state.value.rows.none { it.id == RowIds.MOODS })
+    }
+
+    @Test fun home_newPicks() = runTest(dispatcher) {
+        val vm = HomeViewModel(catalog, changes)
+        advanceUntilIdle()
+        fun picks() = vm.state.value.rows.first { it.id == vm.state.value.firstPicksRow }.items.map { it.id }
+        val before = picks()
+        assertTrue(vm.state.value.canRefreshPicks)
+        vm.newPicks(); advanceUntilIdle()
+        assertTrue(picks() != before)
+        assertFalse(vm.state.value.choosingPicks)
+        assertEquals("New picks are here", vm.state.value.message)
+    }
+
+    @Test fun home_newPicks_waitsUntilTheyreReady() = runTest(dispatcher) {
+        var status = "queued"
+        val slow = object : app.ftbtv.core.data.api.FtbtvApi by api {
+            override suspend fun askAgent(action: String) = app.ftbtv.core.model.AgentRequest(1, action, status)
+            override suspend fun agent() = app.ftbtv.core.model.AgentResponse(listOf("refresh-picks"), listOf(app.ftbtv.core.model.AgentRequest(1, "refresh-picks", status, "No luck.".takeIf { status == "failed" })))
+        }
+        status = "done"
+        val vm = HomeViewModel(CatalogRepository(slow, changes), changes)
+        advanceUntilIdle()
+        status = "queued"
+        vm.newPicks(); advanceTimeBy(10_000)
+        assertTrue(vm.state.value.choosingPicks)
+        status = "failed"; advanceUntilIdle()
+        assertFalse(vm.state.value.choosingPicks)
+        assertEquals("No luck.", vm.state.value.message)
+        status = "queued"
+        val later = HomeViewModel(CatalogRepository(slow, changes), changes) // opened while it's busy
+        advanceTimeBy(5_000)
+        assertTrue(later.state.value.choosingPicks)
+        status = "done"; advanceUntilIdle()
+        assertFalse(later.state.value.choosingPicks)
+    }
+
+    @Test fun home_withoutMoodsOnAnOlderServer() = runTest(dispatcher) {
+        val old = object : app.ftbtv.core.data.api.FtbtvApi by api {
+            override suspend fun moods(): app.ftbtv.core.model.MoodsResponse = error("404")
+            override suspend fun agent(): app.ftbtv.core.model.AgentResponse = error("404")
+        }
+        val s = HomeViewModel(CatalogRepository(old, changes), changes).also { advanceUntilIdle() }.state.value
+        assertTrue(s.rows.size >= 8 && s.rows.none { it.id == RowIds.MOODS })
+        assertFalse(s.canRefreshPicks)
+        assertEquals(null, s.error)
+    }
+
     @Test fun home_stopWatchingAndMarkWatched() = runTest(dispatcher) {
         val vm = HomeViewModel(catalog, changes)
         advanceUntilIdle()

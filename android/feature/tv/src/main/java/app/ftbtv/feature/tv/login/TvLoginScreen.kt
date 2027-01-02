@@ -85,7 +85,7 @@ fun LoginContent(
     }
 }
 
-/** Near-black with a soft pink light: the backdrop of the signed-out screens. */
+/** Near-black with a soft coral light: the backdrop of the signed-out screens. */
 @Composable
 internal fun TvLoginBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(

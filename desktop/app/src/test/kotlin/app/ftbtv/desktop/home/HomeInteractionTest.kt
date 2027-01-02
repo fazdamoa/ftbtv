@@ -18,10 +18,13 @@ import javax.imageio.ImageIO
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import app.ftbtv.core.model.Card
+import app.ftbtv.core.model.Mood
+import app.ftbtv.core.model.Row
 import app.ftbtv.core.model.RowIds
 import app.ftbtv.core.ui.nav.Route
 import app.ftbtv.core.ui.theme.FtTheme
@@ -70,6 +73,29 @@ class HomeInteractionTest {
 
     /** Hover: card lifts with the gold outline + play overlay, row arrows appear (written as home_hover.png). */
     @OptIn(coil3.annotation.ExperimentalCoilApi::class)
+    @Test fun moodsAndNewPicks() = runDesktopComposeUiTest(1280, 800) {
+        val picks = home.rows.first { it.id == "picks:for-you" }
+        val asked = mutableListOf<String>()
+        val state = home.copy(
+            hero = emptyList(),
+            rows = listOf(Row(RowIds.MOODS, "What do you feel like watching?"), Row("mood:horror", "Horror", items = picks.items.reversed()), picks),
+            moods = listOf(Mood("action", "Action"), Mood("comedy", "Comedy"), Mood("horror", "Horror")), openMood = "horror", canRefreshPicks = true,
+        )
+        setContent {
+            CompositionLocalProvider(
+                LocalInspectionMode provides true,
+                LocalAsyncImagePreviewHandler provides PreviewImages.handler(File("build/screenshot-images")),
+            ) {
+                FtTheme { HomeContent(state, cardActions = HomeCardActions(onMood = { asked += it }, onNewPicks = { asked += "new" })) }
+            }
+        }
+        onNodeWithText("Comedy").performClick()
+        onNodeWithText("New picks").performClick()
+        assertEquals(listOf("comedy", "new"), asked)
+        Screenshots.dir.mkdirs()
+        ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(Screenshots.dir, "home_moods.png"))
+    }
+
     @Test fun hoverHighlightsCardAndShowsRowArrows() = runDesktopComposeUiTest(1280, 800) {
         setContent {
             CompositionLocalProvider(
@@ -82,7 +108,7 @@ class HomeInteractionTest {
             }
         }
         val hovered = home.rows.first { it.id == RowIds.RECENTLY_ADDED }.items[1]
-        onNodeWithTag("home.rows").performScrollToNode(hasTestTag("row:${RowIds.NEXT_UP}"))
+        onNodeWithTag("home.rows").performScrollToNode(hasTestTag("row:${RowIds.RECENTLY_ADDED}"))
         val card = onNode(hasTestTag("card:${hovered.id}") and hasAnyAncestor(hasTestTag("row:${RowIds.RECENTLY_ADDED}")))
         card.performMouseInput { moveTo(center) }
         waitForIdle()

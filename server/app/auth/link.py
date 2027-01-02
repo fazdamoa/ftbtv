@@ -21,9 +21,9 @@ CSRF_COOKIE = "ftbtv_link_csrf"
 
 _CSS = """
 :root{color-scheme:light dark;--bg:#f6f6f8;--fg:#16161a;--muted:#5d5d66;--card:#fff;--line:#d9d9e0;
---accent:#c2365e;--accent-fg:#fff;--err:#b42318;--ok:#067647}
+--accent:#bf4630;--accent-fg:#fff;--err:#b42318;--ok:#067647}
 @media (prefers-color-scheme:dark){:root{--bg:#0f0f13;--fg:#ececf1;--muted:#a0a0ab;--card:#1a1a21;
---line:#2e2e38;--accent:#ff4d7e;--accent-fg:#1f0710;--err:#f97066;--ok:#47cd89}}
+--line:#2e2e38;--accent:#ff7059;--accent-fg:#240a05;--err:#ff5468;--ok:#47cd89}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:420px;margin:0 auto;padding:32px 16px}

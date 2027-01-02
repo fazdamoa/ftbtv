@@ -21,7 +21,7 @@ it.
 | Glow behind the phone's sign-in | `loginGlow()` in `android/feature/mobile/…/login/LoginScreens.kt` |
 | Android's own controls | `ft_accent` in `android/app/src/main/res/values/themes.xml` |
 | Hovered button on Windows | `AccentHover` in `desktop/app/…/desktop/components/Buttons.kt` |
-| Web app | `--accent`, `--accent-dim`, `--on-accent` at the top of `server/app/static/web/app.css`, `.btn.primary:hover`, and `rgba(255,77,126,.25)` in `.spin` (the ring of the loading spinner: the accent as decimal numbers) |
+| Web app | `--accent`, `--accent-dim`, `--on-accent` at the top of `server/app/static/web/app.css`, `.btn.primary:hover`, and `rgba(255,112,89,.25)` in `.spin` (the ring of the loading spinner: the accent as decimal numbers) |
 | `/get` | `_CSS` in `server/app/install_page.py`: `--accent`, `--accent-fg`, once for dark and once for light |
 | `/join`, `/link` | the style block in `server/app/auth/join.py` and `server/app/auth/link.py`, dark and light |
 | `/admin` | `CSS` in `server/app/admin/web.py`, dark and light |
@@ -29,7 +29,13 @@ it.
 `OnAccent` is the text on buttons. Check the contrast of each pair with any contrast checker; it should be at least
 4.5 to 1. On a TV, the accent is also what shows which item is selected, so it has to stand out from across the room.
 
-To find what you missed: `grep -rniE 'ff4d7e|c2365e|255, ?77, ?126' android/*/ desktop server/app`.
+To find what you missed: `grep -rniE 'ff7059|bf4630|255, ?112, ?89' android/*/ desktop server/app`.
+
+## Font
+
+[Figtree](https://github.com/erikdkennedy/figtree) in the apps and the web app. To use another one, replace `figtree.ttf` in the three places
+[THIRD-PARTY.md](../../THIRD-PARTY.md) lists, with a variable font that has all weights, and run the screenshot tests: a wider font
+makes lines wrap. Android TV draws the interface at 1080p even on a 4K TV, so avoid thin weights there.
 
 ## Name
 

@@ -141,7 +141,7 @@ private fun RailItem(dest: TopDest, selected: Boolean, expanded: Boolean, onClic
             focusedContainerColor = TvColors.FocusFill,
             focusedContentColor = TvColors.OnFocus,
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
     ) {
         Row(Modifier.fillMaxHeight().padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FtSpacing.l)) {
             Icon(dest.icon, contentDescription = dest.label, modifier = Modifier.size(18.dp))

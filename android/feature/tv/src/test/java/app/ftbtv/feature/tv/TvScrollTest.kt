@@ -90,6 +90,8 @@ class TvScrollTest {
         assertTrue("the header is on screen at first: $start", start != null && start >= 0f)
         press(Key.DirectionDown, 3)
         assertTrue("scrolled away", top(name).let { it == null || it < 0f })
+        val card = rule.onAllNodes(isFocused()).fetchSemanticsNodes().single().boundsInRoot
+        assertTrue("the focused card is on screen: $card", card.top >= 0f && card.height > 300f)
         upUntil(first.substringBefore(" | "))
         assertEquals(start, top(name))
     }

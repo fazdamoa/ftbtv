@@ -35,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.DownloadForOffline
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -69,6 +70,7 @@ import app.ftbtv.core.ui.theme.FtColors
 import app.ftbtv.core.ui.theme.FtSpacing
 import app.ftbtv.core.ui.theme.FtType
 import app.ftbtv.core.ui.vm.HomeUiState
+import app.ftbtv.feature.mobile.catalog.ChoiceChip
 import app.ftbtv.feature.mobile.login.BrandMark
 import app.ftbtv.feature.mobile.ui.CastButton
 import app.ftbtv.feature.mobile.ui.ErrorState
@@ -102,6 +104,9 @@ class HomeActions(
     val onMarkWatched: (Card) -> Unit = {},
     /** The movie or whole show leaves Continue watching / Next up until it's watched again. */
     val onStopWatching: (Card) -> Unit = {},
+    /** "What do you feel like watching?": opens or closes one. */
+    val onMood: (String) -> Unit = {},
+    val onNewPicks: () -> Unit = {},
 )
 
 /** Rows whose cards start playback directly (instead of opening the detail page). */
@@ -139,7 +144,10 @@ fun HomeContent(
                     else -> {
                         if (state.hero.isNotEmpty()) item("hero") { HeroPager(state.hero, actions) }
                         else item("topSpace") { Spacer(Modifier.statusBarsPadding().height(56.dp)) }
-                        items(state.rows, key = { it.id }) { row -> HomeRowView(row, actions) }
+                        items(state.rows, key = { it.id }) { row ->
+                            if (row.id == RowIds.MOODS) MoodButtons(row.title, state, actions)
+                            else HomeRowView(row, actions, newPicks = state.canRefreshPicks && row.id == state.firstPicksRow, choosing = state.choosingPicks)
+                        }
                     }
                 }
             }
@@ -236,11 +244,25 @@ private fun kindLabel(kind: ItemKind) = when (kind) {
 }
 
 @Composable
-private fun HomeRowView(row: HomeRow, actions: HomeActions) {
+private fun MoodButtons(title: String, state: HomeUiState, actions: HomeActions) {
+    Column(verticalArrangement = Arrangement.spacedBy(FtSpacing.xs)) {
+        SectionHeader(title)
+        LazyRow(contentPadding = PaddingValues(horizontal = FtSpacing.l), horizontalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
+            items(state.moods, key = { it.id }) { m -> ChoiceChip(m.name, m.id == state.openMood, { actions.onMood(m.id) }) }
+        }
+    }
+}
+
+@Composable
+private fun HomeRowView(row: HomeRow, actions: HomeActions, newPicks: Boolean = false, choosing: Boolean = false) {
     val landscape = row.style == RowStyle.Landscape
     val plays = row.id in PLAY_ROWS
     Column(verticalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
-        SectionHeader(row.title, onSeeAll = row.browse?.let { { actions.onSeeAll(row) } })
+        when {
+            !newPicks -> SectionHeader(row.title, onSeeAll = row.browse?.let { { actions.onSeeAll(row) } })
+            choosing -> SectionHeader(row.title, action = "Choosing…")
+            else -> SectionHeader(row.title, action = "New picks", icon = Icons.Rounded.Refresh, onSeeAll = actions.onNewPicks)
+        }
         LazyRow(contentPadding = PaddingValues(horizontal = FtSpacing.l), horizontalArrangement = Arrangement.spacedBy(FtSpacing.s + 2.dp)) {
             items(row.items, key = { it.id }) { card ->
                 if (landscape) {

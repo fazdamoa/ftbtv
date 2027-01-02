@@ -39,9 +39,9 @@ import app.ftbtv.core.ui.theme.FtType
 enum class FtButtonStyle { Primary, Secondary, Ghost }
 
 private val ButtonShape = RoundedCornerShape(8.dp)
-private val AccentHover = Color(0xFFFF7099)
+private val AccentHover = Color(0xFFFF8D7A)
 
-/** Text button with an optional leading icon. Primary = pink (one per screen area), Secondary = translucent. */
+/** Text button with an optional leading icon. Primary = coral (one per screen area), Secondary = translucent. */
 @Composable
 fun FtButton(
     text: String,
@@ -87,7 +87,7 @@ fun FtButton(
     }
 }
 
-/** Round icon button with a hover tooltip ([label] is also the accessibility name). [active] tints it pink. */
+/** Round icon button with a hover tooltip ([label] is also the accessibility name). [active] tints it coral. */
 @Composable
 fun FtIconButton(
     icon: ImageVector,
@@ -160,7 +160,7 @@ fun FtChip(
     }
 }
 
-/** Inline text link ("See all"): secondary text, pink on hover/focus. */
+/** Inline text link ("See all"): secondary text, coral on hover/focus. */
 @Composable
 fun FtTextLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, trailingIcon: ImageVector? = FtIcons.ChevronRight) {
     val source: MutableInteractionSource = rememberSource()

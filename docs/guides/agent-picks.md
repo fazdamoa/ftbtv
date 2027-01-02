@@ -66,8 +66,8 @@ can read the reasons, so don't let them say what somebody has watched.
 
 ## What do you feel like watching?
 
-With moods prepared, Home in the web app asks this above the picks, and a tap on Horror or Comedy shows its titles at once.
-(The Android and Windows apps don't have it yet.) They are always for everyone. Hand them in regularly, e.g. every night:
+With moods prepared, Home asks this above the picks, and choosing Horror or Comedy shows its titles at once. (In the web app,
+and in the other apps from version 1.4.0.) They are always for everyone. Hand them in regularly, e.g. every night:
 
 ```bash
 docker compose exec -T api ftbtv import-picks /dev/stdin --moods --user alex < moods.json
@@ -79,8 +79,8 @@ The file is the same, with one row for each mood, whose `id` is the mood: `{"row
 
 ## A button for new picks
 
-With an agent listening, Home in the web app has a **New picks** button next to the first row of picks. (The Android and
-Windows apps don't have it yet.) ftbtv never contacts the agent. The agent asks for work, so it needs no open port:
+With an agent listening, Home has a **New picks** button next to the first row of picks, or on a TV left of the moods. (In
+the web app, and in the other apps from version 1.4.0.) ftbtv never contacts the agent. The agent asks for work, so it needs no open port:
 
 ```bash
 docker compose exec -T api ftbtv agent-next refresh-picks --user alex --wait 300

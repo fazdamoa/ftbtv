@@ -62,8 +62,8 @@ include the folder that `command -v claude` shows:
 
 ## What do you feel like watching?
 
-Optional, and needs ftbtv 1.5.0 or newer. Home in the web app then asks this, with Action, Comedy, Horror and so on, and a tap
-shows 12 titles at once. Claude prepares them every night; add this to `crontab -e`:
+Optional, and needs ftbtv 1.5.0 or newer (the Android and Windows apps: 1.4.0). Home then asks this, with Action, Comedy,
+Horror and so on, and choosing one shows 12 titles at once. Claude prepares them every night; add this to `crontab -e`:
 
 ```
 30 5 * * * PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /home/alex/ftbtv/extras/agent-picks/agent_picks.py --moods >> $HOME/ftbtv-agent-picks.log 2>&1
@@ -79,7 +79,7 @@ Optional, and needs ftbtv 1.6.0 or newer. Add this line too:
 * * * * * PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /home/alex/ftbtv/extras/agent-picks/agent_picks.py --listen >> $HOME/ftbtv-agent-picks.log 2>&1
 ```
 
-Home in the web app then has a **New picks** button next to "Picked for you". Pressing it shows new rows at once, at most 5
+Home then has a **New picks** button next to "Picked for you", or on a TV left of the moods. Pressing it shows new rows at once, at most 5
 times a day: Claude always has the next set ready, and starts on another when it's used. The script keeps one connection to ftbtv open and waits there, so nothing has to be reachable from
 outside. Cron only starts it again when it has ended.
 

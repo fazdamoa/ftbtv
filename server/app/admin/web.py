@@ -355,10 +355,10 @@ def usage_chart(days: list[date], series: list[tuple[str, str, list[int]]], capt
 # ── page shell ──────────────────────────────────────────────────────────────
 CSS = """
 :root{color-scheme:dark;--bg:#0a0a0f;--fg:#ececf1;--muted:#a0a0ab;--faint:#6c6c78;--card:#16161e;--line:#2a2a34;
---hover:#1d1d27;--accent:#ff4d7e;--accent-fg:#1f0710;--ok:#47cd89;--warn:#f5a524;--err:#f97066;
+--hover:#1d1d27;--accent:#ff7059;--accent-fg:#240a05;--ok:#47cd89;--warn:#f5a524;--err:#ff5468;
 --series-1:#3987e5;--series-2:#d95926;--series-3:#199e70;--series-4:#c98500;--series-o:#6c6c78}
 @media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6f6f8;--fg:#16161a;--muted:#5d5d66;
---faint:#8b8b95;--card:#fff;--line:#e0e0e6;--hover:#f3f3f6;--accent:#c2365e;--accent-fg:#fff;--ok:#067647;
+--faint:#8b8b95;--card:#fff;--line:#e0e0e6;--hover:#f3f3f6;--accent:#bf4630;--accent-fg:#fff;--ok:#067647;
 --warn:#b54708;--err:#b42318;--series-1:#2a78d6;--series-2:#eb6834;--series-3:#1baf7a;--series-4:#eda100;
 --series-o:#9a9aa5}}
 *{box-sizing:border-box}

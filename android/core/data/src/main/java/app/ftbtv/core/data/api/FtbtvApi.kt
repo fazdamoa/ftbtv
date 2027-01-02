@@ -29,6 +29,10 @@ import app.ftbtv.core.model.SubtitleFetchRequest
 import app.ftbtv.core.model.SubtitleFile
 import app.ftbtv.core.model.ListSearchResponse
 import app.ftbtv.core.model.ListsResponse
+import app.ftbtv.core.model.AgentRequest
+import app.ftbtv.core.model.AgentResponse
+import app.ftbtv.core.model.MoodResponse
+import app.ftbtv.core.model.MoodsResponse
 import app.ftbtv.core.model.MdbList
 import app.ftbtv.core.model.SubtitleSearchRequest
 import app.ftbtv.core.model.SubtitleSearchResponse
@@ -78,6 +82,13 @@ interface FtbtvApi {
 
     /** Fetches a home-row "see all" path (e.g. `/v1/browse/movie?sort=trending`) as a paged card list. */
     suspend fun browsePath(path: String, page: Int = 1): Paged<Card>
+
+    // ---- Moods and the agent ----
+    suspend fun moods(): MoodsResponse
+    suspend fun mood(id: String): MoodResponse
+    suspend fun agent(): AgentResponse
+    /** Already `done` when what was asked for was ready. */
+    suspend fun askAgent(action: String): AgentRequest
 
     // ---- Lists (MDBList) ----
     suspend fun lists(): ListsResponse

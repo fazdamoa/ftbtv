@@ -111,7 +111,7 @@ private fun ReviewCard(review: Review, onClick: () -> Unit, modifier: Modifier, 
             border = Border(BorderStroke(1.dp, FtColors.Outline.copy(alpha = 0.6f)), shape = FtShapes.cardLarge),
             focusedBorder = Border(BorderStroke(3.dp, TvColors.FocusFill), shape = FtShapes.cardLarge),
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
     ) {
         Column(Modifier.fillMaxSize().padding(FtSpacing.l), verticalArrangement = Arrangement.spacedBy(FtSpacing.m)) {
             ReviewHeader(review, avatar = 38, now = now)

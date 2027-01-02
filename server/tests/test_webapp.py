@@ -58,6 +58,13 @@ async def test_assets_versioned_and_immutable(client):
     assert imports and imports <= set(webapp._FILES), imports - set(webapp._FILES)
 
 
+async def test_font(client):
+    css = (await client.get(f"/assets/{webapp.VERSION}/app.css")).text
+    assert 'url("figtree.ttf")' in css  # next to the stylesheet
+    r = await client.get(f"/assets/{webapp.VERSION}/figtree.ttf")
+    assert r.status_code == 200 and r.headers["content-type"] == "font/ttf"
+
+
 async def test_manifest(client):
     r = await client.get("/manifest.webmanifest")
     assert r.headers["content-type"].startswith("application/manifest+json")

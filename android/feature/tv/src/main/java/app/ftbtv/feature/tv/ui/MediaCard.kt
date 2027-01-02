@@ -45,7 +45,7 @@ import app.ftbtv.core.ui.theme.FtSpacing
 
 enum class CardStyle { Poster, Landscape }
 
-/** Card focus treatment shared by every card: slight scale-up + pink border. */
+/** Card focus treatment shared by every card: slight scale-up + coral border. */
 @Composable
 fun FocusCard(onClick: () -> Unit, modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     Surface(
@@ -141,7 +141,7 @@ fun CardFlag(card: Card, modifier: Modifier = Modifier) {
     }
 }
 
-/** Pink check in a dark circle: "watched". */
+/** Coral check in a dark circle: "watched". */
 @Composable
 fun WatchedMark(modifier: Modifier = Modifier) {
     Box(modifier.size(22.dp).clip(CircleShape).background(Color(0xCC0A0A0F)), contentAlignment = Alignment.Center) {

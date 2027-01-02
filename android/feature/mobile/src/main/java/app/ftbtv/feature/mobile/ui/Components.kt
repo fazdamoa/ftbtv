@@ -193,14 +193,23 @@ fun Tag(text: String, modifier: Modifier = Modifier, color: Color = FtColors.Tex
 
 /** Row header with an optional "See all". */
 @Composable
-fun SectionHeader(title: String, modifier: Modifier = Modifier, onSeeAll: (() -> Unit)? = null) {
+fun SectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    /** What the link on the right says; without [onSeeAll] it's only a note. */
+    action: String? = null,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+    onSeeAll: (() -> Unit)? = null,
+) {
     Row(modifier.fillMaxWidth().padding(horizontal = FtSpacing.l), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), style = FtType.rowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (onSeeAll != null) {
             Row(Modifier.clip(FtShapes.pill).clickable(onClick = onSeeAll).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("See all", style = FtType.label.copy(color = FtColors.TextSecondary))
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(14.dp), tint = FtColors.TextSecondary)
+                Text(action ?: "See all", style = FtType.label.copy(color = FtColors.TextSecondary))
+                Icon(icon, null, Modifier.padding(start = 2.dp).size(14.dp), tint = FtColors.TextSecondary)
             }
+        } else if (action != null) {
+            Text(action, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = FtType.label.copy(color = FtColors.TextSecondary))
         }
     }
 }
@@ -296,7 +305,7 @@ fun CastButton(state: CastState, onClick: () -> Unit, modifier: Modifier = Modif
     }
 }
 
-/** Primary pink pill button with icon. */
+/** Primary coral pill button with icon. */
 @Composable
 fun PrimaryButton(text: String, icon: ImageVector?, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Button(

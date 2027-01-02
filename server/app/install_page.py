@@ -19,10 +19,10 @@ from app.playback import service as pb
 router = APIRouter()
 
 _CSS = """
-:root{color-scheme:dark;--bg:#0a0a0f;--fg:#ececf1;--muted:#a0a0ab;--card:#16161e;--line:#2a2a34;--accent:#ff4d7e;
---accent-fg:#1f0710;--warn:#f5a524}
+:root{color-scheme:dark;--bg:#0a0a0f;--fg:#ececf1;--muted:#a0a0ab;--card:#16161e;--line:#2a2a34;--accent:#ff7059;
+--accent-fg:#240a05;--warn:#f5a524}
 @media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6f6f8;--fg:#16161a;--muted:#5d5d66;--card:#fff;
---line:#dcdce3;--accent:#c2365e;--accent-fg:#fff;--warn:#b54708}}
+--line:#dcdce3;--accent:#bf4630;--accent-fg:#fff;--warn:#b54708}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
 overflow-x:hidden}

@@ -28,11 +28,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -94,6 +96,7 @@ import app.ftbtv.feature.tv.ui.MessageState
 import app.ftbtv.feature.tv.ui.PivotScroll
 import app.ftbtv.feature.tv.ui.Skeleton
 import app.ftbtv.feature.tv.ui.TvButton
+import app.ftbtv.feature.tv.ui.TvChip
 import app.ftbtv.feature.tv.ui.TvDims
 import app.ftbtv.feature.tv.ui.TvType
 import kotlinx.coroutines.delay
@@ -126,6 +129,9 @@ class HomeCardActions(
     /** The movie or whole show leaves Continue watching / Next up until it's watched again. */
     val onStopWatching: (Card) -> Unit = {},
     val onMessageShown: () -> Unit = {},
+    /** "What do you feel like watching?": opens or closes one. */
+    val onMood: (String) -> Unit = {},
+    val onNewPicks: () -> Unit = {},
 )
 
 /**
@@ -227,7 +233,7 @@ private fun HomeLoaded(
         // Make sure the remembered card's row is composed before focusing it.
         val rowIndex = state.rows.indexOfFirst { it.id == FocusKeys.rowOf(restorer.memory.lastKey) }
         if (rowIndex >= 0 && !restorer.isAttached(restorer.memory.lastKey!!)) listState.scrollToItem(rowIndex)
-        val firstCard = state.rows.firstOrNull()?.let { r -> r.items.firstOrNull()?.let { FocusKeys.card(r.id, it.id) } }
+        val firstCard = state.rows.firstOrNull()?.let { state.firstKey(it) }
         restorer.restore(fallback = if (hasHero) FocusKeys.button("play") else firstCard)
     }
     LaunchedEffect(focusInRows) {
@@ -240,7 +246,7 @@ private fun HomeLoaded(
         }
     }
 
-    val display = HeroRotation.displayed(state.hero, heroIndex, shownCard, focusInRows, state.rows.firstOrNull()?.items?.firstOrNull())
+    val display = HeroRotation.displayed(state.hero, heroIndex, shownCard, focusInRows, state.rows.firstNotNullOfOrNull { it.items.firstOrNull() })
     val heroHeight by animateDpAsState(if (focusInRows) CompactHeroHeight else HeroHeight, tween(250), label = "hero")
     LaunchedEffect(display?.id) { display?.id?.let(onNeedDetail) }
 
@@ -266,7 +272,7 @@ private fun HomeLoaded(
                         heroCount = if (focusInRows) 0 else state.hero.size,
                         heroIndex = heroIndex,
                         restorer = restorer,
-                        downTarget = state.rows.firstOrNull()?.let { r -> r.items.firstOrNull()?.let { FocusKeys.card(r.id, it.id) } },
+                        downTarget = state.rows.firstOrNull()?.let { state.firstKey(it) },
                         onPlay = { onPlay(display) },
                         onInfo = { onOpen(display) },
                         onNextHero = { heroIndex = rotation.next(heroIndex) },
@@ -289,7 +295,10 @@ private fun HomeLoaded(
                     verticalArrangement = Arrangement.spacedBy(FtSpacing.l),
                 ) {
                     itemsIndexed(state.rows, key = { _, r -> r.id }, contentType = { _, r -> r.style }) { index, row ->
-                        HomeRow(
+                        if (row.id == RowIds.MOODS) MoodsRow(row.title, state, restorer, cardActions) {
+                            focusInRows = true
+                            focusedRow = index
+                        } else HomeRow(
                             row = row,
                             restorer = restorer,
                             active = focusedRow == index,
@@ -334,7 +343,7 @@ private fun HomeLoaded(
     LaunchedEffect(refocus, state.rows) {
         val (rowId, cardId) = refocus ?: return@LaunchedEffect
         val target = state.rows.firstOrNull { it.id == rowId }?.let { r -> if (cardId == EDIT) FocusKeys.card(r.id, EDIT) else (r.items.firstOrNull { it.id == cardId } ?: r.items.firstOrNull())?.let { FocusKeys.card(r.id, it.id) } }
-            ?: state.rows.firstOrNull()?.items?.firstOrNull()?.let { FocusKeys.card(state.rows.first().id, it.id) }
+            ?: state.rows.firstOrNull()?.let { state.firstKey(it) }
         if (target != null) {
             val index = state.rows.indexOfFirst { it.id == FocusKeys.rowOf(target) }
             if (index >= 0 && !restorer.isAttached(target)) listState.scrollToItem(index)
@@ -345,6 +354,47 @@ private fun HomeLoaded(
 }
 
 private const val EDIT = "edit"
+private const val NEW_PICKS = "new-picks"
+
+/** The element of [row] that gets focus when you arrive at it from above or below. */
+private fun HomeUiState.firstKey(row: RowDto): String? =
+    (if (row.id == RowIds.MOODS) openMood ?: moods.firstOrNull()?.id else row.items.firstOrNull()?.id)?.let { FocusKeys.card(row.id, it) }
+
+/** "What do you feel like watching?": OK shows a mood's titles in the row below. New picks is left of the first one. */
+@Composable
+private fun MoodsRow(title: String, state: HomeUiState, restorer: FocusRestorer, actions: HomeCardActions, onFocused: () -> Unit) {
+    val entry = (state.openMood ?: state.moods.firstOrNull()?.id)?.let { FocusKeys.card(RowIds.MOODS, it) }
+    Column(verticalArrangement = Arrangement.spacedBy(FtSpacing.s)) {
+        Text(title, Modifier.padding(start = TvDims.contentStart), style = TvType.rowTitle)
+        // Far enough in that New picks stays in view next to the first mood.
+        PivotScroll(pivot = TvDims.contentStart + 132.dp) {
+            LazyRow(
+                modifier = Modifier
+                    .focusProperties {
+                        onEnter = {
+                            val vertical = requestedFocusDirection == FocusDirection.Down || requestedFocusDirection == FocusDirection.Up
+                            if (vertical && entry != null && restorer.isAttached(entry)) restorer.requester(entry).requestFocus()
+                        }
+                    }
+                    .focusGroup(),
+                contentPadding = PaddingValues(start = TvDims.contentStart, end = TvDims.safeStart, top = FtSpacing.xs, bottom = FtSpacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(FtSpacing.s),
+            ) {
+                if (state.canRefreshPicks) item(key = NEW_PICKS) {
+                    // Stays focusable while it's working, so focus doesn't jump away.
+                    TvButton(
+                        if (state.choosingPicks) "Choosing…" else "New picks", actions.onNewPicks,
+                        Modifier.restorableFocus(restorer, FocusKeys.card(RowIds.MOODS, NEW_PICKS), onFocused),
+                        icon = Icons.Default.Refresh, compact = true,
+                    )
+                }
+                items(state.moods, key = { it.id }) { m ->
+                    TvChip(m.name, m.id == state.openMood, { actions.onMood(m.id) }, Modifier.restorableFocus(restorer, FocusKeys.card(RowIds.MOODS, m.id), onFocused))
+                }
+            }
+        }
+    }
+}
 
 /** Takes titles off a row: every title in one list, OK removes it. Doesn't depend on holding a button. */
 @Composable
@@ -417,7 +467,7 @@ private fun HeroInfo(
     onNextHero: () -> Unit,
     onHeroFocused: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().padding(start = TvDims.contentStart, top = if (compact) 20.dp else FtSpacing.xxl, end = 360.dp)) {
+    Column(Modifier.fillMaxSize().padding(start = TvDims.contentStart, top = if (compact) 20.dp else FtSpacing.xxl, end = 320.dp)) {
         // The buttons are measured first and keep their size; the text above gets what's left and drops whole lines
         // from the bottom when a title has more than fits (logo + episode title + ratings + overview + cast). Before,
         // the buttons were squeezed into the leftover few dp and their labels were cut to slivers.
@@ -430,13 +480,13 @@ private fun HeroInfo(
                 style = TvType.body,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.width(480.dp),
+                modifier = Modifier.width(520.dp),
             )
             detail?.cast?.takeIf { it.isNotEmpty() && !compact }?.let { cast ->
                 Text(
                     cast.take(4).joinToString(", ") { it.name },
                     style = TvType.caption.copy(color = FtColors.TextSecondary),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(480.dp),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(520.dp),
                 )
             }
         }

@@ -87,6 +87,11 @@ object RowIds {
     const val FOLLOWING = "following"
     /** My list: recently watched movies and shows. */
     const val HISTORY = "history"
+    /** Rows chosen outside ftbtv: "picks:for-you", … */
+    const val PICKS_PREFIX = "picks:"
+    /** Made by the apps, not the server: the "What do you feel like watching?" buttons, and below it the open mood. */
+    const val MOODS = "moods"
+    const val MOOD_PREFIX = "mood:"
     const val TRENDING_MOVIES = "trendingMovies"
     const val TRENDING_SHOWS = "trendingShows"
     const val POPULAR_MOVIES = "popularMovies"
@@ -309,6 +314,38 @@ data class AppRelease(
 
 @Serializable
 data class AppUpdateResponse(val latest: AppRelease? = null)
+
+// ---- Moods and the agent (rows chosen outside ftbtv) ----
+
+/** One answer to "What do you feel like watching?". */
+@Serializable
+data class Mood(val id: String, val name: String)
+
+/** `GET /v1/moods`: those with titles; empty on a server without them. */
+@Serializable
+data class MoodsResponse(val moods: List<Mood> = emptyList())
+
+/** `GET /v1/moods/{id}`. */
+@Serializable
+data class MoodResponse(val id: String, val name: String, val items: List<Card> = emptyList())
+
+@Serializable
+data class AgentRequest(val id: Long, val action: String, val status: String, val message: String? = null) {
+    val unfinished get() = status == "queued" || status == "running"
+    val done get() = status == "done"
+
+    companion object {
+        /** New titles for the `picks:<id>` rows. */
+        const val REFRESH_PICKS = "refresh-picks"
+    }
+}
+
+/** `GET /v1/agent`: what can be asked for now ([actions]), and the latest request for each. */
+@Serializable
+data class AgentResponse(val actions: List<String> = emptyList(), val requests: List<AgentRequest> = emptyList())
+
+@Serializable
+data class AskAgentRequest(val action: String)
 
 // ---- Lists (MDBList) ----
 

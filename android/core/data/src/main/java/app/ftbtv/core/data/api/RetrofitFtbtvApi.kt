@@ -41,6 +41,11 @@ import app.ftbtv.core.model.AddListRequest
 import app.ftbtv.core.model.ListOrderRequest
 import app.ftbtv.core.model.ListSearchResponse
 import app.ftbtv.core.model.ListsResponse
+import app.ftbtv.core.model.AgentRequest
+import app.ftbtv.core.model.AgentResponse
+import app.ftbtv.core.model.AskAgentRequest
+import app.ftbtv.core.model.MoodResponse
+import app.ftbtv.core.model.MoodsResponse
 import app.ftbtv.core.model.MdbList
 import app.ftbtv.core.model.SubtitleSearchRequest
 import app.ftbtv.core.model.SubtitleSearchResponse
@@ -102,6 +107,11 @@ internal interface FtbtvService {
     @DELETE("v1/follows/{id}") suspend fun unfollow(@Path("id") id: String): Response<Unit>
     @GET("v1/follows") suspend fun follows(): List<Card>
     @GET suspend fun pagedCards(@Url url: String, @Query("page") page: Int): Paged<Card>
+
+    @GET("v1/moods") suspend fun moods(): MoodsResponse
+    @GET("v1/moods/{id}") suspend fun mood(@Path("id") id: String): MoodResponse
+    @GET("v1/agent") suspend fun agent(): AgentResponse
+    @POST("v1/agent/requests") suspend fun askAgent(@Body body: AskAgentRequest): AgentRequest
 
     @GET("v1/lists") suspend fun lists(): ListsResponse
     @GET("v1/lists/search") suspend fun searchLists(@Query("q") q: String): ListSearchResponse
@@ -182,6 +192,10 @@ class RetrofitFtbtvApi(client: OkHttpClient) : FtbtvApi {
         return call { service.pagedCards(path.trimStart('/'), page) }
     }
 
+    override suspend fun moods() = call { service.moods() }
+    override suspend fun mood(id: String) = call { service.mood(id) }
+    override suspend fun agent() = call { service.agent() }
+    override suspend fun askAgent(action: String) = call { service.askAgent(AskAgentRequest(action)) }
     override suspend fun lists() = call { service.lists() }
     override suspend fun searchLists(query: String) = call { service.searchLists(query) }
     override suspend fun addList(list: String) = call { service.addList(AddListRequest(list)) }

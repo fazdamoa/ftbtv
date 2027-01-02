@@ -38,7 +38,7 @@ fun AppContainer.approveDeviceViewModel(code: String?) = ApproveDeviceViewModel(
 fun AppContainer.homeViewModel() = HomeViewModel(data.catalogRepository, data.changes)
 
 /** My list (the tab that replaced Library): same rows UI and card actions as Home, from `GET /v1/mylist`. */
-fun AppContainer.myListViewModel() = HomeViewModel(data.catalogRepository, data.changes) { data.catalogRepository.myList() }
+fun AppContainer.myListViewModel() = HomeViewModel(data.catalogRepository, data.changes, isHome = false) { data.catalogRepository.myList() }
 fun AppContainer.browseViewModel(type: MediaType = MediaType.Movie, path: String? = null, title: String? = null) =
     BrowseViewModel(data.catalogRepository, type, path, title)
 fun AppContainer.searchViewModel() = SearchViewModel(data.catalogRepository, settings = data.settingsStore)

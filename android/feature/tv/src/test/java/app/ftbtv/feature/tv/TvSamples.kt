@@ -67,6 +67,15 @@ object TvSamples {
 
     val home: HomeUiState = runBlocking { api.home().let { HomeUiState(loading = false, hero = it.hero, rows = it.rows) } }
 
+    fun homeWithMoods(open: String?): HomeUiState = runBlocking {
+        val row = open?.let { api.mood(it) }?.let { m -> app.ftbtv.core.model.Row("mood:${m.id}", m.name, items = m.items) }
+        val at = home.rows.indexOfFirst { it.id.startsWith("picks:") }
+        home.copy(
+            rows = home.rows.take(at) + listOfNotNull(app.ftbtv.core.model.Row("moods", "What do you feel like watching?"), row) + home.rows.drop(at),
+            moods = api.moods().moods, openMood = open, canRefreshPicks = true,
+        )
+    }
+
     val lists = runBlocking { api.searchLists("").items }
 
     val browse: BrowseUiState = runBlocking {

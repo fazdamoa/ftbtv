@@ -6,6 +6,7 @@ installer ships its notices in `licenses\` ([desktop/packaging](desktop/packagin
 | What | Where | Licence |
 |---|---|---|
 | [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.8, unmodified apart from a note in the header | `server/app/static/web/mediabunny.js` | MPL-2.0, `mediabunny.LICENSE.txt` next to it |
+| [Figtree](https://github.com/erikdkennedy/figtree), the font of the apps and the web app, unmodified | `android/core/ui/src/main/res/font`, `desktop/core/ui/src/main/resources/ftbtv/font`, `server/app/static/web` | OFL 1.1, `figtree.LICENSE.txt` ships with each |
 | Common passwords from [SecLists](https://github.com/danielmiessler/SecLists), filtered | `server/app/auth/common_passwords.txt` | MIT, below |
 | Film and show data and artwork from [TMDB](https://www.themoviedb.org) | test fixtures, `server/app/static/demo`, `docs/images` | belongs to its owners, shown as examples |
 

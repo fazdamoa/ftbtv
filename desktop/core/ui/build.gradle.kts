@@ -18,6 +18,7 @@ sourceSets {
         kotlin.exclude(
             "$pkg/di/AppContainer.kt",              // → di/DesktopAppContainer.kt
             "$pkg/components/Brand.kt",             // R.drawable → components/DesktopBrand.kt (classpath PNG/SVG)
+            "$pkg/theme/Font.kt",                   // R.font → theme/DesktopFont.kt (classpath)
             "$pkg/components/PreviewImages.kt",     // BitmapFactory → components/DesktopPreviewImages.kt
             "$pkg/components/SubtitleStyles.kt",    // Media3 CaptionStyleCompat (mpv styles subtitles itself)
             "$pkg/components/VideoSurface.kt",      // Media3 PlayerView (the mpv video host is in :mpv)

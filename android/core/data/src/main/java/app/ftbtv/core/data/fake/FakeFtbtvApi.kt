@@ -59,6 +59,11 @@ import app.ftbtv.core.model.SubtitleStatus
 import app.ftbtv.core.model.Tokens
 import app.ftbtv.core.model.ListSearchResponse
 import app.ftbtv.core.model.ListsResponse
+import app.ftbtv.core.model.AgentRequest
+import app.ftbtv.core.model.AgentResponse
+import app.ftbtv.core.model.Mood
+import app.ftbtv.core.model.MoodResponse
+import app.ftbtv.core.model.MoodsResponse
 import app.ftbtv.core.model.MdbList
 import app.ftbtv.core.model.User
 import kotlinx.coroutines.delay
@@ -212,6 +217,7 @@ class FakeFtbtvApi(
         val rows = listOf(
             Row(RowIds.CONTINUE, "Continue Watching", RowStyle.Landscape, continueItems),
             Row(RowIds.NEXT_UP, "Next Up", RowStyle.Landscape, nextUpShown),
+            Row(RowIds.PICKS_PREFIX + "for-you", "Picked for you", RowStyle.Poster, picks()),
             Row(RowIds.RECENTLY_ADDED, "Recently Added", RowStyle.Poster, recentlyAdded, "/v1/library?sort=added"),
             Row(RowIds.WATCHLIST, "My Watchlist", RowStyle.Poster, watchlist.toList().mapNotNull { cardOf(it) }, "/v1/watchlist"),
             Row(RowIds.UPCOMING, "Coming soon", RowStyle.Landscape, upcoming),
@@ -333,6 +339,22 @@ class FakeFtbtvApi(
             else -> op { notFound(path) }
         }
     }
+
+    // ---------------------------------------------------------------- Moods and the agent
+
+    private var picksSet = 0 // grows with every "New picks"
+
+    private fun picks(): List<Card> = FakeData.byId.values.toList().let { all -> List(8) { all[(picksSet * 5 + it * 3) % all.size] } }
+        .distinctBy { it.id }.map(::card)
+
+    override suspend fun moods() = op { MoodsResponse(FAKE_MOODS) }
+    override suspend fun mood(id: String) = op {
+        val i = FAKE_MOODS.indexOfFirst { it.id == id }
+        if (i < 0) notFound(id)
+        MoodResponse(id, FAKE_MOODS[i].name, FakeData.byId.values.filterIndexed { n, _ -> n % 4 == i % 4 }.map(::card))
+    }
+    override suspend fun agent() = op { AgentResponse(listOf(AgentRequest.REFRESH_PICKS)) }
+    override suspend fun askAgent(action: String) = op { picksSet++; AgentRequest(picksSet.toLong(), action, "done") }
 
     // ---------------------------------------------------------------- Lists (MDBList)
 
@@ -691,6 +713,12 @@ private val FAKE_LIST_PATH = Regex("v1/lists/[0-9]+/items")
 
 private fun fakeList(id: Long, name: String, owner: String, slug: String, items: Int, type: String?) =
     MdbList(id, name, owner, items, type, "https://mdblist.com/lists/$owner/$slug")
+
+private val FAKE_MOODS = listOf(
+    Mood("action", "Action"), Mood("comedy", "Comedy"), Mood("thriller", "Thriller"), Mood("horror", "Horror"),
+    Mood("sci-fi", "Science fiction"), Mood("drama", "Drama"), Mood("crime", "Crime"), Mood("romance", "Romance"),
+    Mood("documentary", "Documentary"), Mood("family", "Family night"), Mood("feel-good", "Feel-good"),
+)
 
 private val FAKE_LISTS = listOf(
     fakeList(14, "Top Watched Movies of The Week", "sam", "top-watched-movies-of-the-week", 71, "movie"),

@@ -144,6 +144,7 @@ object MobileRoutes {
                     onSearch = { nav.navigateTab(Route.Search) },
                     onDownloads = { nav.navigate(Route.Downloads) },
                     onMarkWatched = vm::markWatched, onStopWatching = vm::stopWatching,
+                    onMood = vm::toggleMood, onNewPicks = vm::newPicks,
                 ),
             )
             val snackbar = LocalSnackbar.current

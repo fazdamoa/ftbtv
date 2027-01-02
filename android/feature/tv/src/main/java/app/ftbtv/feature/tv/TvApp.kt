@@ -260,7 +260,7 @@ private fun TvMain() {
                         onRetry = vm::retry,
                         details = vm.details.collectAsStateWithLifecycle().value,
                         onNeedDetail = vm::loadDetail,
-                        cardActions = HomeCardActions(vm::markWatched, vm::stopWatching, vm::messageShown),
+                        cardActions = HomeCardActions(vm::markWatched, vm::stopWatching, vm::messageShown, vm::toggleMood, vm::newPicks),
                     )
                 }
                 composable<Route.Browse> { e ->

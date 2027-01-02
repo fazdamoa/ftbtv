@@ -11,7 +11,7 @@ import app.ftbtv.core.ui.theme.FtTheme
 
 /**
  * [FtTheme] with color-free typography: `FtType` styles carry fixed text colors, which would override Material
- * components' content colors (dark text on pink buttons/chips). Our own `Text(style = FtType.x)` calls keep theirs.
+ * components' content colors (dark text on coral buttons/chips). Our own `Text(style = FtType.x)` calls keep theirs.
  */
 @Composable
 fun MobileTheme(content: @Composable () -> Unit) {
