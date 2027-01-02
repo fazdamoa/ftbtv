@@ -125,7 +125,7 @@ def build_prompt(
         "- Only titles that are well liked by critics and viewers alike. Use your own judgement; nothing checks it."
     )
     if min_rating:
-        quality = f"- Every Rotten Tomatoes score (critics and audience) must be {min_rating}% or more; lower ones are dropped."
+        quality = f"- Every Rotten Tomatoes score (critics, audience) must be {min_rating}%+; others get dropped."
     return f"""You are choosing films and TV series for one household's streaming app. Today is \
 {dt.date.today():%A %d %B %Y}.{f" They live in {country}." if country else ""}
 
