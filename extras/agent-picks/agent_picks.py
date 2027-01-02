@@ -10,8 +10,8 @@
 
 With --mood it picks one row of that instead, above the others.
 
-With --listen it does either whenever they press "New picks" or a mood in an app. It waits for that for up to an hour and then ends,
-so cron starts it again with the current version. Only one runs at a time.
+With --listen it does either whenever they press "New picks" or a mood in an app. It waits for up
+to an hour and then ends, so cron starts it again with the current version. Only one runs at a time.
 
 Settings: environment variables, or a file agent-picks.conf next to this script with NAME=value lines. See README.md.
 Python's standard library only.
@@ -90,13 +90,14 @@ WEEKLY = """\
 - family: for children to watch with their parents. Base it on the children's titles they watch; if there are none,
   return none.
 - seasonal: only if a holiday or season (Halloween, Christmas, summer, ...) is now or within about four weeks. Family or
-  grown-up. Name the row in seasonalTitle, e.g. "For Halloween", 30 characters at most. If nothing is near, return none."""
+  grown-up. Name the row in seasonalTitle, e.g. "For Halloween", 30 characters at most. If nothing is near, return
+  none."""
 
 MOOD = """\
 They were asked "What do you feel like watching?" and chose: {mood}. They want to watch something now.
-- mood: titles that are {mood} first and foremost, not ones that only touch on it. Choose the ones this household is most
-  likely to enjoy, judged by what they liked of this kind and by the tone, pace and themes of the rest they watch. If
-  they've watched little of it, start with its most accessible and best-loved titles.
+- mood: titles that are {mood} first and foremost, not ones that only touch on it. Choose the ones this household is
+  most likely to enjoy, judged by what they liked of this kind and by the tone, pace and themes of the rest they watch.
+  If they've watched little of it, start with its most accessible and best-loved titles.
 - This choice comes before their notes and habits where those disagree, except for things they say they never want.
 - For the adults, unless the choice itself is about family or children.
 - Put the best ones for tonight first. Vary them: different decades, styles and countries, more films than series."""
@@ -123,8 +124,9 @@ Rules:
   titles that fit equally well.
 - Never choose anything under WATCHED, ON THE WATCHLIST or ALREADY SUGGESTED.
 - Real, released titles only, with the exact title and original release year as on themoviedb.org.
-- At most three {recent} may be from the last twelve months. If you can search the web, use it to find ones that fit, not
-  to chase what's popular. Take the rest from the full range of their taste. Nothing older than 1990 unless it stands out.
+- At most three {recent} may be from the last twelve months. If you can search the web, use it to find ones that fit,
+  not to chase what's popular. Take the rest from the full range of their taste. Nothing older than 1990 unless it
+  stands out.
 - Every Rotten Tomatoes score (critics and audience) must be {min_rating}% or more; lower ones are dropped.
 - Each line under WATCHED is one title, newest first. Treat them alike. STOPPED WATCHING means they gave up on it.
 - Mix well-known and less obvious titles, films and series. No sequels to things they haven't watched.
@@ -194,6 +196,7 @@ def listen(conf: dict[str, str], args: argparse.Namespace, user: str, state: Pat
             except (Exception, SystemExit) as e:  # the details are for the log, not for the app
                 print(f"failed: {type(e).__name__}: {str(e)[:2000]}", flush=True)
                 done += ["--error", "Claude couldn't choose anything this time. Try again later."]
+            sys.stdout.flush()  # so the log is complete while waiting for the next one
             ftbtv(conf, *done)
 
 
@@ -245,7 +248,8 @@ def refresh(conf: dict[str, str], args: argparse.Namespace, user: str, state: Pa
         return
     if not picks["rows"]:
         sys.exit("Claude returned no picks; Home still has the previous ones.")
-    result = ftbtv(conf, "import-picks", "/dev/stdin", "--user", user, *(["--add"] if mood else []), stdin=json.dumps(picks))
+    how = ["--add"] if mood else []
+    result = ftbtv(conf, "import-picks", "/dev/stdin", "--user", user, *how, stdin=json.dumps(picks))
     for p in result["kept"]:
         print(f"{p['row']}: {p['title']} ({p['year']}, {p.get('score')}): {p['reason']}")
     for p in result["dropped"]:
