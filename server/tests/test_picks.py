@@ -119,28 +119,46 @@ async def test_an_import_replaces_and_a_useless_one_doesnt(client, user, tmdb):
     assert not [i for i in await home(client, user) if i.startswith("picks:")]
 
 
-async def test_a_row_can_be_added(client, user, tmdb):
-    async def add_row(*items):
-        data = {"rows": [{"id": "mood", "title": "In the mood for: Horror", "items": list(items)}]}
-        async with sessionmaker()() as db:
-            return await picks.import_picks(db, user.id, picks.PicksIn.model_validate(data), add=True)
-
+async def test_picks_for_everyone(client, user, admin, tmdb):
     await give(user, rows(MATRIX))
-    week_ago = utcnow() - timedelta(days=7)
+    await add(Progress(user_id=admin.id, item_id="s9001", watched=True))
+    data = {"rows": [{"id": "family", "title": "Family", "items": [MATRIX, {"itemId": "s9001"}]}]}
     async with sessionmaker()() as db:
-        (await db.get(Picks, user.id)).updated_at = week_ago
-        await db.commit()
-    result = await add_row(MATRIX, {"itemId": "s9001"})
-    assert [d["why"] for d in result["dropped"]] == ["already picked"]
-    assert [i for i in await home(client, user) if i.startswith("picks:")] == ["picks:mood", "picks:for-you"]
-    assert [k["itemId"] for k in (await add_row({"itemId": "s9001"}))["kept"]] == ["s9001"]  # its own old row is free
-    async with sessionmaker()() as db:
-        stored = await db.get(Picks, user.id)
-        assert stored.updated_at == week_ago and len(stored.rows) == 2  # the others don't stay longer for it
-        stored.updated_at = utcnow() - picks.MAX_AGE - timedelta(hours=1)
-        await db.commit()
-    await add_row({"itemId": "s9001"})
-    assert [i for i in await home(client, user) if i.startswith("picks:")] == ["picks:mood"]  # not the expired ones
+        await picks.import_picks(db, user.id, picks.PicksIn.model_validate(data), everyone=True)
+    mine, other = await home(client, user), await home(client, admin)
+    assert "picks:for-you" not in mine  # replaced: this account's own rows would hide the shared ones
+    assert [c["id"] for c in mine["picks:family"]["items"]] == ["m603", "s9001"]
+    assert [c["id"] for c in other["picks:family"]["items"]] == ["m603"]  # without what this one watched
+    assert (await client.get("/v1/items/m603", headers=H(admin))).json()["pickReason"] == "Because of Metropolis."
+    await give(admin, rows(MATRIX))  # an account's own picks go first
+    assert "picks:family" not in await home(client, admin) and "picks:family" in await home(client, user)
+
+
+async def test_moods(client, user, admin, tmdb):
+    async def give_moods(**moods):
+        data = {"rows": [{"id": m.replace("_", "-"), "items": items} for m, items in moods.items()]}
+        async with sessionmaker()() as db:
+            return await picks.import_moods(db, user.id, picks.MoodsIn.model_validate(data))
+
+    async def get(path="", who=user):
+        return await client.get(f"/v1/moods{path}", headers=H(who))
+
+    assert (await get()).json() == {"moods": []} and (await get("/horror")).status_code == 404
+    await give_moods(horror=[MATRIX, {"itemId": "s9001"}], sci_fi=[MATRIX], comedy=[{"itemId": "nope"}])
+    names = [{"id": "horror", "name": "Horror"}, {"id": "sci-fi", "name": "Science fiction"}]
+    assert (await get(who=admin)).json() == {"moods": names}  # everyone has them; not the empty one
+    found = (await get("/horror", admin)).json()
+    assert found["name"] == "Horror" and [c["id"] for c in found["items"]] == ["m603", "s9001"]
+    await add(Progress(user_id=admin.id, item_id="m603", watched=True))
+    assert [c["id"] for c in (await get("/horror", admin)).json()["items"]] == ["s9001"]
+    assert (await get("/sci-fi", admin)).json()["items"] == []
+    assert (await client.get("/v1/items/m603", headers=H(user))).json()["pickReason"]
+    assert not [i for i in await home(client, user) if i.startswith("picks:")]
+    await give_moods(horror=[{"itemId": "s9001"}], sci_fi=[{"itemId": "nope"}])
+    assert [c["id"] for c in (await get("/horror")).json()["items"]] == ["s9001"]
+    assert len((await get("/sci-fi")).json()["items"]) == 1  # nothing usable: keeps what it had
+    with pytest.raises(ValueError, match="not a mood"):
+        picks.MoodsIn.model_validate({"rows": [{"id": "nonsense", "items": []}]})
 
 
 async def test_watched_picks_leave_and_old_ones_expire(client, user, tmdb):
@@ -235,9 +253,10 @@ def test_the_script_writes_what_the_server_reads():
     }
     prompt = script.build_prompt(viewing, [], "No clowns.", 65, "")
     assert "Nosferatu (1922; movie, unrated, last watched 2026-10-01; STOPPED WATCHING)" in prompt
-    assert "seasonal: only if" in prompt and "{" not in prompt
-    mood = script.build_prompt(viewing, [], "No clowns.", 65, "", "Horror")
-    assert "and chose: Horror." in mood and "seasonal" not in mood and "{" not in mood
-    answer["picks"].append({**pick, "row": "mood"})
-    parsed = picks.PicksIn.model_validate(script.picks_file(answer, 65, "Horror"))
-    assert [(r.id, r.title) for r in parsed.rows] == [("mood", "In the mood for: Horror")]
+    assert "seasonal: only if" in prompt and "{" not in prompt and script.OPEN_REASON in prompt
+    assert script.SHARED_REASON in script.build_prompt(viewing, [], "", 65, "", everyone=True)
+    prompt = script.build_prompt(viewing, [], "No clowns.", 65, "", moods=picks.MOODS)
+    assert "- sci-fi: Science fiction" in prompt and "{" not in prompt and script.SHARED_REASON in prompt
+    answer["picks"].append({**pick, "row": "horror"})
+    parsed = picks.MoodsIn.model_validate(script.picks_file(answer, 65, picks.MOODS))
+    assert [(r.id, r.limit) for r in parsed.rows] == [("horror", script.MOOD_ROW)]

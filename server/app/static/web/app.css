@@ -144,7 +144,7 @@ input.code { font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.12em
 .seeall { color: var(--text2); font-size: 0.92rem; font-weight: 600; }
 .seeall:hover { color: var(--accent); }
 .moods .chips { padding: 0 var(--pad); }
-.moods .chip:disabled:not(.on) { opacity: 0.5; cursor: default; }
+.moods .row { margin: 14px 0 0; }
 button.seeall { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; white-space: nowrap; }
 button.seeall:disabled { color: var(--text2); cursor: default; opacity: 0.7; }
 .trackwrap { position: relative; }

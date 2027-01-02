@@ -75,7 +75,7 @@ ItemDetail {
   "showId": str?, "seasonNumber": int?, "episodeNumber": int?,  // episode only
   "ratings": Ratings?,       // movie/show (episodes: the show's); null when no source is configured/known
   "reviews": [Review],       // movie/show only, max 10, newest first; [] for episodes
-  "pickReason": str?         // why it's in one of this account's `picks:<id>` rows; null when it isn't
+  "pickReason": str?         // why it's in one of this account's `picks:<id>` rows or a mood; null when it isn't
 }
 
 Ratings {                    // any field null when unknown. Source: MDBList (RT/IMDb/Metacritic) + TMDB
@@ -164,7 +164,7 @@ random string, stored hashed (SHA-256), 90-day sliding expiry. A revoked or disa
 ## Catalog
 | Method & path | Response |
 |---|---|
-| `GET /v1/home` | `{ "hero": [Card] /*≤8, with backdrop+logo*/, "rows": [Row] }` (both empty when TMDB can't be reached and the user has no rows of their own; say so), `Row { "id": str, "title": str, "style": "poster"|"landscape", "items": [Card], "browse": str? /*path for "see all"*/ }`. Row ids, in order, empty rows omitted: `continue` (landscape, progress, episodes and movies), `nextUp` (landscape), `picks:<id>` (chosen outside ftbtv for this account, [agent-picks.md](guides/agent-picks.md); minus what's been watched), `curator` (title from `CURATOR_ROW_TITLE`: what the account `CURATOR_USERNAME` watched, imported history + ftbtv, newest first; not shown to that account, minus what the viewer has seen; no kids titles or anime; off when `CURATOR_USERNAME` is empty), `recommended` (TMDB recommendations of this user's watched titles: ftbtv progress incl. synced Plex watch state; library as fallback), `watchlist`, `upcoming` ("Coming soon", landscape: the next episode of shows you follow, have on your watchlist or watched in the last 120 days, airing within 30 days, soonest first; not stopped shows; cards carry `airDate`), `trendingMovies`, `trendingShows`, `popularMovies`, `popularShows`, `recommendedKids` (like `recommended`, family and kids titles only), `kidsMovies` (Family genre, limited to the age ratings for children of `TMDB_REGION`, e.g. G and PG in the US; US ratings where TMDB has too few for the region), `kidsShows` (Kids genre), `topRatedMovies`, `topRatedShows`. TV lists keep original languages in `TV_LANGUAGES` (default `en`) and drop news/talk/soap/reality. Titles from this year or last with no good release (see availability) are left out of TMDB rows and Browse. TMDB rows also leave out titles the user has watched or got 5+ min into (a show once any episode is). `nextUp`: the next aired episode of shows with watched episodes (`isNew` when it aired in the last 7 days), most recent first; a show last watched over 120 days ago only if that episode aired since. Plex watch state reaches `progress` via `python -m app.cli import-plex` (optional, `extras/plex-sync`). |
+| `GET /v1/home` | `{ "hero": [Card] /*≤8, with backdrop+logo*/, "rows": [Row] }` (both empty when TMDB can't be reached and the user has no rows of their own; say so), `Row { "id": str, "title": str, "style": "poster"|"landscape", "items": [Card], "browse": str? /*path for "see all"*/ }`. Row ids, in order, empty rows omitted: `continue` (landscape, progress, episodes and movies), `nextUp` (landscape), `picks:<id>` (chosen outside ftbtv for this account or for everyone, [agent-picks.md](guides/agent-picks.md); minus what's been watched), `curator` (title from `CURATOR_ROW_TITLE`: what the account `CURATOR_USERNAME` watched, imported history + ftbtv, newest first; not shown to that account, minus what the viewer has seen; no kids titles or anime; off when `CURATOR_USERNAME` is empty), `recommended` (TMDB recommendations of this user's watched titles: ftbtv progress incl. synced Plex watch state; library as fallback), `watchlist`, `upcoming` ("Coming soon", landscape: the next episode of shows you follow, have on your watchlist or watched in the last 120 days, airing within 30 days, soonest first; not stopped shows; cards carry `airDate`), `trendingMovies`, `trendingShows`, `popularMovies`, `popularShows`, `recommendedKids` (like `recommended`, family and kids titles only), `kidsMovies` (Family genre, limited to the age ratings for children of `TMDB_REGION`, e.g. G and PG in the US; US ratings where TMDB has too few for the region), `kidsShows` (Kids genre), `topRatedMovies`, `topRatedShows`. TV lists keep original languages in `TV_LANGUAGES` (default `en`) and drop news/talk/soap/reality. Titles from this year or last with no good release (see availability) are left out of TMDB rows and Browse. TMDB rows also leave out titles the user has watched or got 5+ min into (a show once any episode is). `nextUp`: the next aired episode of shows with watched episodes (`isNew` when it aired in the last 7 days), most recent first; a show last watched over 120 days ago only if that episode aired since. Plex watch state reaches `progress` via `python -m app.cli import-plex` (optional, `extras/plex-sync`). |
 | `GET /v1/mylist` | `{ "rows": [Row] }` for the My list tab, empty rows omitted: `continue` (as on Home), `watchlist` (poster, browse `/v1/watchlist`), `following` (landscape show cards; `subtitle` "Next: S3 · E4" with that episode's `airDate`, else "Ended" / "Returning series"; soonest first), `history` (poster: recently watched movies and shows, incl. Plex, newest first). |
 | `GET /v1/browse/{movie\|show}?sort=popular\|trending\|topRated\|topRatedRecent\|new&genre={tmdbGenreId}&page=` | paged `Card` |
 | `GET /v1/genres` | `{ "movie": [{id, name}], "show": [{id, name}] }` |
@@ -176,21 +176,29 @@ random string, stored hashed (SHA-256), 90-day sliding expiry. A revoked or disa
 | `GET /v1/watchlist?page=` · `PUT /v1/watchlist/{id}` · `DELETE /v1/watchlist/{id}` | paged `Card` · 204 · 204 |
 | `PUT /v1/follows/{showId}` · `DELETE /v1/follows/{showId}` · `GET /v1/follows` | 204 · 204 · `[Card]`. Following = new episodes are fetched automatically when they air. |
 
+## Moods
+"What do you feel like watching?": rows prepared ahead by an agent outside ftbtv, the same for every account
+([agent-picks.md](guides/agent-picks.md)). Empty unless the server's owner runs one.
+
+| Method & path | Response |
+|---|---|
+| `GET /v1/moods` | `{ "moods": [{ "id": str, "name": str }] }`, those with titles, in order. Show the question above the `picks:<id>` rows; nothing when empty. |
+| `GET /v1/moods/{id}` | `{ "id": str, "name": str, "items": [Card] }`, minus what this account has watched, so `items` can be empty. Answers from what's stored. 404 `not_found` nothing prepared. |
+
 ## Agent
 Asking an agent outside ftbtv for something, e.g. new `picks:<id>` rows ([agent-picks.md](guides/agent-picks.md)). Off
 unless the server's owner runs one. The server only keeps the request; the agent comes to collect it with
 `ftbtv agent-next`.
 
 ```jsonc
-AgentRequest { "id": int, "action": "refresh-picks" | "mood-picks" /*more may come: ignore unknown ones*/,
-               "mood": str? /*mood-picks: the chosen one's id*/,
+AgentRequest { "id": int, "action": "refresh-picks" /*more may come: ignore unknown ones*/,
                "status": "queued" | "running" | "done" | "failed", "message": str? /*why it failed, to show*/ }
 ```
 
 | Method & path | Response |
 |---|---|
-| `GET /v1/agent` | `{ "actions": [str], "moods": [{ "id": str, "name": str }], "requests": [AgentRequest] }`. `actions`: what an agent is listening for on this account's behalf; offer a button only for these. `moods`: the answers to "What do you feel like watching?", in order, for `mood-picks`; empty without it. `requests`: the latest one per action. While one is `queued` or `running`, ask again every 5 s or so; once `done`, fetch what it changed (both: `GET /v1/home`; a mood fills the row `picks:mood`, above the other picks). Unfinished ones become `failed` after 30 min waiting or 45 min running. |
-| `POST /v1/agent/requests` | `{ "action": str, "mood": str? /*required for mood-picks*/ }` → **202** `AgentRequest`; the unfinished one if there is one. 409 `agent_offline` nothing is listening, 429 after 5 `refresh-picks` or 10 `mood-picks` a day per account, 400 unknown action or mood. |
+| `GET /v1/agent` | `{ "actions": [str], "requests": [AgentRequest] }`. `actions`: what an agent is listening for on this account's behalf; offer a button only for these. `requests`: the latest one per action; with an agent that serves everyone, whoever asked. While one is `queued` or `running`, ask again every few seconds; once `done`, fetch what it changed (`refresh-picks`: `GET /v1/home`). Unfinished ones become `failed` after 30 min waiting or 45 min running. |
+| `POST /v1/agent/requests` | `{ "action": str }` → **202** `AgentRequest`; the unfinished one if there is one. 409 `agent_offline` nothing is listening, 429 after 5 a day per account (or for all together, with an agent that serves everyone), 400 unknown action. |
 
 ## Lists (MDBList)
 Public lists from [mdblist.com](https://mdblist.com), added per account. Each is a row on `GET /v1/home`: `id`

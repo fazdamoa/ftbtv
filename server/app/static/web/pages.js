@@ -23,8 +23,9 @@ const kindLabel = { movie: "Film", show: "Show", episode: "Episode" };
 // ── Home ────────────────────────────────────────────────────────────────────
 export function home(ctx) {
   return load(ctx, async () => {
-    // Without the agent's answer Home only misses a button
-    const [d, agent] = await Promise.all([cached("/v1/home", 30_000), api("/v1/agent").catch(() => null)]);
+    // Without these two Home only misses some buttons
+    const [d, agent, moods] = await Promise.all([cached("/v1/home", 30_000), api("/v1/agent").catch(() => null),
+      cached("/v1/moods", 300_000).then((m) => m.moods).catch(() => [])]);
     if (!ctx.alive()) return;
     if (!d.rows.length && !d.hero?.length) return ctx.main.replaceChildren(h("div.page", brand(), h("div.errorbox",
       h("p", "Nothing to show: the server can't get titles from TMDB."),
@@ -33,7 +34,7 @@ export function home(ctx) {
     ctx.main.replaceChildren(h("div.home" + (d.hero?.length ? "" : ".nohero"),
       h("header.homebrand", brand(), h("a.iconbtn", { href: "/search", "aria-label": "Search" }, icon("search"))),
       d.hero?.length ? hero(d.hero, ctx) : null,
-      h("div.rows", homeRows(d.rows, agent, ctx))));
+      h("div.rows", homeRows(d.rows, agent, moods, ctx))));
   });
 }
 
@@ -41,19 +42,15 @@ export function home(ctx) {
 const TIDY_ROWS = ["continue", "nextUp", "upcoming"];
 const personalRow = (r, action) => row(r, { playDirect: r.id === "continue", menu: TIDY_ROWS.includes(r.id) ? cardMenu : undefined, action });
 
-// What an agent outside ftbtv can do for this account (docs/api.md §Agent), only while it's listening: new picks, from
-// a button on their first row, and "What do you feel like watching?" above them.
-function homeRows(rows, agent, ctx) {
-  const can = (action) => agent?.actions.includes(action);
-  const button = can("refresh-picks") ? picksButton(agent, ctx) : null;
-  const first = rows.findIndex((r) => r.id.startsWith("picks:") && r.id !== "picks:mood");
+// Above the picks: "What do you feel like watching?" (docs/api.md §Moods). On the first row of picks: a button for new
+// ones, while an agent outside ftbtv is listening for that (§Agent).
+function homeRows(rows, agent, moods, ctx) {
+  const button = agent?.actions.includes("refresh-picks") ? picksButton(agent, ctx) : null;
+  const first = rows.findIndex((r) => r.id.startsWith("picks:"));
   const els = rows.map((r, i) => personalRow(r, i === first ? button : null));
   const top = rows.filter((r) => r.id === "continue" || r.id === "nextUp").length;
-  if (button && first < 0) {
-    const mood = rows.some((r) => r.id === "picks:mood") ? 1 : 0;
-    els.splice(top + mood, 0, h("section.row", h("div.rowhead", h("h2", "Picked for you"), button)));
-  }
-  if (can("mood-picks")) els.splice(top, 0, moodButtons(agent, ctx));
+  if (button && first < 0) els.splice(top, 0, h("section.row", h("div.rowhead", h("h2", "Picked for you"), button)));
+  if (moods.length) els.splice(top, 0, moodButtons(moods, ctx));
   return els;
 }
 
@@ -63,7 +60,7 @@ const unfinished = (r) => r?.status === "queued" || r?.status === "running";
 /** Waits for the request to finish, then shows the new Home. `idle` runs when it failed. `el`: stop once it's gone. */
 async function follow(action, el, ctx, idle) {
   for (;;) {
-    await new Promise((done) => setTimeout(done, 5000));
+    await new Promise((done) => setTimeout(done, 3000));
     if (!ctx.alive() || !el.isConnected) return;
     if (document.hidden) continue;
     const agent = await api("/v1/agent").catch(() => null);
@@ -88,7 +85,7 @@ function picksButton(agent, ctx) {
     b.disabled = true;
     try {
       await post("/v1/agent/requests", { action: "refresh-picks" });
-      toast("Choosing new titles. This takes a few minutes.");
+      toast("Choosing new titles. This takes about a minute.");
       wait();
     } catch (e) {
       idle();
@@ -100,27 +97,33 @@ function picksButton(agent, ctx) {
   return b;
 }
 
-function moodButtons(agent, ctx) {
-  const note = h("span.muted", { role: "status" });
-  const chips = agent.moods.map((m) => h("button.chip", { type: "button", onclick: () => choose(m.id) }, m.name));
-  const mark = (id) => chips.forEach((c, i) => { c.disabled = id != null; c.classList.toggle("on", agent.moods[i].id === id); });
-  const idle = () => { mark(null); note.textContent = ""; };
-  const el = h("section.row.moods", h("div.rowhead", h("h2", "What do you feel like watching?"), note), h("div.chips", chips));
-  const wait = (id) => { mark(id); note.textContent = "Choosing…"; follow("mood-picks", el, ctx, idle); };
-  const choose = async (mood) => {
-    mark(mood);
+const MOOD_KEY = "ftbtv.mood"; // the open one, so it's still there on the way back from a title
+
+function moodButtons(moods, ctx) {
+  let open = null;
+  const out = h("div");
+  const chips = moods.map((m) => h("button.chip", { type: "button", "aria-pressed": "false", onclick: () => choose(open === m.id ? null : m.id) }, m.name));
+  const choose = async (id) => {
+    open = id;
+    try { id ? sessionStorage.setItem(MOOD_KEY, id) : sessionStorage.removeItem(MOOD_KEY); } catch {}
+    chips.forEach((c, i) => {
+      c.classList.toggle("on", moods[i].id === id);
+      c.setAttribute("aria-pressed", String(moods[i].id === id));
+    });
+    if (!id) return out.replaceChildren();
     try {
-      const r = await post("/v1/agent/requests", { action: "mood-picks", mood });
-      toast("Choosing something for you. This takes a minute or two.");
-      wait(r.mood); // another one, if that was still being worked on
+      const d = await cached(`/v1/moods/${encodeURIComponent(id)}`, 300_000);
+      if (open !== id || !ctx.alive()) return;
+      out.replaceChildren(d.items.length ? row({ id: `mood:${id}`, title: d.name, style: "poster", items: d.items })
+        : h("p.muted.center", "You've seen all of these. There are new ones tomorrow."));
     } catch (e) {
-      idle();
-      toast(e.message);
+      if (open === id) out.replaceChildren(errorBox(e, () => choose(id)));
     }
   };
-  const now = latest(agent, "mood-picks");
-  if (unfinished(now)) wait(now.mood);
-  return el;
+  let before = null;
+  try { before = sessionStorage.getItem(MOOD_KEY); } catch {}
+  if (moods.some((m) => m.id === before)) choose(before);
+  return h("section.row.moods", h("div.rowhead", h("h2", "What do you feel like watching?")), h("div.chips", chips), out);
 }
 
 function cardMenu(r, c) {

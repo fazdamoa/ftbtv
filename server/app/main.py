@@ -119,6 +119,7 @@ def create_app() -> FastAPI:
     from app.client_log import router as client_log
     from app.install_page import router as install_page
     from app.lists.routes import router as lists
+    from app.picks.routes import router as moods
     from app.playback.routes import router as playback
     from app.subtitles.routes import router as subtitles
     from app.webapp import router as webapp
@@ -128,6 +129,7 @@ def create_app() -> FastAPI:
         catalog,
         lists,
         agent,
+        moods,
         playback,
         acquisition,
         subtitles,

@@ -38,6 +38,8 @@ chmod +x extras/agent-picks/agent_picks.py
 FTBTV_USER=alex        # your ftbtv username
 COUNTRY="the UK"       # for holidays and what's available
 #MIN_RATING=65         # lowest Rotten Tomatoes score, in %
+#EVERYONE=1            # show the rows to every account; the reasons then don't say what you've watched
+#MODEL=sonnet          # which Claude; opus is slower and uses more of your plan
 ```
 
 With `MDBLIST_API_KEY` in ftbtv's `.env`, titles are checked against Rotten Tomatoes; without it, against TMDB's score.
@@ -57,22 +59,28 @@ include the folder that `command -v claude` shows:
 0 20 * * 1 PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /home/alex/ftbtv/extras/agent-picks/agent_picks.py >> $HOME/ftbtv-agent-picks.log 2>&1
 ```
 
-## New picks at the press of a button, and "What do you feel like watching?"
+## What do you feel like watching?
 
-Optional, and needs ftbtv 1.4.0 or newer. Add a second line to `crontab -e`:
+Optional, and needs ftbtv 1.5.0 or newer. Home in the web app then asks this, with Action, Comedy, Horror and so on, and a tap
+shows 12 titles at once. Claude prepares them every night; add this to `crontab -e`:
+
+```
+30 5 * * * PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /home/alex/ftbtv/extras/agent-picks/agent_picks.py --moods >> $HOME/ftbtv-agent-picks.log 2>&1
+```
+
+Everyone on the server sees them. They're chosen from `FTBTV_USER`'s history, but never say what that person watched.
+
+## New picks at the press of a button
+
+Optional, and needs ftbtv 1.5.0 or newer. Add this line too:
 
 ```
 * * * * * PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /home/alex/ftbtv/extras/agent-picks/agent_picks.py --listen >> $HOME/ftbtv-agent-picks.log 2>&1
 ```
 
-Home in the web app then has a **New picks** button next to "Picked for you". Pressing it does the weekly run right away, which
-takes a few minutes, at most 5 times a day.
-
-Above it is "What do you feel like watching?" with Action, Comedy, Horror and so on. Claude picks a row of that kind from
-what you've watched, in a minute or two, at most 10 times a day. It stays until the next mood or the next full run.
-
-The script keeps one connection to ftbtv open and waits there, so nothing
-has to be reachable from outside. Cron only starts it again when it has ended.
+Home in the web app then has a **New picks** button next to "Picked for you". Pressing it chooses new rows in about a minute,
+at most 5 times a day. The script keeps one connection to ftbtv open and waits there, so nothing has to be reachable from
+outside. Cron only starts it again when it has ended.
 
 ## Tell it what you like
 
@@ -85,12 +93,12 @@ No horror. More comedies, please.
 
 Claude reads it every time. The same folder remembers what was suggested, so nothing comes back within 6 weeks.
 
-The rows, how many titles they have and what Claude is asked are at the top of the script and in `build_prompt()`. To try a
-mood without changing anything: `./extras/agent-picks/agent_picks.py --dry-run --mood Horror`.
+The rows, how many titles they have and what Claude is asked are at the top of the script and in `build_prompt()`. To see
+the moods without changing anything: `./extras/agent-picks/agent_picks.py --dry-run --moods`.
 
 ## More
 
-- **Several people:** run it once for each: `FTBTV_USER=sam ./extras/agent-picks/agent_picks.py`. Ask them first, since
+- **Several people:** set `EVERYONE=1` for the same rows for all, from `FTBTV_USER`'s history. Or run it once for each: `FTBTV_USER=sam ./extras/agent-picks/agent_picks.py`. Ask them first, since
   what they watch goes to Anthropic.
 - **Claude Code on another machine:** put the script there, and in `agent-picks.conf` how to reach ftbtv. That user must
   be able to log in with an ssh key and to use docker:
@@ -104,8 +112,8 @@ mood without changing anything: `./extras/agent-picks/agent_picks.py --dry-run -
 
 | Message | What to do |
 |---|---|
-| `invalid choice: 'agent-next'` | `--listen` needs ftbtv 1.4.0: update as below |
-| No **New picks** or mood buttons | the `--listen` line isn't running: look in the log. It can take a minute to appear |
+| `invalid choice: 'agent-next'`, `unrecognized arguments` | `--listen`, `--moods` and `EVERYONE` need ftbtv 1.5.0: update as below |
+| No **New picks** button | the `--listen` line isn't running: look in the log. It can take a minute to appear |
 | `invalid choice: 'export-viewing'` | ftbtv is older than 1.3.0: `docker compose pull && docker compose up -d` |
 | `No such file or directory: 'claude'` | add the folder from `command -v claude` to `PATH`, in the crontab too |
 | `claude failed` | run `claude` and sign in again, or your plan's limit is used up: try later |

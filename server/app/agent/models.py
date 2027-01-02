@@ -14,7 +14,6 @@ class AgentRequest(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     action: Mapped[str] = mapped_column(String(40))
-    mood: Mapped[str | None] = mapped_column(String(40))  # for mood-picks: a key of service.MOODS
     status: Mapped[str] = mapped_column(String(10), default="queued")  # queued|running|done|failed
     message: Mapped[str | None] = mapped_column(String(300))  # for the person who asked, when it failed
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)  # last change of status
@@ -36,3 +35,11 @@ class AgentListener(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     action: Mapped[str] = mapped_column(String(40), primary_key=True)
     seen_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class AgentShared(Base):
+    """This action is for everyone: requests from any account go to this account's agent."""
+
+    __tablename__ = "agent_shared"
+    action: Mapped[str] = mapped_column(String(40), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))

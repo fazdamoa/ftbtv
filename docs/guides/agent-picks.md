@@ -58,33 +58,48 @@ year is the safer choice.
 
 The code is in `server/app/picks/`.
 
-## Buttons: new picks, and "What do you feel like watching?"
+## The same rows for everyone
 
-Optional: with an agent listening, Home in the web app has a **New picks** button next to the first
-of these rows, and a choice of moods (Action, Comedy, Horror, …). (The Android and
-Windows apps don't have them yet, but they do show the rows.) ftbtv never contacts the agent. The agent asks for work, so it needs no open port:
+`import-picks --everyone` shows the rows to every account, except those that have picks of their own. `--user` is then
+the account whose history they're checked against. What an account has watched itself is left out of what it sees. Everyone
+can read the reasons, so don't let them say what somebody has watched.
+
+## What do you feel like watching?
+
+With moods prepared, Home in the web app asks this above the picks, and a tap on Horror or Comedy shows its titles at once.
+(The Android and Windows apps don't have it yet.) They are always for everyone. Hand them in regularly, e.g. every night:
 
 ```bash
-docker compose exec -T api ftbtv agent-next refresh-picks mood-picks --user alex --wait 300
+docker compose exec -T api ftbtv import-picks /dev/stdin --moods --user alex < moods.json
 ```
 
-This waits up to 300 seconds. When a button is pressed it prints `{"id": 12, "action": "mood-picks", "mood": "Horror"}`
-within two seconds (`mood` is null for `refresh-picks`); otherwise it prints `null`, and you run it again. Then make the picks as above, and say that it's finished:
+The file is the same, with one row for each mood, whose `id` is the mood: `{"rows": [{"id": "horror", "items": [...]}]}`.
+`ftbtv export-viewing` lists them under `moods`. A mood that's missing, or has no usable title, keeps what it had. The list is
+`MOODS` in `server/app/picks/service.py`.
+
+## A button for new picks
+
+With an agent listening, Home in the web app has a **New picks** button next to the first row of picks. (The Android and
+Windows apps don't have it yet.) ftbtv never contacts the agent. The agent asks for work, so it needs no open port:
+
+```bash
+docker compose exec -T api ftbtv agent-next refresh-picks --user alex --wait 300
+```
+
+This waits up to 300 seconds. When the button is pressed it prints `{"id": 12, "action": "refresh-picks"}` within two
+seconds; otherwise it prints `null`, and you run it again. Then make the picks as above, and say that it's finished:
 
 ```bash
 docker compose exec -T api ftbtv agent-done 12 --user alex
 docker compose exec -T api ftbtv agent-done 12 --user alex --error "A sentence for the person who asked."
 ```
 
-- Name only the actions your agent can do. Each shows its own buttons.
-- For a mood, hand in one row with the id `mood`, using `import-picks --add`: that keeps the other rows and puts this one
-  above them. A full import replaces it.
-- The buttons show while an agent is listening or working, and go away 3 minutes after it was last heard from.
-- Each account can ask for new picks 5 times a day and for a mood 10 times.
-- The moods are `MOODS` in `server/app/agent/service.py`.
+- `agent-next … --everyone` gives every account the button. Use it together with `import-picks --everyone`.
+- The button shows while an agent is listening or working, and goes away 3 minutes after it was last heard from.
+- It works 5 times a day for each account, or for all of them together with `--everyone`.
 - For another kind of request, add its name to `Action` in `server/app/agent/service.py` and to
-  [api.md](../api.md#agent), a button that asks for it, and a branch in your script. Requests carry fixed names and no text, so
-  nothing typed in an app ends up in an agent's prompt.
+  [api.md](../api.md#agent), a button that asks for it, and a branch in your script. Requests carry a fixed name and no
+  text, so nothing typed in an app ends up in an agent's prompt.
 
 ## Check it
 
