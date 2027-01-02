@@ -5,6 +5,8 @@ ftbtv invite [--days 7]
 ftbtv reset-password <username> [--password-stdin]
 ftbtv import-taste <history.jsonl> --user <username> [--source plex]
 ftbtv import-plex <watch-state.jsonl> --user <username>
+ftbtv export-viewing --user <username>
+ftbtv import-picks <picks.json> --user <username>
 """
 
 import argparse
@@ -132,6 +134,42 @@ async def _import_plex(path: str, username: str) -> None:
     )
 
 
+async def _export_viewing(username: str) -> None:
+    """What this user has watched, as JSON on stdout, for an agent that chooses picks."""
+    import json
+
+    from app.picks import service as picks
+
+    async with sessionmaker()() as db:
+        user = await service.find_user(db, username)
+        if user is None:
+            raise SystemExit(f"No such user: {username}")
+        print(json.dumps(await picks.export_viewing(db, user.id), ensure_ascii=False))
+
+
+async def _import_picks(path: str, username: str) -> None:
+    """Picks from an agent (format: app/picks/service.py) → rows on this user's Home. Prints what was kept as JSON."""
+    import json
+    from pathlib import Path
+
+    from pydantic import ValidationError
+
+    from app.picks import service as picks
+
+    try:
+        data = picks.PicksIn.model_validate_json(await asyncio.to_thread(Path(path).read_text, encoding="utf-8"))
+    except ValidationError as e:
+        raise SystemExit(f"Not a picks file: {e}") from None
+    async with sessionmaker()() as db:
+        user = await service.find_user(db, username)
+        if user is None:
+            raise SystemExit(f"No such user: {username}")
+        result = await picks.import_picks(db, user.id, data)
+    print(json.dumps(result, ensure_ascii=False))
+    if result["dropped"] and not result["kept"]:
+        raise SystemExit("None of the picks could be used; Home still has the previous ones.")
+
+
 async def _run(args: argparse.Namespace) -> None:
     await init_db()
     try:
@@ -145,6 +183,10 @@ async def _run(args: argparse.Namespace) -> None:
             await _import_taste(args.path, args.user, args.source)
         elif args.cmd == "import-plex":
             await _import_plex(args.path, args.user)
+        elif args.cmd == "export-viewing":
+            await _export_viewing(args.user)
+        elif args.cmd == "import-picks":
+            await _import_picks(args.path, args.user)
     except ProblemError as e:
         raise SystemExit(f"{e.title}: {e.detail}" if e.detail else e.title) from None
     finally:
@@ -169,6 +211,11 @@ def build_parser() -> argparse.ArgumentParser:
     x = sub.add_parser("import-plex", help="merge watch state exported from Plex into progress (repeatable)")
     x.add_argument("path")
     x.add_argument("--user", required=True)
+    v = sub.add_parser("export-viewing", help="print what somebody has watched as JSON, for an agent")
+    v.add_argument("--user", required=True)
+    k = sub.add_parser("import-picks", help="replace the picks on somebody's Home (see docs/guides/agent-picks.md)")
+    k.add_argument("path")
+    k.add_argument("--user", required=True)
     return p
 
 

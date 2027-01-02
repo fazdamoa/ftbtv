@@ -31,6 +31,12 @@ docker compose exec -T api ftbtv import-plex /dev/stdin --user alex < watched.js
 Repeating it is harmless, and newer progress in ftbtv wins. The rules are at the top of
 `server/app/playback/external.py`.
 
+## Picks by Claude
+
+A script asks Claude once a week what you'd like next, and puts the answer on your Home:
+[extras/agent-picks/README.md](../../extras/agent-picks/README.md). For another agent, see
+[agent-picks.md](agent-picks.md).
+
 ## Ratings
 
 `MDBLIST_API_KEY` adds Rotten Tomatoes, IMDb and Metacritic. They're fetched when somebody opens a title and kept for

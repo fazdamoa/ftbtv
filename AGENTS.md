@@ -19,6 +19,7 @@ and the rest have a guide with the exact files.
 | `server/app/playback/` | `/v1/play`, `/s/<token>`, progress, app updates |
 | `server/app/auth/`, `server/app/admin/`, `server/app/subtitles/` | Accounts and TV sign-in, admin portal, subtitles |
 | `server/app/lists/` | MDBList lists people add to their Home |
+| `server/app/picks/` | Home rows chosen outside ftbtv by an agent |
 | `server/app/clients/` | HTTP clients. `torbox.py` is the only code that talks to TorBox |
 | `server/app/static/web/` | The web app: plain JavaScript modules, no build step |
 | `android/core/` | Shared Kotlin: DTOs, API client, player logic, all ViewModels. **Compiled by the Windows app too** |

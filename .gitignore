@@ -26,6 +26,7 @@ server/data/
 docker-compose.override.yml
 /certs/
 extras/plex-sync/plex-sync.conf
+extras/agent-picks/agent-picks.conf
 
 # App build output
 *.apk

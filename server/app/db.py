@@ -54,6 +54,7 @@ async def init_db() -> None:
     import app.acquisition.models  # noqa: F401  (registers tables)
     import app.lists.models  # noqa: F401
     import app.models  # noqa: F401
+    import app.picks.models  # noqa: F401
     import app.playback.models  # noqa: F401
     import app.subtitles.models  # noqa: F401
 

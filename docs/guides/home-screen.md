@@ -24,6 +24,7 @@ People can also tidy up themselves: "Stop watching" takes a title off Continue w
 | Row id | Title | Comes from |
 |---|---|---|
 | `continue`, `nextUp` | Continue watching, Next up | your progress (`_continue_ids`, `_next_up_ids`) |
+| `picks:<id>` | from the import | titles chosen by [an agent or script of yours](agent-picks.md) (`app/picks`) |
 | `curator` | your `CURATOR_ROW_TITLE` | `curator_picks()` in `catalog/recs.py` |
 | `recommended` | Recommended for you | `recommended()` in `catalog/recs.py` |
 | `watchlist` | Watchlist | your watchlist |

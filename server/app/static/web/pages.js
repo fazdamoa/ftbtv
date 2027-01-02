@@ -260,6 +260,7 @@ export function title(ctx) {
           d.genres?.length ? h("div.genres", d.genres.join(" · ")) : null,
           playButtons(d),
           actions(d, ctx),
+          d.pickReason && h("p.pickreason", d.pickReason),
           d.tagline && h("p.tagline", d.tagline),
           d.overview && clamp(d.overview)),
         isShow ? seasonsSection(d, ctx) : null,

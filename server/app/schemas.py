@@ -135,6 +135,7 @@ class ItemDetail(Card):
     episode_number: int | None = None
     ratings: Ratings | None = None
     reviews: list[Review] = Field(default_factory=list)
+    pick_reason: str | None = None  # why it's in one of this account's picks rows (app/picks)
 
 
 class EpisodeOut(ApiModel):

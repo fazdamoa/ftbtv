@@ -262,6 +262,12 @@ def all_watched(show: Title, seasons: list[SeasonSummary]) -> bool:
     return bool(aired) and all(watched >= count for watched, count in aired)
 
 
+async def _pick_reason(db: AsyncSession, user_id: int, item_id: str) -> str | None:
+    from app.picks import service as picks
+
+    return await picks.reason_for(db, user_id, item_id)
+
+
 async def item_detail(db: AsyncSession, user_id: int, item: ItemId) -> ItemDetail:
     if item.kind == "season":
         raise ProblemError(
@@ -327,6 +333,7 @@ async def item_detail(db: AsyncSession, user_id: int, item: ItemId) -> ItemDetai
         "next_up": next_card,
         "ratings": ratings_out,
         "reviews": reviews_out,
+        "pick_reason": await _pick_reason(db, user_id, base.id) if ep is None else None,
     }
     if ep is not None:
         return ItemDetail(
@@ -697,6 +704,18 @@ async def _list_rows(db: AsyncSession, user_id: int) -> list[Row]:
     ]
 
 
+async def _picks_rows(db: AsyncSession, user_id: int, seen: set[str]) -> list[Row]:
+    """Rows chosen outside ftbtv for this user (app/picks)."""
+    from app.picks import service as picks
+
+    try:
+        found = await picks.home_rows(db, user_id, seen)
+    except Exception as e:  # noqa: BLE001  (never break Home over picks)
+        log.warning("picks rows failed: %s", type(e).__name__)
+        return []
+    return [Row(id=f"picks:{i}", title=title, style="poster", items=cards) for i, title, cards in found]
+
+
 async def build_home(db: AsyncSession, user: User) -> HomeOut:
     tasks = {rid: asyncio.create_task(_row_list(kind, sort, genre)) for rid, _, kind, sort, genre, _ in TMDB_ROWS}
     try:
@@ -707,6 +726,7 @@ async def build_home(db: AsyncSession, user: User) -> HomeOut:
         soon_ids = await _upcoming_ids(db, user.id, gone)
         cards = await svc.cards_map(db, user.id, cont_ids + next_ids + wl_ids + soon_ids)
         seen = await recs.seen_titles(db, user.id)
+        picked = await _picks_rows(db, user.id, seen)
         try:
             curator = await recs.curator_picks(db, user.id, seen)
             recommended = await recs.recommended(db, user.id)
@@ -714,6 +734,9 @@ async def build_home(db: AsyncSession, user: User) -> HomeOut:
         except Exception as e:  # noqa: BLE001  (never break Home over recommendations)
             log.warning("recommendations failed: %s", type(e).__name__)
             curator, recommended, recommended_kids = [], [], []
+        in_picks = {c.id for r in picked for c in r.items}  # not twice, right below each other
+        recommended = [c for c in recommended if c.id not in in_picks]
+        recommended_kids = [c for c in recommended_kids if c.id not in in_picks]
         # Persist anything fetched above, and release the write lock before the TMDB list tasks write their cache.
         await db.commit()
     except BaseException:
@@ -728,6 +751,7 @@ async def build_home(db: AsyncSession, user: User) -> HomeOut:
     rows = [
         Row(id="continue", title="Continue watching", style="landscape", items=pick(cont_ids)),
         Row(id="nextUp", title="Next up", style="landscape", items=mark_new(pick(next_ids))),
+        *picked,
         Row(id="curator", title=get_settings().curator_row_title, style="poster", items=curator),
         Row(id="recommended", title="Recommended for you", style="poster", items=recommended),
         Row(id="watchlist", title="Watchlist", style="poster", items=pick(wl_ids), browse="/v1/watchlist"),
