@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -54,6 +55,12 @@ class AppUpdaterTest {
         state.first { it is UpdateProgress.Ready || it is UpdateProgress.Failed }
     }
 
+    /** Install once the previous run has ended: it reports its result a moment before, and a call in between is ignored. */
+    private suspend fun AppUpdater.installAgain(release: AppRelease) {
+        until { scope.coroutineContext.job.children.none() }
+        install(release)
+    }
+
     @Test fun downloadsChecksAndOpensInstaller() = runBlocking {
         File(tmp.root, "ftbtv-7.apk").writeText("old")
         server.enqueue(MockResponse().setBody(Buffer().write(apk)))
@@ -66,7 +73,7 @@ class AppUpdaterTest {
         assertTrue(u.apkFile(release()).readBytes().contentEquals(apk))
         assertEquals(listOf("ftbtv-9.apk"), tmp.root.list()!!.toList())
 
-        u.install(release()) // installer cancelled, Install again: no second download
+        u.installAgain(release()) // installer cancelled, Install again: no second download
         until { launched.size == 2 }
         assertEquals(3, verified.size)
         assertEquals(1, server.requestCount)
@@ -109,7 +116,7 @@ class AppUpdaterTest {
         u.install(release())
         assertEquals(UpdateProgress.Ready(release()), u.settled())
         u.apkFile(release()).writeText("something else")
-        u.install(release())
+        u.installAgain(release())
         until { u.state.value is UpdateProgress.Failed }
         assertTrue((u.state.value as UpdateProgress.Failed).refused)
         assertTrue(launched.isEmpty())
@@ -119,11 +126,11 @@ class AppUpdaterTest {
     @Test fun unusableAddressAndHugeFile_failCleanly() = runBlocking {
         val u = updater()
         for (url in listOf("file:///data/app.apk", "content://x/y", "", "//host/share")) {
-            u.install(release().copy(url = url))
+            u.installAgain(release().copy(url = url))
             withTimeout(10_000) { u.state.first { it is UpdateProgress.Failed && it.release.url == url } }
         }
         server.enqueue(MockResponse().setBody("x").setHeader("Content-Length", 600L * 1024 * 1024))
-        u.install(release())
+        u.installAgain(release())
         val s = withTimeout(10_000) { u.state.first { it is UpdateProgress.Failed && it.release == release() } }
         assertTrue((s as UpdateProgress.Failed).message.contains("too big"))
         assertTrue(launched.isEmpty())
